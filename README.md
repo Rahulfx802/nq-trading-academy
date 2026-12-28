@@ -1,6 +1,6 @@
-# NQ GDP Lab & Trading Academy
+# NQ Macro Cockpit & Trading Academy
 
-Free, responsive, multi-theme (**Night Lab · Charcoal · Ocean · Daylight**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
+Free, responsive, multi-theme (**Violet · Obsidian · Synex · Light**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
 
 ## Live Website
 **https://rahulfx802.github.io/nq-trading-academy/**
@@ -17,7 +17,7 @@ Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen 
 - **06. CPI, Unemployment & News Movers** — Full ET/IST calendar & interactive news-to-NQ ripple simulator.
 - **07. VIX, VXN, VVIX & VRP** — Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.
 - **08. DEX, GEX & ALL Greeks** — Delta vs Gamma Exposure, **1st, 2nd & 3rd-order Greeks** (Vanna, Charm, Vomma, Color, Speed, Zomma), GEX ladder & NDX/QQQ→NQ converter.
-- **09. Market Profile & Orderflow** — TPO Market Profile, Volume Profile shapes, CVD, AMT openings, ICT translator, 9:30 setup grader.
+- **09. AMT, Volume Profile, CVD & ICT** — Profile shapes, 4 opening types, universal translator, setup grader.
 - **10. Daily/Weekly Routine & Prop Firms** — ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, checklist & journal.
 - **11. Screenshots Decoded & 22-Q Quiz** — All 7 uploaded terminal pages decoded + 22-scenario final quiz.
 
