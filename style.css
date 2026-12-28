@@ -1,5 +1,5 @@
 /* ============================================================
-   NQ Macro Cockpit & Trading Academy — Multi-Theme Layout
+   NQ GDP Lab & Trading Academy — Multi-Theme Layout
    Themes: Violet (default) · Obsidian · Synex · Light
    Responsive: Desktop fixed left sidebar → Mobile drawer
    ============================================================ */
@@ -360,6 +360,7 @@ code {
 }
 
 .ticker-bar {
+  display: none;
   position: sticky;
   top: 0;
   z-index: 40;
@@ -367,7 +368,6 @@ code {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
   padding: 8px 18px;
-  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -792,7 +792,7 @@ details[open] summary { margin-bottom: 9px; padding-bottom: 7px; border-bottom: 
   .main-area { margin-left: 0; }
   .menu-btn { display: inline-flex; }
   .content { padding: 16px 14px 48px; }
-  .ticker-bar { padding: 8px 12px; }
+  .ticker-bar { display: flex; padding: 8px 12px; }
 }
 @media (max-width: 640px) {
   .g-2, .g-3, .g-4, .g-5 { grid-template-columns: 1fr; }

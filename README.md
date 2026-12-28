@@ -1,4 +1,4 @@
-# NQ Macro Cockpit & Trading Academy
+# NQ GDP Lab & Trading Academy
 
 Free, responsive, multi-theme (**Violet · Obsidian · Synex · Light**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
 
