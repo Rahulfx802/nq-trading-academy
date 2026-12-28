@@ -50,7 +50,7 @@
       <button class="nav-item" role="tab" data-go="m8" aria-selected="false"><span class="nav-left"><span class="nav-num">08</span><span class="nav-label">DEX, GEX & All Greeks</span></span><span class="nav-badge">0DTE</span></button>
 
       <div class="nav-group">Execution & Mastery</div>
-      <button class="nav-item" role="tab" data-go="m9" aria-selected="false"><span class="nav-left"><span class="nav-num">09</span><span class="nav-label">AMT, VP, CVD & ICT</span></span><span class="nav-badge">9:30</span></button>
+      <button class="nav-item" role="tab" data-go="m9" aria-selected="false"><span class="nav-left"><span class="nav-num">09</span><span class="nav-label">Market Profile & Orderflow</span></span><span class="nav-badge">9:30</span></button>
       <button class="nav-item" role="tab" data-go="m10" aria-selected="false"><span class="nav-left"><span class="nav-num">10</span><span class="nav-label">Routine & Prop Firms</span></span><span class="nav-badge">MNQ</span></button>
       <button class="nav-item" role="tab" data-go="m11" aria-selected="false"><span class="nav-left"><span class="nav-num">11</span><span class="nav-label">Screenshots & Quiz</span></span><span class="nav-badge">22Q</span></button>
     </nav>
@@ -63,10 +63,10 @@
       <div>
         <div class="theme-label" style="margin-bottom:6px;">Color Mode</div>
         <div class="theme-grid">
-          <button class="theme-btn" data-set-theme="synex" aria-pressed="false">Synex</button>
-          <button class="theme-btn" data-set-theme="obsidian" aria-pressed="false">Obsidian</button>
-          <button class="theme-btn" data-set-theme="violet" aria-pressed="true">Violet</button>
-          <button class="theme-btn" data-set-theme="light" aria-pressed="false">Light</button>
+          <button class="theme-btn" data-set-theme="synex" aria-pressed="false">Ocean</button>
+          <button class="theme-btn" data-set-theme="obsidian" aria-pressed="false">Charcoal</button>
+          <button class="theme-btn" data-set-theme="violet" aria-pressed="true">Night Lab</button>
+          <button class="theme-btn" data-set-theme="light" aria-pressed="false">Daylight</button>
         </div>
       </div>
     </div>
@@ -117,7 +117,7 @@
         </div>
 
         <div class="card compact left-primary small">
-          <strong>Tip for Phone & PC:</strong> On mobile, tap <code>☰ Menu</code> in the top-left to jump between lessons. Tap any diagram image to zoom full-screen. Pick your favorite color mode (<code>Synex</code>, <code>Obsidian</code>, <code>Violet</code>, or <code>Light</code>) at the bottom of the left sidebar!
+          <strong>Tip for Phone & PC:</strong> On mobile, tap <code>☰ Menu</code> in the top-left to jump between lessons. Tap any diagram image to zoom full-screen. Pick your favorite color mode (<code>Ocean</code>, <code>Charcoal</code>, <code>Night Lab</code>, or <code>Daylight</code>) at the bottom of the left sidebar!
         </div>
       </section>
 
@@ -801,8 +801,8 @@
       <!-- ==================== 09: AMT, VOLUME PROFILE, CVD & ICT ==================== -->
       <section id="page-m9" class="page">
         <div class="page-header">
-          <span class="eyebrow">Module 09 · Execution & Orderflow Confluence</span>
-          <h2>Auction Market Theory (AMT), Volume Profile, CVD & ICT</h2>
+          <span class="eyebrow">Module 09 · Market Profile & Orderflow</span>
+          <h2>Market Profile & Orderflow (TPO, AMT, Volume Profile, CVD & ICT)</h2>
           <p>Bridge your macro & options roadmap straight into 9:30 AM ET execution using the orderflow tools you already know!</p>
         </div>
 
@@ -810,6 +810,77 @@
           <img src="assets/images/amt-orderflow-setup.jpg" alt="Annotated Confluence Chart" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> ICT Sweep below VAL = AMT Failed Auction + CVD Absorption divergence → reclaim back through POC!</figcaption>
         </figure>
+
+        <div class="card">
+          <h3>Market Profile (TPO): Read the Auction by Time</h3>
+          <p class="small muted">Each 30-minute period gets a letter (A = 9:30–10:00, B = 10:00–10:30, …). A letter printed at a price is one <strong>TPO</strong> (Time Price Opportunity). Volume Profile shows <em>how much</em> traded at a price; TPO shows <em>how long</em> price stayed there.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Term</th><th>Meaning</th><th>How to use it on NQ</th></tr></thead>
+              <tbody>
+              <tr><td><strong>TPO</strong></td><td>One 30-min letter at one price</td><td>Wide rows = accepted price; thin rows = rejected price</td></tr>
+              <tr><td><strong>IB</strong> (Initial Balance)</td><td>High–low of A + B (9:30–10:30 ET)</td><td>Narrow IB leaves room for range extension; wide IB often contains the day</td></tr>
+              <tr><td><strong>POC</strong></td><td>Price with the most TPOs</td><td>Magnet in balance; a POC that migrates shows value moving</td></tr>
+              <tr><td><strong>VA</strong> (VAH / VAL)</td><td>Area holding about 70% of TPOs</td><td>Edges are decision points: reject back in, or accept outside</td></tr>
+              <tr><td><strong>Single prints</strong></td><td>One letter only, inside the profile</td><td>Fast one-sided move; holding the zone keeps the move intact, filling it weakens it</td></tr>
+              <tr><td><strong>Excess (tail)</strong></td><td>2+ single prints at the high or low</td><td>Strong rejection; that extreme is more likely finished</td></tr>
+              <tr><td><strong>Poor high / low</strong></td><td>Flat extreme with 2+ TPOs and no tail</td><td>Unfinished auction; often revisited, but not guaranteed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Day Types (know by 10:30–11:00)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Day type</th><th>Clue</th><th>Approach</th></tr></thead>
+              <tbody>
+              <tr><td><strong>Trend</strong></td><td>Narrow IB, one-way extension, single prints</td><td>Join pullbacks; do not fade</td></tr>
+              <tr><td><strong>Normal</strong></td><td>Wide IB that holds most of the day</td><td>Fade IB edges toward POC</td></tr>
+              <tr><td><strong>Normal variation</strong></td><td>One side of IB extends, then builds value</td><td>Trade the extension side while it is accepted</td></tr>
+              <tr><td><strong>Neutral</strong></td><td>Extension on both sides of IB</td><td>Fade extremes; take profit early</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>9:30 ET NQ Playbook (TPO + CVD Confluence)</h3>
+          <p class="small muted"><strong>Before the bell:</strong> mark prior day VAH / POC / VAL, overnight high and low, prior poor highs/lows and single prints. <strong>9:30–9:35:</strong> watch, name the open type, note where price opened versus prior value.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Setup</th><th>Price / TPO trigger</th><th>CVD / footprint confirmation</th><th>Stop</th><th>First target</th></tr></thead>
+              <tbody>
+              <tr><td><strong>Failed auction at value edge</strong></td><td>Sweeps VAH or VAL, closes back inside</td><td>Delta keeps pushing but price stalls (absorption) or divergence</td><td>Beyond the sweep extreme</td><td>POC</td></tr>
+              <tr><td><strong>Back into value (80% rule)</strong></td><td>Opens outside prior VA, re-enters, holds inside two 30-min periods (earliest 10:30)</td><td>CVD turns in the direction of the rotation</td><td>Back outside VA</td><td>POC, then far VA edge</td></tr>
+              <tr><td><strong>Open-drive continuation</strong></td><td>Opens outside value and drives away; first pullback holds</td><td>CVD makes new extreme with price; stacked imbalances</td><td>Back through the pullback low/high</td><td>Next HTF level</td></tr>
+              <tr><td><strong>IB breakout</strong></td><td>Break of IB with acceptance (not one wick)</td><td>Initiative delta on the break, no quick reversal</td><td>Back inside IB</td><td>0.5× to 1× IB range</td></tr>
+              <tr><td><strong>Poor high / low repair</strong></td><td>Price approaches an unfinished extreme</td><td>Aggression continues into the level</td><td>Behind the last local swing</td><td>Just beyond the poor extreme</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="xs muted">The "80% rule" is a traditional nickname, not a proven win rate. Backtest every setup on replay before using it on an evaluation account. No confirmation = no trade.</p>
+        </div>
+
+        <div class="card">
+          <h3>Orderflow Basics: Delta, Footprint & DOM</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Signal</th><th>What you see</th><th>What it suggests</th></tr></thead>
+              <tbody>
+              <tr><td><strong>Delta</strong></td><td>Market buys minus market sells in a bar</td><td>Which side is being aggressive</td></tr>
+              <tr><td><strong>CVD</strong></td><td>Running total of delta</td><td>Should agree with a healthy trend</td></tr>
+              <tr><td><strong>Absorption</strong></td><td>Heavy aggression, little price progress</td><td>Passive limit orders are taking the other side</td></tr>
+              <tr><td><strong>Exhaustion</strong></td><td>Volume dries up at a new extreme</td><td>The push is running out</td></tr>
+              <tr><td><strong>Imbalance / stacked</strong></td><td>One side far larger diagonally (e.g. 3:1), 3+ levels in a row</td><td>Initiative zone to watch on a retest</td></tr>
+              <tr><td><strong>Trapped traders</strong></td><td>Strong delta at an extreme, then immediate reversal</td><td>Their stops can fuel the other direction</td></tr>
+              <tr><td><strong>DOM / heatmap</strong></td><td>Resting limit orders</td><td>Possible magnets or walls; orders can be pulled, so wait for trades</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small muted"><strong>Order of reading:</strong> 1) Location (TPO / VP level) → 2) Reaction (absorption or initiative) → 3) Trigger (CVD shift, reclaim) → 4) Risk (stop and size). Orderflow in the middle of value is mostly noise. MNQ traders often read NQ flow and execute on MNQ.</p>
+        </div>
 
         <div class="card">
           <h3>Interactive Volume Profile Shapes (D, P, b & Double Distribution)</h3>
@@ -976,7 +1047,7 @@
     </main>
 
     <footer class="site-footer">
-      <div><strong>NQ GDP Lab & Trading Academy</strong> · Left-sidebar multi-theme cockpit (Violet / Obsidian / Synex / Light) · Progress saved locally.</div>
+      <div><strong>NQ GDP Lab & Trading Academy</strong> · Left-sidebar multi-theme cockpit (Night Lab / Charcoal / Ocean / Daylight) · Progress saved locally.</div>
       <div>Educational material only — not financial advice. Always respect prop-firm rules & risk limits.</div>
     </footer>
   </div>

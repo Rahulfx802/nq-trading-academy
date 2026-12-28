@@ -9,7 +9,7 @@
     { id: 'm6',  num: '06', title: 'CPI, Jobs & News Movers', desc: 'CPI, Core PCE, Unemployment, Sahm Rule, NFP, ISM, JOLTS, FOMC + interactive ripple simulator.' },
     { id: 'm7',  num: '07', title: 'VIX, VXN, VVIX & VRP', desc: 'Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.' },
     { id: 'm8',  num: '08', title: 'DEX, GEX & All Greeks', desc: 'Delta vs Gamma Exposure, 1st/2nd/3rd-order Greeks (Vanna, Charm, Color, Speed, Zomma), GEX ladder.' },
-    { id: 'm9',  num: '09', title: 'AMT, VP, CVD & ICT', desc: 'Profile shapes, 4 opening types, universal ICT↔AMT↔CVD↔GEX translator & setup grader.' },
+    { id: 'm9',  num: '09', title: 'Market Profile & Orderflow', desc: 'TPO, IB, single prints, 9:30 playbook, delta & footprint, profile shapes, 4 opening types, universal ICT↔AMT↔CVD↔GEX translator & setup grader.' },
     { id: 'm10', num: '10', title: 'Routine, Traps & Prop Firms', desc: 'ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, auto-saved checklist, books & journal.' },
     { id: 'm11', num: '11', title: 'Screenshots & 22-Q Quiz', desc: 'All 7 uploaded terminal pages decoded + 22-scenario mastery quiz with saved best score.' }
   ];
@@ -24,7 +24,7 @@
 
   const cssVar = (n, fb = '#888') => getComputedStyle(document.body).getPropertyValue(n).trim() || fb;
 
-  // ============ 4 THEMES (Synex / Obsidian / Violet / Light) ============
+  // ============ 4 THEMES (Ocean / Charcoal / Night Lab / Daylight) ============
   function setTheme(t) {
     document.body.setAttribute('data-theme', t);
     document.querySelectorAll('.theme-btn').forEach(b => {
