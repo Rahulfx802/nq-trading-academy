@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NQ 9:30 AM ET Trading Academy — Commerce, Macro, DEX/GEX, AMT & Orderflow</title>
+  <meta name="description" content="Free interactive step-by-step NQ futures trading academy covering commerce basics, macroeconomics, bonds, yields, CPI, unemployment, DXY, VIX, DEX/GEX, Auction Market Theory, CVD, Volume Profile, ICT confluence, and prop firms." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%2338bdf8'%3ENQ%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-mark">NQ 9:30</span>
+          <div>
+            <h1>NQ Macro, DEX/GEX, AMT & Orderflow Academy</h1>
+            <p>Learn in exact order (Step 0 → Step 8) · Built for 9:30 AM ET (<strong>8:00 PM IST</strong> winter / <strong>7:00 PM IST</strong> summer) · Prop-Firm Ready</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span id="liveClock" class="chip info">Loading ET / IST...</span>
+          <button id="themeToggle" class="btn" title="Switch dark/light theme">Light Mode</button>
+        </div>
+      </div>
+
+      <nav class="nav-strip" role="tablist" aria-label="Curriculum Steps">
+        <button class="nav-btn" role="tab" data-go="home" aria-selected="true"><span class="dot"></span>Roadmap</button>
+        <button class="nav-btn" role="tab" data-go="step0" aria-selected="false"><span class="dot"></span>0. Commerce Basics</button>
+        <button class="nav-btn" role="tab" data-go="step1" aria-selected="false"><span class="dot"></span>1. Bonds & Yields</button>
+        <button class="nav-btn" role="tab" data-go="step2" aria-selected="false"><span class="dot"></span>2. CPI, Jobs & News</button>
+        <button class="nav-btn" role="tab" data-go="step3" aria-selected="false"><span class="dot"></span>3. DXY, Banks & Plumbing</button>
+        <button class="nav-btn" role="tab" data-go="step4" aria-selected="false"><span class="dot"></span>4. VIX & Volatility</button>
+        <button class="nav-btn" role="tab" data-go="step5" aria-selected="false"><span class="dot"></span>5. Options: DEX & GEX</button>
+        <button class="nav-btn" role="tab" data-go="step6" aria-selected="false"><span class="dot"></span>6. AMT, CVD & ICT</button>
+        <button class="nav-btn" role="tab" data-go="step7" aria-selected="false"><span class="dot"></span>7. Routine & Prop Firms</button>
+        <button class="nav-btn" role="tab" data-go="step8" aria-selected="false"><span class="dot"></span>8. Screenshots & Quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== HOME / ROADMAP ==================== -->
+    <section id="sec-home" class="section active">
+      <div class="card accent-left">
+        <div class="section-head">
+          <div>
+            <h2>Start Here: Your Complete Step-by-Step Trading Roadmap</h2>
+            <p>Don’t try to learn everything at once! Follow <strong>Step 0 → Step 8 in exact order</strong>. Each step builds on the previous one, includes simple real-life examples, picture diagrams (click any picture to zoom!), interactive calculators, and a <em>Mark Complete</em> checkbox that saves in your browser.</p>
+          </div>
+          <span class="chip ok">Free Online Forever</span>
+        </div>
+        <div class="progress-wrap" style="margin-top:14px;">
+          <strong>Overall Progress:</strong>
+          <div class="progress-bar"><div id="overallBar" class="progress-fill"></div></div>
+          <span id="overallText" class="num">0 / 9 Steps Complete</span>
+        </div>
+      </div>
+
+      <div class="card tight warn-left">
+        <strong>The #1 Rule From Your Uploaded Terminal Screenshots:</strong>
+        “<em>Context, not entries.</em> The macro regime tells you how much to trust your levels and <strong>how big to trade</strong>. Price, AMT, options levels, and order flow (CVD) tell you <strong>when to act</strong>.”
+      </div>
+
+      <div class="card">
+        <h3>Recommended Learning Order (First → Last)</h3>
+        <p class="small muted" style="margin-bottom:12px;">Click any card to jump straight in. Green dot = finished.</p>
+        <div id="roadmapGrid" class="grid g-3"></div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Suggested 4-Week Study Plan Before Prop Evals</h3>
+          <ul class="clean small">
+            <li><strong>Week 1 (Foundation):</strong> Steps <strong>0 & 1</strong> — Commerce basics, Discount Rate, Bonds, Yields, Yield Curve. Practice reading <code>US02Y</code> and <code>US10Y</code> on TradingView.</li>
+            <li><strong>Week 2 (Macro Movers):</strong> Steps <strong>2 & 3</strong> — CPI, PCE, Unemployment, NFP, DXY, Yen Carry, 1:00 PM ET Treasury Auctions, Fed Net Liquidity. Watch 1 live news release on paper (no trades!).</li>
+            <li><strong>Week 3 (Vol, Options & Flow):</strong> Steps <strong>4, 5 & 6</strong> — VIX Contango/Backwardation, DEX vs GEX, Call/Put Walls, AMT Open Types, Volume Profile + CVD + ICT confluence.</li>
+            <li><strong>Week 4 (Execution & Prop Discipline):</strong> Steps <strong>7 & 8</strong> — Daily/Weekly routine, 10 traps beginners miss, MNQ sizing calculator, Checklist, 10 paper/replay trades, score <strong>15/18+</strong> on the quiz!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Dec 28, 2026 Snapshot (From Your 7 Screenshots)</h3>
+          <p class="small muted" style="margin-bottom:10px;">Your terminal shows conflicting currents = <em>normal/reduced prop size, quick profit-taking, don’t marry bias</em>.</p>
+          <div class="grid g-3 small num">
+            <div class="subcard"><div class="muted">Rate Cycle</div><div class="stat-val" style="font-size:15px;">HIKING</div><div class="highlight-warn">EFFR 4.14%</div></div>
+            <div class="subcard"><div class="muted">2Y / 10Y</div><div class="stat-val" style="font-size:15px;">4.85 / 5.02%</div><div class="muted">2s10s +19 bp</div></div>
+            <div class="subcard"><div class="muted">Real 10Y</div><div class="stat-val" style="font-size:15px;">2.86%</div><div class="highlight-bad">BE 2.17%</div></div>
+            <div class="subcard"><div class="muted">VIX / MOVE</div><div class="stat-val" style="font-size:15px;">17.0 / 82.7</div><div class="highlight-ok">Contango · Calm</div></div>
+            <div class="subcard"><div class="muted">Net Liq</div><div class="stat-val" style="font-size:15px;">$5.89T</div><div class="highlight-ok">+$66B (4w)</div></div>
+            <div class="subcard"><div class="muted">USD/JPY · DXY</div><div class="stat-val" style="font-size:15px;">162.6 · 106.4</div><div class="muted">HY 355 bp</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 0: COMMERCE BASICS ==================== -->
+    <section id="sec-step0" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 0 · Learn FIRST</span>
+            <h2 style="margin-top:6px;">Commerce, Finance & Market Basics (Zero Jargon!)</h2>
+            <p>Before touching bonds, GEX, or macro reports, nail the 12 core commerce ideas that explain <em>why</em> markets even move.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline SVG Visual: Present Value / Discount Rate -->
+      <div class="card">
+        <h3>Visual Example: Why Interest Rates Move Tech Stocks (Discount Rate)</h3>
+        <svg viewBox="0 0 820 215" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#0f172a;margin-top:8px;">
+          <text x="410" y="30" text-anchor="middle" fill="#e5edf9" font-size="16" font-weight="800" font-family="sans-serif">SIMPLE COMMERCE EXAMPLE: $100 RECEIVED 1 YEAR FROM NOW</text>
+          <!-- Left Box -->
+          <rect x="28" y="50" width="365" height="118" rx="12" fill="#152238" stroke="#34d399" stroke-width="2"/>
+          <text x="210" y="76" text-anchor="middle" fill="#34d399" font-size="14" font-weight="800" font-family="sans-serif">LOW INTEREST RATES (2%)</text>
+          <text x="210" y="106" text-anchor="middle" fill="#e5edf9" font-size="22" font-weight="800" font-family="sans-serif">$100 ÷ 1.02 = $98.04 Today</text>
+          <text x="210" y="132" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="sans-serif">Future tech profits stay VERY valuable today!</text>
+          <rect x="115" y="142" width="190" height="19" rx="6" fill="rgba(52,211,153,0.18)"/>
+          <text x="210" y="156" text-anchor="middle" fill="#34d399" font-size="11.5" font-weight="700" font-family="sans-serif">HIGH NQ VALUATION (TAILWIND)</text>
+          <!-- Right Box -->
+          <rect x="427" y="50" width="365" height="118" rx="12" fill="#152238" stroke="#fb7185" stroke-width="2"/>
+          <text x="610" y="76" text-anchor="middle" fill="#fb7185" font-size="14" font-weight="800" font-family="sans-serif">HIGH INTEREST RATES (6%)</text>
+          <text x="610" y="106" text-anchor="middle" fill="#e5edf9" font-size="22" font-weight="800" font-family="sans-serif">$100 ÷ 1.06 = $94.34 Today</text>
+          <text x="610" y="132" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="sans-serif">Investors can get safe 6% from bonds instead!</text>
+          <rect x="515" y="142" width="190" height="19" rx="6" fill="rgba(251,113,133,0.18)"/>
+          <text x="610" y="156" text-anchor="middle" fill="#fb7185" font-size="11.5" font-weight="700" font-family="sans-serif">LOWER NQ VALUATION (HEADWIND)</text>
+          <!-- Bottom Strip -->
+          <rect x="28" y="179" width="764" height="26" rx="7" fill="#1e293b"/>
+          <text x="410" y="197" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="700" font-family="sans-serif">Over 5–10 years of future AI/tech profits, a 1% rate jump shrinks stock values MASSIVELY!</text>
+        </svg>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <h3>1. Stocks, Indexes & Futures (What You Trade!)</h3>
+          <ul class="clean small">
+            <li><strong>Stock (Equity):</strong> Tiny slice of ownership in a company (e.g., Apple, Nvidia). Price rises when future profits look bigger.</li>
+            <li><strong>Index:</strong> A basket of top stocks tracked as one number:
+              <br/>• <code>NDX / NQ</code> = Nasdaq-100 (100 biggest non-financial tech/growth stocks — <strong>your market!</strong>)
+              <br/>• <code>SPX / ES</code> = S&P 500 (500 biggest US companies — the broad market)
+              <br/>• <code>RTY</code> = Russell 2000 (small caps, sensitive to loan rates) · <code>YM</code> = Dow 30 (old-school industrials).</li>
+            <li><strong>Futures Contract:</strong> Agreement to buy/sell an index at a set price on a quarterly expiry (<strong>H</strong>=Mar, <strong>M</strong>=Jun, <strong>U</strong>=Sep, <strong>Z</strong>=Dec). Built-in <strong>leverage</strong> means small moves make/lose real money fast!</li>
+            <li><strong>Tick & Point Math (Memorize This!):</strong>
+              <br/>• <strong>NQ (E-mini):</strong> 1 point = 4 ticks = <strong>$20</strong> (1 tick = $5). A 20-pt stop = <strong>$400 risk!</strong>
+              <br/>• <strong>MNQ (Micro):</strong> 1 point = 4 ticks = <strong>$2</strong> (1 tick = $0.50). A 20-pt stop = <strong>$40 risk!</strong> <em>Always start prop firms on MNQ!</em></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2. Inflation, GDP & Supply/Demand</h3>
+          <ul class="clean small">
+            <li><strong>Supply & Demand:</strong> Price only moves up when <em>eager buyers</em> overwhelm sellers at the current price. Everything — oil, chai, Apple shares, NQ futures — runs on this.</li>
+            <li><strong>Inflation:</strong> Prices rising over time = your money buys LESS.
+              <div class="example-box" style="margin-top:6px;"><strong>Simple Example:</strong> If a cup of coffee costs ₹100 this year and ₹105 next year, inflation is <strong>5%</strong>. To keep the same lifestyle, you need a 5%+ raise.</div></li>
+            <li><strong>Deflation vs Disinflation:</strong> <em>Disinflation</em> = prices still rising, just slower (3% → 2%, good!). <em>Deflation</em> = prices falling (sounds nice, but usually means recession & layoffs!).</li>
+            <li><strong>GDP (Gross Domestic Product):</strong> Total value of everything a country produces (shops, software, factories, services). Two negative quarters = classic recession fear.</li>
+            <li><strong>Business Cycle:</strong> Expansion → Peak → Contraction (Slowdown/Recession) → Recovery. Markets move <em>6 months BEFORE</em> the real economy changes!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3. Central Bank (Monetary) vs Government (Fiscal)</h3>
+          <ul class="clean small">
+            <li><strong>Monetary Policy (The Federal Reserve / “Fed”):</strong> Controls <em>interest rates</em> and <em>money printing / balance sheet (QE/QT)</em>. Goal: <strong>2% inflation + low unemployment</strong> (Dual Mandate).</li>
+            <li><strong>Fiscal Policy (US President & Congress):</strong> Controls <em>taxes</em> and <em>government spending</em>. Heavy spending = Treasury issues MORE bonds (affects 1:00 PM auctions & 10Y yields!).</li>
+            <li><strong>Hawkish vs Dovish:</strong>
+              <br/>• <strong>Hawkish (Eagle/Aggressive):</strong> Wants <em>higher rates</em> to crush inflation → usually pressures NQ.
+              <br/>• <strong>Dovish (Dove/Gentle):</strong> Wants <em>lower rates</em> to support jobs/economy → usually boosts NQ (unless recession panic!).</li>
+            <li><strong>Basis Points (bp / bps):</strong> <code>100 bp = 1.00%</code>. So a <strong>25 bp</strong> Fed hike = <strong>0.25%</strong>. A <strong>+19 bp</strong> yield curve = 0.19%.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>4. Commerce Valuation, Weighting & Order Basics</h3>
+          <ul class="clean small">
+            <li><strong>P/E Ratio (Price ÷ Earnings):</strong> How many dollars investors pay for $1 of annual profit. If a stock earns $5 and trades at $150, P/E = <strong>30×</strong>. High-P/E tech stocks fall harder when yields climb!</li>
+            <li><strong>Cap Weight vs Equal Weight:</strong> In NQ, ~6–7 giants (NVDA, AAPL, MSFT, AMZN, META, GOOGL, AVGO) make up <strong>~40%+ of the entire index!</strong> Always check if they are green or red at 9:30 AM ET.</li>
+            <li><strong>Bid / Ask / Spread / Liquidity:</strong> <em>Bid</em> = highest buyer price. <em>Ask</em> = lowest seller price. Gap = <em>Spread</em>. High liquidity = tight spread & minimal <em>slippage</em> (worse fill during fast news).</li>
+            <li><strong>Market vs Limit Orders:</strong> <em>Limit order</em> sits patiently (adds liquidity, no slippage, used by big passive buyers creating absorption!). <em>Market order</em> slams right now (crosses the spread, drives <strong>CVD Delta</strong>!).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card ok-left">
+        <h3>5. Trading Math: Risk/Reward & Expectancy (Why Win Rate Alone Lies)</h3>
+        <div class="example-box">
+          <strong>Simple Example:</strong> Suppose you take 10 trades risking $100 each (<code>1R</code>) aiming for $250 profit (<code>2.5R</code>). Even if you <strong>lose 6 trades (−$600)</strong> and only <strong>win 4 trades (+$1,000)</strong>, your net profit is <strong>+$400!</strong><br/>
+          Formula: <code>Expectancy = (Win% × Avg Win) − (Loss% × Avg Loss)</code>. Never judge a strategy only by win rate!
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step0"></div>
+    </section>
+
+    <!-- ==================== STEP 1: BONDS & YIELDS ==================== -->
+    <section id="sec-step1" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 1 · Interest Rates</span>
+            <h2 style="margin-top:6px;">Bonds, Yields, TIPS Real Yields & The Yield Curve</h2>
+            <p>A <strong>bond</strong> is just an IOU loan to the US Government. The <strong>yield</strong> is the real % return you earn each year at today’s bond price.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/images/bond-yield-seesaw.jpg" alt="Bond Price vs Yield Seesaw diagram" class="zoomable" />
+        <figcaption><strong>Picture Example 1:</strong> Bond prices and yields ALWAYS move opposite. When big institutions dump bonds (fear of inflation/too much supply), price drops and yield jumps — creating gravity on NQ tech stocks.</figcaption>
+      </figure>
+
+      <!-- Interactive Bond Seesaw Calculator -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Interactive Bond Seesaw Calculator</h3>
+            <p class="small muted">Suppose a bond promises a fixed <strong>$45/year coupon</strong> on a $1,000 face loan. Drag the bond price to see what happens to the effective yield!</p>
+          </div>
+          <span id="bondNqChip" class="chip warn">Headwind</span>
+        </div>
+        <div class="grid g-2" style="margin-top:12px;align-items:center;">
+          <label class="field">
+            <div class="row-between"><span>← Everyone Selling (Yields Spike)</span><span>Everyone Buying (Safety) →</span></div>
+            <input id="bondPriceSlider" type="range" min="800" max="1200" step="10" value="900" />
+            <span class="small muted">Simple rule: <code>Yield = $45 ÷ Today’s Price</code></span>
+          </label>
+          <div class="grid g-3 num" style="text-align:center;">
+            <div class="subcard"><div class="small muted">Price</div><div id="bondPriceOut" class="stat-val">$900</div></div>
+            <div class="subcard"><div class="small muted">Yield</div><div id="bondYieldOut" class="stat-val highlight-warn">5.00%</div></div>
+            <div class="subcard"><div class="small muted">NQ Bias</div><div id="bondBiasOut" class="stat-val" style="font-size:14px;">Pressure</div></div>
+          </div>
+        </div>
+        <p id="bondNote" class="small muted" style="margin:10px 0 0;"></p>
+      </div>
+
+      <!-- Short vs Long Term -->
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Short-Term Bonds (3M, 2Y) — “Fed Expectations”</h3>
+          <ul class="clean small">
+            <li><strong>Nickname:</strong> T-Bills (3M/6M/1Y) & 2-Year Note (<code>US02Y</code>).</li>
+            <li><strong>What moves them:</strong> Purely what traders think the Fed will do with rates in the next 3–24 months.</li>
+            <li><strong>Example from your screenshot:</strong> Effective Fed Funds (<code>EFFR</code>) is <strong>4.14%</strong>, but <code>2Y</code> is <strong>4.85%</strong> (+71 bp higher!). That means the bond market thinks <em>more hikes are coming!</em></li>
+            <li><strong>Daily use:</strong> Watch <code>US02Y</code> on CPI, PCE, NFP, and FOMC days.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Long-Term Bonds (10Y, 30Y) — “NQ Gravity”</h3>
+          <ul class="clean small">
+            <li><strong>Nickname:</strong> 10-Year Note (<code>US10Y</code>) & 30-Year Bond (<code>US30Y</code>).</li>
+            <li><strong>What moves them:</strong> Long-run economic growth, inflation expectations, and US debt supply (1:00 PM auctions!).</li>
+            <li><strong>Why NQ reacts most:</strong> Mortgages, company loans, and tech stock discount rates ALL price off the <strong>10Y yield</strong>.</li>
+            <li><strong>Daily use:</strong> If <code>US10Y</code> shoots straight up between 9:30–10:30 AM ET, be very cautious holding weak NQ longs!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Real Yields vs Breakevens -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Real Yields (TIPS) vs Breakeven Inflation</h3>
+            <p class="small muted">Formula: <code>Nominal 10Y Yield = Real Yield (TIPS) + Breakeven Inflation</code>. Screenshot Dec 28: 5.02% ≈ 2.86% Real + 2.17% Breakeven.</p>
+          </div>
+          <span id="realBadge" class="chip bad">Real-Yield Driven</span>
+        </div>
+        <div class="grid g-2" style="margin-top:10px;">
+          <label class="field">
+            <div class="row-between"><span>Nominal 10Y Yield</span><strong id="nom10Out" class="num">5.02%</strong></div>
+            <input id="nom10Slider" type="range" min="3.0" max="6.5" step="0.02" value="5.02" />
+          </label>
+          <label class="field">
+            <div class="row-between"><span>10Y Breakeven (Inflation Expectation)</span><strong id="be10Out" class="num">2.17%</strong></div>
+            <input id="be10Slider" type="range" min="1.5" max="4.0" step="0.02" value="2.17" />
+          </label>
+        </div>
+        <div class="split-bar" style="margin-top:10px;">
+          <div id="realBar" style="background:#fb7185;color:#0b1120;width:57%;">Real 2.85%</div>
+          <div id="beBar" style="background:#38bdf8;color:#0b1120;width:43%;">BE 2.17%</div>
+        </div>
+        <p id="realText" class="small muted" style="margin:8px 0 0;"></p>
+      </div>
+
+      <!-- Yield Curve Picture + Interactive Canvas -->
+      <figure class="figure">
+        <img src="assets/images/yield-curve-shapes.jpg" alt="Yield Curve Shapes 3M to 30Y" class="zoomable" />
+        <figcaption><strong>Picture Example 2:</strong> Normal (upward), Inverted (short rates > long rates — warning), Bear Steepener (long yields rising faster), and Bull Steepener (short yields crashing faster on recession fears).</figcaption>
+      </figure>
+
+      <div class="card">
+        <h3>Interactive Yield Curve Explorer (Before vs After)</h3>
+        <div class="pill-row" id="curveBtns" style="margin:10px 0;">
+          <button class="btn" data-curve="bearFlattener" aria-pressed="true">Bear Flattener (Screenshot ACTIVE)</button>
+          <button class="btn" data-curve="bearSteepener" aria-pressed="false">Bear Steepener</button>
+          <button class="btn" data-curve="bullSteepener" aria-pressed="false">Bull Steepener</button>
+          <button class="btn" data-curve="bullFlattener" aria-pressed="false">Bull Flattener</button>
+          <button class="btn" data-curve="inverted" aria-pressed="false">Inverted</button>
+        </div>
+        <div class="grid g-asymmetric" style="align-items:start;">
+          <div class="subcard"><canvas id="curveCanvas" height="230"></canvas></div>
+          <div id="curveInfo" class="subcard small"></div>
+        </div>
+        <div class="grid g-3 small" style="margin-top:12px;">
+          <div class="subcard"><strong>2s10s (10Y − 2Y)</strong><p class="muted" style="margin:4px 0 0;">Headline recession spread. Negative = inverted. Danger often hits <em>after de-inversion</em> when Fed slashes rates fast!</p></div>
+          <div class="subcard"><strong>10Y − 3M (Fed Preferred)</strong><p class="muted" style="margin:4px 0 0;">The Fed’s favorite bank-lending health gauge. Negative squeezes bank profits and slows new loans.</p></div>
+          <div class="subcard"><strong>30Y − 10Y (Deficit & Supply)</strong><p class="muted" style="margin:4px 0 0;">Pure long-term inflation, US debt deficit, and auction-supply pressure meter.</p></div>
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step1"></div>
+    </section>
+
+    <!-- ==================== STEP 2: CPI, JOBS, INFLATION & NEWS ==================== -->
+    <section id="sec-step2" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 2 · Economic Reports</span>
+            <h2 style="margin-top:6px;">How CPI, Inflation, Unemployment & Jobs Move NQ</h2>
+            <p>Never get blindsided by an 8:30 AM ET candle! Learn the exact chain from data release → Fed → yields → NQ.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/images/macro-news-chain.jpg" alt="How Macro News Moves NQ flowchart" class="zoomable" />
+        <figcaption><strong>Picture Example 3:</strong> News rarely moves NQ directly by magic — it moves <strong>Fed rate expectations → 2Y/10Y yields & DXY → VIX & Options hedging → NQ price</strong> inside seconds!</figcaption>
+      </figure>
+
+      <!-- Interactive News Ripple Simulator -->
+      <div class="card">
+        <h3>Interactive News-to-NQ Ripple Simulator</h3>
+        <p class="small muted" style="margin-bottom:10px;">Click any scenario below to watch how a real economic release hits 2Y, 10Y, DXY, VIX, and NQ!</p>
+        <div class="pill-row" id="newsBtns">
+          <button class="btn" data-news="cpiHot" aria-pressed="true">CPI Hot (Higher Than Expected)</button>
+          <button class="btn" data-news="cpiCool" aria-pressed="false">CPI Cool (Lower Than Expected)</button>
+          <button class="btn" data-news="unempSpike" aria-pressed="false">Unemployment Spikes (Weak Jobs)</button>
+          <button class="btn" data-news="nfpStrong" aria-pressed="false">NFP Strong (Booming Jobs)</button>
+          <button class="btn" data-news="fomcHawk" aria-pressed="false">FOMC Hawkish Surprise</button>
+        </div>
+        <div id="newsOut" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- Complete Economic Reports Table -->
+      <div class="card">
+        <h3>Every Major US Report — Simple Meaning, Times (ET & IST) & NQ Impact</h3>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>What It Means (Simple!)</th>
+                <th>Release Time (Winter / Summer IST)</th>
+                <th>Real-Life Example & NQ Effect</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CPI & Core CPI</strong><br/><span class="chip bad" style="margin-top:4px;">TIER 1</span></td>
+                <td>Consumer Price Index — basket of rent, groceries, gas, clothes. <em>Core</em> strips out volatile food & energy.</td>
+                <td>Monthly · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Forecast 2.9%, prints <strong>3.3% (HOT)</strong> → Fed stays hawkish → 2Y/DXY jump → NQ dumps! Watch 3-month pace too.</td>
+              </tr>
+              <tr>
+                <td><strong>PCE & Core PCE</strong><br/><span class="chip bad" style="margin-top:4px;">FED FAV</span></td>
+                <td>Personal Consumption Expenditures — the <strong>Fed’s official 2% target gauge</strong> (adjusts when buyers swap steak for chicken!).</td>
+                <td>Monthly · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Screenshot shows Core PCE 3.4% YoY (3m pace 3.7%) → rising trend warns Fed may keep hiking.</td>
+              </tr>
+              <tr>
+                <td><strong>Unemployment Rate</strong><br/><span class="chip warn" style="margin-top:4px;">RECESSION</span></td>
+                <td>% of people actively looking for work who don’t have a job.</td>
+                <td>1st Friday · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td><strong>4.0% → 4.5%</strong> fast triggers layoff fear & <strong>Sahm Rule (≥ +0.50)</strong> → Fed cuts, but NQ drops first on growth panic!</td>
+              </tr>
+              <tr>
+                <td><strong>NFP (Non-Farm Payrolls)</strong><br/><span class="chip bad" style="margin-top:4px;">TIER 1</span></td>
+                <td>How many net new jobs US companies added last month (excludes farms).</td>
+                <td>1st Friday · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Massive spreads & slip! Most prop firms restrict ±2 min. Watch <em>revisions</em> to prior months too.</td>
+              </tr>
+              <tr>
+                <td><strong>Jobless Claims</strong><br/><span class="chip info" style="margin-top:4px;">WEEKLY</span></td>
+                <td>Weekly count of newly fired workers filing for unemployment benefits.</td>
+                <td>Every Thu · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Early canary in the coal mine! Jumping from 184k → 260k+ warns the economy is cracking.</td>
+              </tr>
+              <tr>
+                <td><strong>PPI</strong><br/><span class="chip warn" style="margin-top:4px;">TIER 2</span></td>
+                <td>Producer Price Index — inflation paid by <em>factories/wholesalers</em> before it hits shoppers.</td>
+                <td>Monthly · 8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Feeds directly into the Fed’s Core PCE formula. Hot PPI = preview of sticky future CPI/PCE.</td>
+              </tr>
+              <tr>
+                <td><strong>ISM Mfg & Services</strong><br/><span class="chip warn" style="margin-top:4px;">10:00 ET</span></td>
+                <td>Survey of business managers. <strong>&gt;50 = expanding</strong>, <strong>&lt;50 = shrinking</strong>. Services is ~70%+ of US economy!</td>
+                <td>Monthly · 10:00 AM ET<br/><strong>8:30 PM / 7:30 PM IST</strong></td>
+                <td><strong>Hits 30 min after NY open!</strong> Check the clock at 9:58 AM ET so you don’t hold tight stops into it!</td>
+              </tr>
+              <tr>
+                <td><strong>JOLTS Job Openings</strong><br/><span class="chip warn" style="margin-top:4px;">10:00 ET</span></td>
+                <td>Total open unfilled jobs advertised by US employers.</td>
+                <td>Monthly · 10:00 AM ET<br/><strong>8:30 PM / 7:30 PM IST</strong></td>
+                <td>Drops hard = fewer companies hiring = cooling wage inflation (helps Fed ease up).</td>
+              </tr>
+              <tr>
+                <td><strong>FOMC & Dot Plot</strong><br/><span class="chip bad" style="margin-top:4px;">MEGA</span></td>
+                <td>8 meetings/year where the Fed sets interest rates + quarterly “Dot Plot” showing members’ future rate guesses.</td>
+                <td>Wed · 2:00 PM ET (Presser 2:30)<br/><strong>12:30 AM / 11:30 PM IST</strong></td>
+                <td>The initial 2:00 PM candle almost always fakes one way, then reverses during Powell’s Q&A at 2:30 PM!</td>
+              </tr>
+              <tr>
+                <td><strong>Retail Sales & GDP</strong><br/><span class="chip info" style="margin-top:4px;">GROWTH</span></td>
+                <td>How much US consumers spend at stores + overall economic growth speed.</td>
+                <td>8:30 AM ET<br/><strong>7:00 PM / 6:00 PM IST</strong></td>
+                <td>Hot retail sales = strong consumer = good for earnings, slightly hawkish for Fed rates.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card warn-left">
+        <h3>Why “Good News Is Bad News” (Don’t Get Confused!)</h3>
+        <div class="grid g-2 small" style="margin-top:8px;">
+          <div class="subcard"><strong>During INFLATION Fear (Screenshot Regime):</strong><p class="muted" style="margin:4px 0 0;">Strong jobs / hot retail sales = “Fed must hike higher!” = <span class="highlight-bad">Bad for NQ</span>. Cool inflation / slightly softer jobs = “Fed can pause!” = <span class="highlight-ok">Good for NQ</span>.</p></div>
+          <div class="subcard"><strong>During RECESSION Fear (Sahm ≥ 0.50):</strong><p class="muted" style="margin:4px 0 0;">Weak jobs / bad GDP = “Company profits collapsing!” = <span class="highlight-bad">Bad for NQ</span>. Strong jobs / resilient GDP = “Soft landing!” = <span class="highlight-ok">Good for NQ</span>.</p></div>
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step2"></div>
+    </section>
+
+    <!-- ==================== STEP 3: DXY, CENTRAL BANKS, AUCTIONS & PLUMBING ==================== -->
+    <section id="sec-step3" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 3 · Global Flows & Liquidity</span>
+            <h2 style="margin-top:6px;">DXY, Yen Carry, Treasury Auctions & Fed Plumbing</h2>
+            <p>Everything in the world is priced in US Dollars and US Treasuries. Here’s how global cash flows push NQ underneath the surface.</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/images/vix-dxy-relationship.jpg" alt="VIX Term Structure and DXY impact on NQ" class="zoomable" />
+        <figcaption><strong>Picture Example 4:</strong> Right side shows <strong>DXY (US Dollar Index)</strong> — a surging dollar hurts overseas tech revenues and global liquidity; a falling dollar is usually a tailwind for NQ & Gold. (Left side VIX is covered deeply in Step 4!)</figcaption>
+      </figure>
+
+      <div class="grid g-2">
+        <div class="card">
+          <h3>What is DXY (US Dollar Index)?</h3>
+          <p class="small muted">Measures the strength of the US Dollar against 6 major currencies. <strong>EUR/USD alone is 57.6% of DXY!</strong> (Next: JPY 13.6%, GBP 11.9%, CAD 9.1%, SEK, CHF.)</p>
+          <div class="example-box" style="margin-top:8px;">
+            <strong>Simple Apple Example:</strong> Apple sells iPhones in Europe and India. When <strong>DXY skyrockets</strong>, €100 converts into <em>fewer US Dollars</em> — shrinking Big Tech profits! Plus global borrowers owe USD debt, tightening worldwide liquidity.
+          </div>
+          <ul class="clean small" style="margin-top:8px;">
+            <li><strong>Strong DXY ↑:</strong> Usually headwind for NQ, ES, Gold & Crypto.</li>
+            <li><strong>Weak DXY ↓:</strong> Usually tailwind for risk assets & tech stocks.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Central Banks & The Yen Carry Unwind</h3>
+          <p class="small muted"><strong>Fed</strong> (US), <strong>BOJ</strong> (Japan), <strong>ECB</strong> (Europe — drives DXY!), <strong>PBOC</strong> (China — watch Copper & FXI proxies).</p>
+          <div class="grid g-3 small" style="margin-top:8px;">
+            <div class="subcard"><strong>1. Borrow Cheap</strong><div class="muted">Funds borrow Yen near 0–1.5% interest.</div></div>
+            <div class="subcard"><strong>2. Buy Tech</strong><div class="muted">Swap Yen → USD, buy NQ/AI stocks.</div></div>
+            <div class="subcard"><strong>3. Unwind!</strong><div class="muted">USD/JPY drops <strong>≥ −1.5% 1D</strong> → forced NQ selling!</div></div>
+          </div>
+          <p class="small muted" style="margin:8px 0 0;">Check <code>USDJPY</code> on TradingView every morning! Calm/rising = carry trade stable. Sudden cliff drop = stay defensive!</p>
+        </div>
+      </div>
+
+      <!-- Treasury Auctions Lab -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>US Treasury Auctions (1:00 PM ET / 11:30 PM IST)</h3>
+            <p class="small muted">When the US sells billions in new bonds, <strong>10Y & 30Y auctions move NQ most!</strong> Click an outcome:</p>
+          </div>
+          <span class="chip ok">MOVE Index: 82.7 (Calm)</span>
+        </div>
+        <div class="pill-row" id="aucBtns" style="margin:10px 0;">
+          <button class="btn" data-auc="stop" aria-pressed="true">Stop-Through (−1.5 bp)</button>
+          <button class="btn" data-auc="screws" aria-pressed="false">On Screws (0.0 bp)</button>
+          <button class="btn" data-auc="smallTail" aria-pressed="false">Small Tail (+1.2 bp)</button>
+          <button class="btn" data-auc="bigTail" aria-pressed="false">Big Tail (+3.5 bp)</button>
+        </div>
+        <div id="aucOut" class="grid g-3 small"></div>
+        <p class="small muted" style="margin:10px 0 0;"><strong>Key terms:</strong> <code>BTC</code> (Bid-to-Cover &gt;2.5× = good demand), <code>Indirects</code> (foreign buyers &gt;65% = solid), <code>20m Acceptance (1:20 PM ET)</code> (did yields hold or fade/reverse?). <strong>MOVE Index</strong> = the “VIX for bonds” — warns before stocks notice!</p>
+      </div>
+
+      <!-- Inline SVG Fed Liquidity Plumbing + Sandbox -->
+      <div class="card">
+        <h3>Fed Balance Sheet & Net Liquidity Plumbing (H.4.1 Report — Weekly Filter)</h3>
+        <svg viewBox="0 0 820 175" style="width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#0f172a;margin:8px 0 12px;">
+          <rect x="255" y="14" width="310" height="44" rx="10" fill="#152238" stroke="#818cf8" stroke-width="2"/>
+          <text x="410" y="34" text-anchor="middle" fill="#e5edf9" font-size="13" font-weight="800" font-family="sans-serif">FED ASSETS — WALCL ($6.75T)</text>
+          <text x="410" y="49" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">Total money printed / bonds owned by Fed</text>
+          <!-- Pipes -->
+          <line x1="300" y1="58" x2="155" y2="96" stroke="#fbbf24" stroke-width="5"/>
+          <line x1="520" y1="58" x2="665" y2="96" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="410" y1="58" x2="410" y2="112" stroke="#34d399" stroke-width="9"/>
+          <!-- Side Drain Tanks -->
+          <rect x="40" y="88" width="215" height="52" rx="10" fill="#152238" stroke="#fbbf24" stroke-width="2"/>
+          <text x="147" y="111" text-anchor="middle" fill="#fbbf24" font-size="12.5" font-weight="800" font-family="sans-serif">− TGA ($850B Gov Cash)</text>
+          <text x="147" y="128" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">Spending ↓ injects cash into markets!</text>
+          <rect x="565" y="88" width="215" height="52" rx="10" fill="#152238" stroke="#38bdf8" stroke-width="2"/>
+          <text x="672" y="111" text-anchor="middle" fill="#38bdf8" font-size="12.5" font-weight="800" font-family="sans-serif">− ON RRP ($1B Parked)</text>
+          <text x="672" y="128" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="sans-serif">Empty = ZERO cushion left!</text>
+          <!-- Output Pool -->
+          <rect x="275" y="112" width="270" height="48" rx="10" fill="rgba(52,211,153,0.16)" stroke="#34d399" stroke-width="2"/>
+          <text x="410" y="134" text-anchor="middle" fill="#34d399" font-size="13.5" font-weight="800" font-family="sans-serif">= NET LIQUIDITY ($5.89T)</text>
+          <text x="410" y="150" text-anchor="middle" fill="#e5edf9" font-size="11" font-family="sans-serif">Cash supporting Banks, Stocks & NQ</text>
+        </svg>
+        <div class="grid g-3">
+          <label class="field subcard"><div class="row-between"><span>WALCL (Fed Assets)</span><strong id="walclOut" class="num">$6.75T</strong></div><input id="walclSlider" type="range" min="5.5" max="8.0" step="0.05" value="6.75"/></label>
+          <label class="field subcard"><div class="row-between"><span>TGA (Treasury Cash)</span><strong id="tgaOut" class="num">$850B</strong></div><input id="tgaSlider" type="range" min="100" max="1400" step="25" value="850"/></label>
+          <label class="field subcard"><div class="row-between"><span>ON RRP (Parking)</span><strong id="rrpOut" class="num">$1B</strong></div><input id="rrpSlider" type="range" min="0" max="1500" step="25" value="1"/></label>
+        </div>
+        <div class="split-bar" style="margin-top:10px;">
+          <div id="liqNetBar" style="background:#34d399;color:#0b1120;width:87%;">Net $5.90T</div>
+          <div id="liqTgaBar" style="background:#fbbf24;color:#0b1120;width:12%;">TGA</div>
+          <div id="liqRrpBar" style="background:#38bdf8;color:#0b1120;width:1%;"></div>
+        </div>
+        <p id="liqVerdict" class="small muted" style="margin:8px 0 0;"></p>
+      </div>
+
+      <!-- Plumbing/Credit/Correlations/COT -->
+      <div class="grid g-2">
+        <details open><summary>SOFR & HY Credit Spreads (Stress Alarms) <span>▼</span></summary>
+          <p class="small muted" style="margin:0;">• <strong>SOFR:</strong> Overnight bank borrowing rate. Calm when inside the Fed funds band (4.00–4.25%). Spiking <em>above</em> = cash crunch!<br/>• <strong>HY Credit Spread:</strong> Extra yield junk companies pay over Treasuries. <strong>&lt;380 bp</strong> = calm (screenshot: 355 bp). <strong>500+ bp</strong> = credit crisis, stocks drop hard!</p>
+        </details>
+        <details open><summary>WTI Oil, Correlations, Rotation & COT <span>▼</span></summary>
+          <p class="small muted" style="margin:0;">• <strong>WTI Crude ($81):</strong> Surging oil lifts gas prices & inflation expectations.<br/>• <strong>60D Correlation Breaks:</strong> When normal opposites move together (e.g., NQ + 10Y both up), hedge funds get shocked → cut prop size!<br/>• <strong>Sector Rotation:</strong> Tech/Discretionary leading = Risk-ON; Utilities/Staples = Risk-OFF.<br/>• <strong>CFTC COT (0–100):</strong> Weekly fund bets. <strong>&gt;80</strong> = crowded long, <strong>&lt;20</strong> = crowded short!</p>
+        </details>
+      </div>
+
+      <div class="step-footer" data-step-footer="step3"></div>
+    </section>
+
+    <!-- ==================== STEP 4: VIX, VXN & VOLATILITY ==================== -->
+    <section id="sec-step4" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 4 · Fear & Sizing</span>
+            <h2 style="margin-top:6px;">VIX, VXN, VVIX & Expected Daily Range</h2>
+            <p>Volatility is literally the <strong>speed limit and pothole detector</strong> for NQ. Think of VIX like <strong>car insurance prices</strong> — when drivers panic about crashes, insurance spikes!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid g-3 small">
+        <div class="card tight"><h4>VIX (S&P 500 Fear Gauge)</h4><p class="muted" style="margin:0;">Expected 30-day volatility of SPX options. <strong>&lt;15</strong> low, <strong>15–20</strong> normal, <strong>20–26</strong> elevated, <strong>&gt;26</strong> crisis!</p></div>
+        <div class="card tight"><h4>VXN (Nasdaq-100 VIX!)</h4><p class="muted" style="margin:0;">Same idea specifically for <strong>NDX / NQ!</strong> Usually trades 2–5 points higher than VIX because tech moves faster.</p></div>
+        <div class="card tight"><h4>VVIX (Vol of Vol)</h4><p class="muted" style="margin:0;">Measures how wildly VIX itself is jumping. Spiking VVIX (&gt;110) = sudden shock risk; trade smaller!</p></div>
+      </div>
+
+      <div class="grid g-asymmetric">
+        <div class="card">
+          <h3>VIX Term Structure (Interactive Curve)</h3>
+          <div class="pill-row" id="vixBtns" style="margin:8px 0;">
+            <button class="btn" data-vix="contango" aria-pressed="true">Contango (Normal)</button>
+            <button class="btn" data-vix="flat" aria-pressed="false">Flat (Caution)</button>
+            <button class="btn" data-vix="backwardation" aria-pressed="false">Backwardation (Panic!)</button>
+          </div>
+          <div class="subcard"><canvas id="vixCanvas" height="190"></canvas></div>
+          <p id="vixNote" class="small muted" style="margin:8px 0 0;"></p>
+        </div>
+
+        <div class="card">
+          <h3>Rule-of-16 Expected NQ Daily Range</h3>
+          <p class="small muted">Formula: <code>Daily ES % ≈ VIX ÷ 16</code> (NQ ≈ 1.25× ES). Use this to pick realistic profit targets and stop widths!</p>
+          <div class="grid" style="margin-top:10px;">
+            <label class="field"><div class="row-between"><span>VIX Level</span><strong id="vixCalcOut" class="num">17.0</strong></div><input id="vixCalcSlider" type="range" min="11" max="45" step="0.5" value="17"/></label>
+            <label class="field"><span>NQ Price Today</span><input id="nqPriceIn" type="number" value="21500" step="50"/></label>
+            <div class="grid g-2 num">
+              <div class="subcard"><div class="small muted">ES 1σ Daily %</div><div id="esDailyPct" class="stat-val">±1.06%</div></div>
+              <div class="subcard"><div class="small muted">Est. NQ Move</div><div id="nqDailyPts" class="stat-val highlight-info">±285 pts</div></div>
+            </div>
+            <div id="vixTip" class="subcard small muted"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step4"></div>
+    </section>
+
+    <!-- ==================== STEP 5: OPTIONS DATA — DEX, GEX, VANNA & CHARM ==================== -->
+    <section id="sec-step5" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 5 · Options Positioning</span>
+            <h2 style="margin-top:6px;">Options Data: DEX, GEX, Vanna & Charm (Zero Calculus!)</h2>
+            <p>Big funds trade billions in <strong>NDX / QQQ options</strong> every day — especially <strong>0DTE</strong> (options expiring today!). Market makers MUST hedge those bets by buying/selling NQ futures.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEX vs GEX side-by-side -->
+      <div class="grid g-2">
+        <div class="card accent-left">
+          <h3>What is DEX (Delta Exposure)?</h3>
+          <p class="small muted"><strong>Delta</strong> tells you <em>direction</em> (how many futures a dealer must hold RIGHT NOW to stay neutral against open options).</p>
+          <ul class="clean small">
+            <li><strong>Positive DEX (+DEX):</strong> Dealers already hold net long hedges — acts like a gentle supportive floor / bullish positioning bias.</li>
+            <li><strong>Negative DEX (−DEX):</strong> Heavy put positioning — dealers are net short futures to hedge. If puts shrink (VIX drops!), buying back creates a sharp squeeze!</li>
+            <li><strong>Beginner analogy:</strong> <em>DEX = where the car is parked (total weight leaning left or right).</em></li>
+          </ul>
+        </div>
+        <div class="card ok-left">
+          <h3>What is GEX (Gamma Exposure)?</h3>
+          <p class="small muted"><strong>Gamma</strong> tells you <em>acceleration</em> — how FAST dealers must buy/sell NQ as price moves up or down!</p>
+          <ul class="clean small">
+            <li><strong>Positive GEX (+GEX):</strong> Dealers <strong>BUY dips & SELL rips</strong> → absorbs volatility, pinning & fake breakouts!</li>
+            <li><strong>Negative GEX (−GEX):</strong> Dealers <strong>SELL dips & BUY rips</strong> → amplifies moves, huge slippery trend candles!</li>
+            <li><strong>Beginner analogy:</strong> <em>GEX = whether the road has sticky brakes (+GEX) or black ice (−GEX)!</em></li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/images/gex-dex-ladder.jpg" alt="Options GEX and DEX Price Ladder for NQ" class="zoomable" />
+        <figcaption><strong>Picture Example 5:</strong> Above <strong>Zero Gamma Flip</strong> = +GEX sticky zone (fade edges toward magnets). Below Zero Gamma Flip = −GEX slippery ice (respect trend momentum!). <strong>Call Wall</strong> acts like a ceiling; <strong>Put Wall</strong> acts like support or a waterfall trigger.</figcaption>
+      </figure>
+
+      <!-- Interactive GEX Ladder Simulator -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Interactive GEX Price-Ladder Simulator</h3>
+            <p class="small muted">Slide NQ Spot from Put Wall (21,200) → Zero Gamma (21,400) → Call Wall (21,800) to see exact dealer behavior!</p>
+          </div>
+          <span id="gexBadge" class="chip ok">+GEX · Mean-Revert</span>
+        </div>
+        <label class="field" style="margin-top:8px;">
+          <div class="row-between"><span>Put Wall (21,200)</span><strong>Spot: <span id="gexSpotOut" class="num highlight-info">21,550</span></strong><span>Call Wall (21,800)</span></div>
+          <input id="gexSpotSlider" type="range" min="21050" max="21900" step="25" value="21550"/>
+        </label>
+        <div class="grid g-asymmetric" style="margin-top:10px;align-items:start;">
+          <div class="subcard"><canvas id="gexCanvas" height="230"></canvas></div>
+          <div id="gexReadout" class="subcard small"></div>
+        </div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Extra Terms You’ll See: Vanna, Charm, HVL & Max Pain</h3>
+          <ul class="clean small">
+            <li><strong>Zero Gamma / HVL (High Volatility Level):</strong> Exact price line where regime flips from +GEX calm to −GEX fast!</li>
+            <li><strong>Vanna (Vol-Crush Rally):</strong> When VIX drops after morning panic, put option hedges lose value → dealers <em>buy back</em> NQ futures!</li>
+            <li><strong>Charm (Afternoon Drift):</strong> As time ticks toward 4:00 PM ET, 0DTE puts decay → steady slow upward pin/drift in calm markets.</li>
+            <li><strong>Max Pain:</strong> Strike where the most options expire worthless (weak intraday signal on NQ; stronger near OPEX close).</li>
+            <li><strong>0DTE Expected Move (EM):</strong> Upper/lower band implied by today’s options prices. ~68% of days close inside this range!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>NDX / QQQ → NQ Futures Basis Converter</h3>
+          <p class="small muted">Free GEX sites list <code>QQQ</code> or <code>NDX</code> strikes, NOT <code>NQ</code>! Convert using ratio math:</p>
+          <div class="grid g-2 small" style="margin-top:10px;">
+            <label class="field"><span>NQ Price Now</span><input id="convNq" type="number" value="21550"/></label>
+            <label class="field"><span>NDX (or QQQ) Spot</span><input id="convSpot" type="number" value="21420"/></label>
+            <label class="field"><span>Option Wall Strike</span><input id="convStrike" type="number" value="21650"/></label>
+            <div class="subcard" style="display:flex;flex-direction:column;justify-content:center;border-color:var(--primary);">
+              <span class="muted">Exact NQ Level</span>
+              <strong id="convOut" class="stat-val highlight-info">21,781</strong>
+            </div>
+          </div>
+          <div class="example-box" style="margin-top:10px;"><strong>Simple Daily Example:</strong> Say QQQ is at $520 with a huge Call Wall at $525, and NQ is 21,550. Type <code>21550</code>, <code>520</code>, <code>525</code> → your NQ Call Wall is <strong>21,757</strong>!</div>
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step5"></div>
+    </section>
+
+    <!-- ==================== STEP 6: AMT, VP, CVD & ICT ==================== -->
+    <section id="sec-step6" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 6 · Execution Map</span>
+            <h2 style="margin-top:6px;">Auction Market Theory (AMT), Volume Profile, CVD & ICT</h2>
+            <p>Combine the macro wind (Steps 1–3) + options walls (Steps 4–5) with the tools you ALREADY love (<strong>CVD, Volume Profile, ICT</strong>)!</p>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/images/amt-orderflow-setup.jpg" alt="Annotated Confluence Chart: Volume Profile + AMT + ICT + CVD" class="zoomable" />
+        <figcaption><strong>Picture Example 6 (A+ NQ Setup!):</strong> Price sweeps below <strong>VAL</strong> (ICT Liquidity Sweep / AMT Failed Auction), sellers get absorbed as <strong>CVD diverges UPWARD</strong>, and price reclaims <strong>POC</strong> aggressively!</figcaption>
+      </figure>
+
+      <div class="card">
+        <h3>Interactive Volume Profile Shape Explorer</h3>
+        <div class="pill-row" id="vpBtns" style="margin:8px 0;">
+          <button class="btn" data-vp="d" aria-pressed="true">D-Shape (Balanced)</button>
+          <button class="btn" data-vp="p" aria-pressed="false">P-Shape (Short Covering)</button>
+          <button class="btn" data-vp="b" aria-pressed="false">b-Shape (Liquidation)</button>
+          <button class="btn" data-vp="dd" aria-pressed="false">Double Distribution (Trend)</button>
+        </div>
+        <div class="grid g-asymmetric" style="align-items:start;">
+          <div class="subcard"><canvas id="vpCanvas" height="240"></canvas></div>
+          <div id="vpInfo" class="subcard small"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>The 4 AMT Opening Types at 9:30 AM ET (Wait 5–15 Mins!)</h3>
+        <div class="pill-row" id="openBtns" style="margin:8px 0;">
+          <button class="btn" data-open="od" aria-pressed="true">1. Open-Drive</button>
+          <button class="btn" data-open="otd" aria-pressed="false">2. Open-Test-Drive</button>
+          <button class="btn" data-open="orr" aria-pressed="false">3. Open-Rejection-Reverse</button>
+          <button class="btn" data-open="oa" aria-pressed="false">4. Open-Auction</button>
+        </div>
+        <div id="openOut" class="grid g-3 small" style="align-items:center;"></div>
+      </div>
+
+      <div class="card">
+        <h3>Universal Translator: ICT ↔ AMT/VP ↔ CVD ↔ DEX/GEX</h3>
+        <div class="table-wrap" style="margin-top:8px;">
+          <table>
+            <thead>
+              <tr><th>What Actually Happened</th><th>Your ICT Term</th><th>AMT / Volume Profile</th><th>CVD / Footprint Signal</th><th>Options / GEX Context</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Stop-run snapped back</strong></td><td>Liquidity Sweep / Turtle Soup</td><td>Failed Auction / Excess Tail</td><td class="highlight-ok">Absorption + Divergence</td><td>Hits Put/Call Wall (+GEX)</td></tr>
+              <tr><td><strong>Fast vacuum rally/drop</strong></td><td>Displacement / FVG</td><td>LVN / Single Prints</td><td class="highlight-info">Stacked Imbalances</td><td>Below Zero Gamma (−GEX)</td></tr>
+              <tr><td><strong>Price magnet / chop zone</strong></td><td>CE / Equilibrium (50%)</td><td>POC / HVN</td><td class="muted">Flat / Messy Delta</td><td>0DTE Pin Strike</td></tr>
+              <tr><td><strong>True trend expansion</strong></td><td>MSS + Break of Structure</td><td>IB Break + Hold Outside VA</td><td class="highlight-ok">Initiative Rising/Falling CVD</td><td>Clears Call/Put Wall</td></tr>
+              <tr><td><strong>Trapped morning fakeout</strong></td><td>Judas Swing (9:30–10:00)</td><td>Look Above & Fail</td><td class="highlight-bad">Exhaustion (Price ↑, CVD ↓)</td><td>Dealer hedges snap back</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Interactive 9:30 AM ET Setup Grader</h3>
+        <div class="grid g-4 small" style="margin:10px 0;">
+          <label class="field"><span>GEX Regime</span><select id="sgGex"><option value="pos">+GEX (Above Flip)</option><option value="neg">−GEX (Below Flip)</option></select></label>
+          <label class="field"><span>Chart Location</span><select id="sgLoc"><option value="edge">VAH/VAL or Put/Call Wall</option><option value="poc">Middle / POC Chop</option><option value="break">Breaking VA + IB</option></select></label>
+          <label class="field"><span>CVD Orderflow</span><select id="sgCvd"><option value="abs">Absorption / Divergence</option><option value="init">Strong Initiative</option><option value="flat">Flat / Conflicting</option></select></label>
+          <label class="field"><span>VIX / News</span><select id="sgVix"><option value="calm">Contango / Clear</option><option value="news">Red News / 1:00 Auction</option><option value="back">Backwardation (Stress)</option></select></label>
+        </div>
+        <div id="sgOut" class="subcard small"></div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step6"></div>
+    </section>
+
+    <!-- ==================== STEP 7: ROUTINE, MISSING ITEMS & PROP FIRMS ==================== -->
+    <section id="sec-step7" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 7 · Daily Execution & Prop Mastery</span>
+            <h2 style="margin-top:6px;">Daily & Weekly Routine, What Beginners Miss & Prop Firms</h2>
+            <p>Everything you need to actually trade consistently from India for the 9:30 AM ET session starting New Year!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily & Weekly Routines -->
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Daily Minute-by-Minute Routine (ET / IST)</h3>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead><tr><th>Time (ET)</th><th>IST Winter (Summer)</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr><td><strong>8:30 AM</strong></td><td>7:00 PM (6:00 PM)</td><td>Check CPI/NFP/PCE/Claims results. <em>No trading into spike!</em></td></tr>
+                <tr><td><strong>8:45 AM</strong></td><td>7:15 PM (6:15 PM)</td><td>Check <code>US02Y</code>, <code>US10Y</code>, <code>DXY</code>, <code>USDJPY</code>, <code>VIX</code>, <code>MOVE</code>.</td></tr>
+                <tr><td><strong>9:00 AM</strong></td><td>7:30 PM (6:30 PM)</td><td>Mark NDX/QQQ GEX walls + Prev Day VAH/POC/VAL + ONH/ONL.</td></tr>
+                <tr><td><strong>9:20 AM</strong></td><td>7:50 PM (6:50 PM)</td><td>Calculate Rule-of-16 range & MNQ risk size for today’s VIX.</td></tr>
+                <tr><td><strong>9:30–9:35</strong></td><td>8:00–8:05 (7:00–7:05)</td><td><strong>HANDS OFF!</strong> Watch opening volatility & spot AMT Open Type.</td></tr>
+                <tr><td><strong>9:35–11:30</strong></td><td>8:05–10:00 (7:05–9:00)</td><td><strong>Prime Execution Window!</strong> Watch 10:00 AM ISM/JOLTS! Take 1–2 A+ setups & stop.</td></tr>
+                <tr><td><strong>1:00 PM</strong></td><td>11:30 PM (10:30 PM)</td><td>Optional: 10Y/30Y Treasury auction results & 1:20 PM acceptance.</td></tr>
+                <tr><td><strong>Post-Close</strong></td><td>10:15 PM IST</td><td>Screenshot your trades, log 3 lines in journal, close charts!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Monday–Friday Weekly Macro Routine</h3>
+          <ul class="clean small">
+            <li><strong>Sunday Night (30 mins):</strong> Open economic calendar for the whole week! Circle red-folder days (CPI, PPI, PCE, NFP, FOMC, 10Y/30Y auctions, Big Tech earnings). Mark weekly HVN/LVN + COT positioning.</li>
+            <li><strong>Monday:</strong> Usually lower volume / balance day unless big weekend news. Don’t force home-run trades!</li>
+            <li><strong>Tuesday–Thursday:</strong> Highest institutional volume & cleanest AMT trends. Watch <strong>Thursday 8:30 AM ET Jobless Claims</strong> + Fed H.4.1 liquidity update (Thu 4:30 PM ET!).</li>
+            <li><strong>Friday:</strong> Watch for <strong>0DTE OPEX</strong> pinning & afternoon profit-taking. On NFP Fridays (1st Friday), reduce size!</li>
+            <li><strong>Weekend (20 mins):</strong> Review weekly journal — check <em>which setup made money</em> vs <em>which mistake cost money</em>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 10 Things Beginners Always Miss -->
+      <div class="card warn-left">
+        <h3>10 Crucial Things Most New NQ Traders Miss (Save Yourself Months!)</h3>
+        <div class="grid g-2 small" style="margin-top:8px;">
+          <ul class="clean" style="margin:0;">
+            <li><strong>1. Daylight Saving Time (DST) Shift:</strong> US springs forward in March (9:30 AM ET = <strong>7:00 PM IST</strong>) and falls back in November (<strong>8:00 PM IST</strong>)!</li>
+            <li><strong>2. Quarterly Contract Rollover:</strong> NQ switches every March (<code>H</code>), June (<code>M</code>), Sept (<code>U</code>), Dec (<code>Z</code>). Never hold old low-volume contracts!</li>
+            <li><strong>3. Big Tech Earnings:</strong> When <strong>NVDA, AAPL, MSFT, AMZN, META, GOOGL</strong> report (usually after 4:00 PM ET), NQ gaps hugely the next morning!</li>
+            <li><strong>4. Triple Witching / Monthly OPEX:</strong> 3rd Friday of each month (huge in Mar/Jun/Sep/Dec) — massive GEX resets & weird pins!</li>
+            <li><strong>5. Month-End / Quarter-End Rebalancing:</strong> Last 2–3 trading days of a month, pension funds blindly buy/sell billions regardless of ICT patterns!</li>
+          </ul>
+          <ul class="clean" style="margin:0;">
+            <li><strong>6. US Bond Market Holidays:</strong> Sometimes stocks stay open while bonds are closed (e.g. Columbus/Veterans Day) = choppy low-conviction tape.</li>
+            <li><strong>7. Commissions & Slippage:</strong> Taking 15 tiny MNQ scalps/day eats your prop buffer in fees alone! Quality &gt; quantity.</li>
+            <li><strong>8. Prop News Blackout Rules:</strong> Many prop firms ban fills ±2 minutes around CPI/NFP/FOMC — read your firm’s payout PDF word-for-word!</li>
+            <li><strong>9. Prop Consistency Rule:</strong> Don’t make 80% of your eval target in one lucky news gamble; aim for steady singles.</li>
+            <li><strong>10. Tilt & Revenge Trading:</strong> A 2-loss daily hard lockout prevents blowing an eval you spent weeks building!</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Prop Firm Sizing Calculator -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Prop Firm Risk & MNQ / NQ Contract Sizer</h3>
+            <p class="small muted">Always risk a % of your <strong>Max Drawdown buffer</strong> — NOT the fake $100k account balance!</p>
+          </div>
+          <span class="chip info">MNQ = $2/pt · NQ = $20/pt</span>
+        </div>
+        <div class="grid g-5 small" style="margin-top:10px;">
+          <label class="field"><span>Account Tier</span><select id="pfTier"><option value="2000">$50k ($2k DD)</option><option value="3000" selected>$100k ($3k DD)</option><option value="4500">$150k ($4.5k DD)</option></select></label>
+          <label class="field"><span>Daily Loss Limit ($)</span><input id="pfDll" type="number" value="1000" step="100"/></label>
+          <label class="field"><span>Risk % of Max DD</span><input id="pfRiskPct" type="number" value="10" min="2" max="25"/></label>
+          <label class="field"><span>Stop Loss (NQ pts)</span><input id="pfSlPts" type="number" value="25" min="5" max="100"/></label>
+          <label class="field"><span>Macro / VIX Regime</span><select id="pfRegime"><option value="1">Normal Contango (1.0×)</option><option value="0.65">Elevated / Data Day (0.65×)</option><option value="0.4">Backwardation (0.4×)</option></select></label>
+        </div>
+        <div class="grid g-4 num" style="margin-top:10px;">
+          <div class="subcard"><div class="small muted">Max Risk / Trade</div><div id="pfRiskUsd" class="stat-val highlight-info">$300</div><div id="pfRiskSub" class="small muted"></div></div>
+          <div class="subcard"><div class="small muted">Use MNQ ($2/pt)</div><div id="pfMnq" class="stat-val highlight-ok">6 MNQ</div><div class="small muted">Best for partials!</div></div>
+          <div class="subcard"><div class="small muted">Or NQ ($20/pt)</div><div id="pfNq" class="stat-val">0 NQ</div><div id="pfNqWarn" class="small highlight-warn"></div></div>
+          <div class="subcard"><div class="small muted">Losses to Blow / DLL</div><div id="pfLosses" class="stat-val">10 / 3</div><div class="small muted">Max 2 trades/day</div></div>
+        </div>
+      </div>
+
+      <!-- Persistent Pre-Market Checklist -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Interactive Daily Pre-Market Checklist (Auto-Saved!)</h3>
+            <p class="small muted">Check these off every evening before 9:30 AM ET (8:00 PM IST).</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="chkScore" class="chip">0 / 10</span>
+            <button id="chkReset" class="btn">Reset</button>
+          </div>
+        </div>
+        <div id="chkList" class="grid g-2" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Tech Stack & Recommended Free Resources -->
+      <div class="grid g-2">
+        <div class="card">
+          <h3>Recommended Tech Stack (Honest & Minimal)</h3>
+          <ul class="clean small">
+            <li><strong>Tier 1 (FREE Essentials):</strong> ForexFactory/Investing calendar, TradingView (<code>US02Y</code>, <code>US10Y</code>, <code>DXY</code>, <code>USDJPY</code>, <code>VIX</code>, <code>VXN</code>, <code>MOVE</code>), FRED H.4.1 liquidity charts, CME FedWatch, FinancialJuice free squawk.</li>
+            <li><strong>Tier 2 (Orderflow Execution):</strong> Sierra Chart (pro gold standard), Quantower, or ATAS + Rithmic/Tradovate feed. Add <em>Level 2 MBO</em> (~$15–20/mo) only once you actually read DOM/heatmap!</li>
+            <li><strong>Tier 3 (Optional Paid GEX):</strong> MenthorQ, SpotGamma, Gexbot, or Unusual Whales. Wait until you pass/fund your first account before paying!</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Best Extra Study & Free Journal Template</h3>
+          <ul class="clean small">
+            <li><strong>Classic AMT Book:</strong> <em>Markets in Profile</em> (James Dalton) — the bible of Balance, Imbalance & Opening Types.</li>
+            <li><strong>Macro Book:</strong> <em>How the Economic Machine Works</em> (Ray Dalio — free 30-min YouTube video!).</li>
+            <li><strong>Psychology:</strong> <em>Trading in the Zone</em> (Mark Douglas) — essential for prop-firm patience.</li>
+            <li><strong>Copyable 1-Minute Journal Line:</strong><br/><code>Date | VIX/Curve | Macro Bias | GEX Zone | Open Type | Setup | R-Result | Emotion (1-5) | Lesson</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step7"></div>
+    </section>
+
+    <!-- ==================== STEP 8: SCREENSHOTS DECODED & 18-Q QUIZ ==================== -->
+    <section id="sec-step8" class="section">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <span class="chip info">Step 8 · Review & Test Yourself</span>
+            <h2 style="margin-top:6px;">Your 7 Terminal Screenshots Decoded + 18-Question Quiz</h2>
+            <p>Tie everything back to the exact dashboard screenshots you uploaded — then test your mastery before New Year!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Interactive Decoder: All 7 Uploaded Terminal Screenshots</h3>
+        <div id="shotBtns" class="pill-row" style="margin:10px 0;"></div>
+        <div id="shotDetail" class="subcard"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3>Final Mastery Quiz (18 Scenarios — Commerce → Macro → DEX/GEX → AMT → Prop Firms)</h3>
+            <p class="small muted">Target <strong>15 / 18+</strong> before purchasing your New Year prop evaluation!</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span id="quizScore" class="chip info">Score: 0 / 18</span>
+            <span id="quizBest" class="chip ok">Best: 0 / 18</span>
+            <button id="quizReset" class="btn">Restart Quiz</button>
+          </div>
+        </div>
+        <div id="quizBox" class="grid g-2" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="step-footer" data-step-footer="step8"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>NQ 9:30 AM ET Trading Academy</strong> · Built for continuous learning (ET & IST). All progress & checklists save locally in your browser.</div>
+    <div>Educational content only — not financial advice. Always manage risk carefully.</div>
+  </footer>
+
+  <!-- Lightbox Modal for Picture Zoom -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Image preview">
+    <img id="lightboxImg" src="" alt="Zoomed trading diagram" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
