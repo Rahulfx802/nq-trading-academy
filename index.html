@@ -47,7 +47,7 @@
 
       <div class="nav-group">Volatility & Options</div>
       <button class="nav-item" role="tab" data-go="m7" aria-selected="false"><span class="nav-left"><span class="nav-num">07</span><span class="nav-label">VIX, VXN, VVIX & VRP</span></span><span class="nav-badge">17.0</span></button>
-      <button class="nav-item" role="tab" data-go="m8" aria-selected="false"><span class="nav-left"><span class="nav-num">08</span><span class="nav-label">DEX, GEX & All Greeks</span></span><span class="nav-badge">0DTE</span></button>
+      <button class="nav-item" role="tab" data-go="m8" aria-selected="false"><span class="nav-left"><span class="nav-num">08</span><span class="nav-label">IV, GEX, Walls & Greeks</span></span><span class="nav-badge">0DTE</span></button>
 
       <div class="nav-group">Execution & Mastery</div>
       <button class="nav-item" role="tab" data-go="m9" aria-selected="false"><span class="nav-left"><span class="nav-num">09</span><span class="nav-label">Market Profile & Orderflow</span></span><span class="nav-badge">9:30</span></button>
@@ -822,27 +822,159 @@
       <section id="page-m8" class="page">
         <div class="page-header">
           <span class="eyebrow">Module 08 · Options Positioning & Higher-Order Greeks</span>
-          <h2>DEX, GEX & ALL Greeks (1st, 2nd & 3rd Order)</h2>
+          <h2>Options: IV, Skew, OI, Gamma, GEX, Walls & Greeks</h2>
           <p>Why options dealers move NQ futures every single afternoon — explained clearly with zero calculus and exact NQ use cases!</p>
         </div>
 
-        <div class="grid g-2">
-          <div class="card left-primary">
-            <h3>DEX (Delta Exposure) — “Where Weight Sits”</h3>
-            <p class="small">Measures the <strong>total net futures hedge</strong> options dealers hold <em>right now</em> to stay neutral against all open calls & puts.</p>
-            <ul class="clean small">
-              <li><strong>Example:</strong> Dealers sold 10,000 QQQ calls (Delta 0.50 each). To hedge, they must hold <code>500,000 shares long</code> (+DEX!).</li>
-              <li><strong>Effect on NQ:</strong> Heavy <strong>+DEX</strong> = gentle underlying support/cushion. Heavy <strong>−DEX</strong> (tons of puts) = primed for a violent squeeze if VIX drops!</li>
-            </ul>
-          </div>
-          <div class="card left-ok">
-            <h3>GEX (Gamma Exposure) — “Brakes vs Ice”</h3>
-            <p class="small">Measures <strong>how FAST dealers must buy or sell NQ futures</strong> for every 1% move in price!</p>
-            <ul class="clean small">
-              <li><strong>+GEX (Above Zero Gamma Flip):</strong> Dealers <strong>BUY dips & SELL rips</strong> → absorbs volatility, range-bound pinning, fakeouts!</li>
-              <li><strong>−GEX (Below Zero Gamma Flip):</strong> Dealers <strong>SELL dips & BUY rips</strong> → amplifies moves, huge slippery trend runs!</li>
-            </ul>
-          </div>
+        <div class="card opt-step">
+          <h3>Step 1. Implied Volatility (IV)</h3>
+          <p class="small"><strong>IV</strong> is the size of move that option prices are charging for. High IV means expensive options and bigger expected swings. It says nothing about direction.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Rough 1-day expected move at different IV levels (IV ÷ 15.9)"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="32" y="136" width="79" height="66" rx="3" style="fill:var(--success)"/><text x="72" y="130" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.94%</text><text x="72" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 15</text><rect x="156" y="114" width="79" height="88" rx="3" style="fill:var(--success)"/><text x="196" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.26%</text><text x="196" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 20</text><rect x="280" y="92" width="79" height="110" rx="3" style="fill:var(--success)"/><text x="320" y="86" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.57%</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 25</text><rect x="404" y="70" width="79" height="132" rx="3" style="fill:var(--success)"/><text x="444" y="64" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.89%</text><text x="444" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 30</text><rect x="528" y="26" width="79" height="176" rx="3" style="fill:var(--success)"/><text x="568" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">2.52%</text><text x="568" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 40</text></svg><figcaption>Rough 1-day expected move at different IV levels (IV ÷ 15.9)</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>QQQ around 16 Dec 2026: price $632.30, 30-day IV 28.4%. The straddle priced about ±6.6% by 15 Jan.</li>
+            <li>VXN (Nasdaq-100 IV) closed at 23.53 on 18 Dec, about ±1.48% a day.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Before 9:30, turn VXN into points: index level × VXN ÷ 100 ÷ 15.9.</li>
+            <li>Higher IV: wider stops and fewer contracts. Most of the range already used: do not chase.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 2. IV Skew (Volatility Skew)</h3>
+          <p class="small">Different strikes have different IV. <strong>Skew</strong> is that difference. In indexes, downside puts usually cost more than upside calls because people pay for crash protection.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Typical index skew: IV by strike, price at 630"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="32" y="26" width="79" height="176" rx="3" style="fill:var(--success)"/><text x="72" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">36%</text><text x="72" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">570</text><rect x="156" y="46" width="79" height="156" rx="3" style="fill:var(--success)"/><text x="196" y="40" text-anchor="middle" style="fill:var(--fg);font-size:13px">32%</text><text x="196" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="280" y="65" width="79" height="137" rx="3" style="fill:var(--success)"/><text x="320" y="59" text-anchor="middle" style="fill:var(--fg);font-size:13px">28%</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="404" y="80" width="79" height="122" rx="3" style="fill:var(--success)"/><text x="444" y="74" text-anchor="middle" style="fill:var(--fg);font-size:13px">25%</text><text x="444" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text><rect x="528" y="90" width="79" height="112" rx="3" style="fill:var(--success)"/><text x="568" y="84" text-anchor="middle" style="fill:var(--fg);font-size:13px">23%</text><text x="568" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">690</text></svg><figcaption>Typical index skew: IV by strike, price at 630. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>QQQ around 16 Dec 2026: puts 5% below price carried 6.8 IV points more than calls 5% above.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Skew steepening: demand for protection is rising, so be slower to buy dips.</li>
+            <li>Skew flattening after a selloff: fear is cooling. Confirm with price and CVD.</li>
+            <li>Compare with yesterday. One reading alone means little.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 3. Open Interest (OI)</h3>
+          <p class="small"><strong>OI</strong> is the number of option contracts still open. Volume counts today's trades; OI counts positions that remain. It updates once a day.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Open interest by strike, thousands of contracts"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="26" y="144" width="57" height="58" rx="3" style="fill:var(--success)"/><text x="54" y="138" text-anchor="middle" style="fill:var(--fg);font-size:13px">18k</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="68" width="57" height="134" rx="3" style="fill:var(--success)"/><text x="143" y="62" text-anchor="middle" style="fill:var(--fg);font-size:13px">42k</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="122" width="57" height="80" rx="3" style="fill:var(--success)"/><text x="231" y="116" text-anchor="middle" style="fill:var(--fg);font-size:13px">25k</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="106" width="57" height="96" rx="3" style="fill:var(--success)"/><text x="320" y="100" text-anchor="middle" style="fill:var(--fg);font-size:13px">30k</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="112" width="57" height="90" rx="3" style="fill:var(--success)"/><text x="409" y="106" text-anchor="middle" style="fill:var(--fg);font-size:13px">28k</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="26" width="57" height="176" rx="3" style="fill:var(--success)"/><text x="497" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">55k</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="138" width="57" height="64" rx="3" style="fill:var(--success)"/><text x="586" y="132" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Open interest by strike, thousands of contracts. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>Two traders open 100 new contracts: volume +100, OI +100. They later close them: volume +100, OI −100.</li>
+            <li>QQQ around 16 Dec 2026: put/call open interest was 2.25 (69% puts near the price).</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Note the biggest strikes before the open; they are candidate levels.</li>
+            <li>OI does not show who bought or sold, so never call it bullish or bearish on its own.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 4. Gamma</h3>
+          <p class="small"><strong>Gamma</strong> is how fast delta changes when price moves $1. It is largest at the current price and near expiry, which is why 0DTE options react so violently.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Gamma by strike with price at 630"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="26" y="149" width="57" height="53" rx="3" style="fill:var(--success)"/><text x="54" y="143" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.006</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="114" width="57" height="88" rx="3" style="fill:var(--success)"/><text x="143" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.01</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="61" width="57" height="141" rx="3" style="fill:var(--success)"/><text x="231" y="55" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.016</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="26" width="57" height="176" rx="3" style="fill:var(--success)"/><text x="320" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.02</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="61" width="57" height="141" rx="3" style="fill:var(--success)"/><text x="409" y="55" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.016</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="114" width="57" height="88" rx="3" style="fill:var(--success)"/><text x="497" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.01</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="149" width="57" height="53" rx="3" style="fill:var(--success)"/><text x="586" y="143" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.006</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Gamma by strike with price at 630. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>A call has delta 0.50 and gamma 0.06. Price rises $3: delta is about 0.68. Price falls $3: about 0.32.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Expect the strongest hedging reactions near the money on expiry days.</li>
+            <li>Gamma shows speed, not direction.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 5. Dealer Positioning</h3>
+          <p class="small">Market makers take the other side of option trades, then hedge in stock or futures to stay neutral. <strong>Dealer positioning</strong> is an estimate of what they hold and must trade next.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Shares the dealer must trade when price moves $1 (thousands, + buys)"><line x1="10" x2="630" y1="114" y2="114" style="stroke:var(--muted)"/><rect x="38" y="114" width="99" height="88" rx="3" style="fill:var(--danger)"/><text x="88" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-20k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Long gamma, up</text><rect x="193" y="26" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="242" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Long gamma, down</text><rect x="348" y="26" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="398" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Short gamma, up</text><rect x="503" y="114" width="99" height="88" rx="3" style="fill:var(--danger)"/><text x="552" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-20k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Short gamma, down</text></svg><figcaption>Shares the dealer must trade when price moves $1 (thousands, + buys). Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>Long gamma: price rises, dealer sells; price falls, dealer buys. Moves get damped.</li>
+            <li>Short gamma: price rises, dealer buys; price falls, dealer sells. Moves get amplified.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Use it to choose a playbook: fade edges (long gamma) or follow breaks (short gamma).</li>
+            <li>The real dealer book is private. Every model guesses the side, and strong news can overrun it.</li>
+          </ul>
+        </div>
+
+        <div class="card left-primary">
+          <h3>Step 6. DEX (Delta Exposure): Where Weight Sits</h3>
+          <p class="small">The total hedge dealers are estimated to hold right now against all open calls and puts.</p>
+          <ul class="clean small">
+            <li><strong>Example:</strong> dealers short 10,000 calls with delta 0.50 hold <code>500,000 shares long</code> as a hedge.</li>
+            <li><strong>How to use it:</strong> treat a large reading as background pressure. A change from yesterday matters more than the level, and it is never an entry by itself.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 7. Gamma Exposure (GEX)</h3>
+          <p class="small"><strong>GEX</strong> adds up gamma × open interest across strikes to estimate how much dealers must trade for a 1% move. Positive acts like brakes, negative like ice.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Net GEX by strike, $ millions per 1% move"><line x1="10" x2="630" y1="123" y2="123" style="stroke:var(--muted)"/><rect x="26" y="123" width="57" height="34" rx="3" style="fill:var(--danger)"/><text x="54" y="171" text-anchor="middle" style="fill:var(--fg);font-size:13px">-30</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="123" width="57" height="79" rx="3" style="fill:var(--danger)"/><text x="143" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-70</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="123" width="57" height="28" rx="3" style="fill:var(--danger)"/><text x="231" y="165" text-anchor="middle" style="fill:var(--fg);font-size:13px">-25</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="111" width="57" height="11" rx="3" style="fill:var(--success)"/><text x="320" y="105" text-anchor="middle" style="fill:var(--fg);font-size:13px">10</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="77" width="57" height="45" rx="3" style="fill:var(--success)"/><text x="409" y="71" text-anchor="middle" style="fill:var(--fg);font-size:13px">40</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="26" width="57" height="97" rx="3" style="fill:var(--success)"/><text x="497" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">85</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="88" width="57" height="34" rx="3" style="fill:var(--success)"/><text x="586" y="82" text-anchor="middle" style="fill:var(--fg);font-size:13px">30</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Net GEX by strike, $ millions per 1% move. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>One strike: gamma 0.02 × 10,000 contracts × 100 × 630² × 1% ≈ <strong>$79M</strong> of hedging per 1% move.</li>
+            <li>Total = all strikes added, calls and puts signed by the assumed dealer side.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Positive total: expect rotation and failed breakouts.</li>
+            <li>Negative total: expect larger, faster swings and cut size.</li>
+            <li>Vendors use different signs and units, so stick to one.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 8. Gamma Flip (Zero Gamma)</h3>
+          <p class="small">The price where total GEX crosses <strong>zero</strong>. "Gamma flip" and "zero gamma" are the same level. Above it is usually calmer; below it is usually faster.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Total GEX if price were at each level, $ millions"><line x1="10" x2="630" y1="104" y2="104" style="stroke:var(--muted)"/><rect x="29" y="104" width="66" height="98" rx="3" style="fill:var(--danger)"/><text x="62" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-120</text><text x="62" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="132" y="104" width="66" height="65" rx="3" style="fill:var(--danger)"/><text x="165" y="183" text-anchor="middle" style="fill:var(--fg);font-size:13px">-80</text><text x="165" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="235" y="104" width="66" height="29" rx="3" style="fill:var(--danger)"/><text x="268" y="146" text-anchor="middle" style="fill:var(--fg);font-size:13px">-35</text><text x="268" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="339" y="87" width="66" height="16" rx="3" style="fill:var(--success)"/><text x="372" y="81" text-anchor="middle" style="fill:var(--fg);font-size:13px">20</text><text x="372" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="442" y="46" width="66" height="57" rx="3" style="fill:var(--success)"/><text x="475" y="40" text-anchor="middle" style="fill:var(--fg);font-size:13px">70</text><text x="475" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="545" y="26" width="66" height="78" rx="3" style="fill:var(--success)"/><text x="578" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">95</text><text x="578" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text></svg><figcaption>Total GEX if price were at each level, $ millions. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>The total is −35 at 620 and +20 at 630, so it crosses zero near <strong>626</strong>.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Price above the flip: fade value edges with absorption.</li>
+            <li>Price below it: trade breaks and retests; do not catch knives.</li>
+            <li>A cross of the flip means change playbook, not enter.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 9. Call Wall</h3>
+          <p class="small">The strike <strong>above</strong> price with the largest positive net GEX. Hedging tends to lean against rallies there.</p>
+
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>In the step 7 chart, 650 is the call wall (+85).</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Rally into it with delta stalling: look for a rejection, target the prior value area or POC.</li>
+            <li>Holding above it with strong CVD: it has broken. It is not a ceiling.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 10. Put Wall</h3>
+          <p class="small">The strike <strong>below</strong> price with the most negative net GEX. A key downside level, but not a floor.</p>
+
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>In the step 7 chart, 610 is the put wall (−70).</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Sweep of it, then absorption and a reclaim: possible long.</li>
+            <li>Acceptance below it: selling can speed up, so do not average down.</li>
+          </ul>
         </div>
 
         <figure class="figure">
@@ -865,9 +997,58 @@
           </div>
         </div>
 
+        <div class="card opt-step">
+          <h3>Step 11. Vanna Exposure</h3>
+          <p class="small">How much dealers may need to trade when <strong>IV changes</strong>, even if price is flat.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Hedge buying as IV falls, thousands of shares"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="38" y="158" width="99" height="44" rx="3" style="fill:var(--success)"/><text x="88" y="152" text-anchor="middle" style="fill:var(--fg);font-size:13px">25k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −1</text><rect x="193" y="114" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="242" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">50k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −2</text><rect x="348" y="70" width="99" height="132" rx="3" style="fill:var(--success)"/><text x="398" y="64" text-anchor="middle" style="fill:var(--fg);font-size:13px">75k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −3</text><rect x="503" y="26" width="99" height="176" rx="3" style="fill:var(--success)"/><text x="552" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">100k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −4</text></svg><figcaption>Hedge buying as IV falls, thousands of shares. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>Exposure +25,000 shares per IV point. IV drops 4 points: about 100,000 shares of buying, roughly $63M at $630.</li>
+            <li>Sign convention matters: with negative exposure the flow reverses.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>After CPI or FOMC, a fast fall in VXN can support a rally.</li>
+            <li>Act only if price and CVD agree, and only if the flow is large for that market.</li>
+          </ul>
+        </div>
+
+        <div class="card opt-step">
+          <h3>Step 12. Gamma Squeeze</h3>
+          <p class="small">Dealers who are short calls must buy as price rises. That buying pushes price higher, which forces more buying.</p>
+          <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Dealer hedge as call delta rises, thousands of shares"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="38" y="127" width="99" height="75" rx="3" style="fill:var(--success)"/><text x="88" y="121" text-anchor="middle" style="fill:var(--fg);font-size:13px">300k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.30</text><rect x="193" y="101" width="99" height="101" rx="3" style="fill:var(--success)"/><text x="242" y="95" text-anchor="middle" style="fill:var(--fg);font-size:13px">400k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.40</text><rect x="348" y="64" width="99" height="138" rx="3" style="fill:var(--success)"/><text x="398" y="58" text-anchor="middle" style="fill:var(--fg);font-size:13px">550k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.55</text><rect x="503" y="26" width="99" height="176" rx="3" style="fill:var(--success)"/><text x="552" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">700k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.70</text></svg><figcaption>Dealer hedge as call delta rises, thousands of shares. Illustrative numbers, not live data</figcaption></figure>
+          <h4>Example</h4>
+          <ul class="clean small">
+            <li>Short 10,000 calls: delta 0.30 to 0.55 means buying 250,000 more shares.</li>
+            <li>GameStop in January 2021 is often called one, but the SEC staff report did not find that a gamma squeeze drove it.</li>
+          </ul>
+          <h4>How to use it</h4>
+          <ul class="clean small">
+            <li>Signs: heavy call buying, price breaking the call wall, rising volume.</li>
+            <li>It can reverse violently. Do not chase late; index futures squeeze far less than small stocks.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Step 13. Put It Together Before 9:30</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Check</th><th>Question</th><th>Decision</th></tr></thead>
+              <tbody>
+                <tr><td>IV and skew</td><td>How big a day, and is fear rising?</td><td>Stop width and size</td></tr>
+                <tr><td>Flip and GEX sign</td><td>Brakes or ice?</td><td>Fade or follow</td></tr>
+                <tr><td>Call and put wall, big OI</td><td>Where may price react?</td><td>Mark levels on NQ (converter below)</td></tr>
+                <tr><td>Vanna</td><td>Is IV falling or rising fast?</td><td>Supporting or opposing flow</td></tr>
+                <tr><td>CVD and footprint at the level</td><td>Absorption or initiative?</td><td>Enter or stand aside</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="xs muted">Sources: <a href="https://www.insiderfinance.io/finance-glossary/gamma-exposure" target="_blank" rel="noopener">GEX</a> · <a href="https://www.insiderfinance.io/finance-glossary/gamma" target="_blank" rel="noopener">Gamma</a> · <a href="https://www.insiderfinance.io/finance-glossary/call-wall" target="_blank" rel="noopener">Call wall</a> · <a href="https://www.insiderfinance.io/finance-glossary/put-wall" target="_blank" rel="noopener">Put wall</a> · <a href="https://www.insiderfinance.io/finance-glossary/gamma-flip" target="_blank" rel="noopener">Gamma flip</a> · <a href="https://www.insiderfinance.io/finance-glossary/dealer-positioning" target="_blank" rel="noopener">Dealer positioning</a> · <a href="https://www.insiderfinance.io/finance-glossary/vanna-exposure" target="_blank" rel="noopener">Vanna exposure</a> · <a href="https://www.insiderfinance.io/finance-glossary/gamma-squeeze" target="_blank" rel="noopener">Gamma squeeze</a> · <a href="https://massive.com/quote/qqq/options" target="_blank" rel="noopener">QQQ snapshot</a> · <a href="https://www.thetrading.tools/vxn" target="_blank" rel="noopener">VXN</a></p>
+        </div>
+
         <!-- Complete Greeks Table: 1st, 2nd & 3rd Order -->
         <div class="card">
-          <h3>Complete Options Greeks Hierarchy (Ordered 1st → 2nd → 3rd Order!)</h3>
+          <h3>Reference: Complete Options Greeks Hierarchy (Ordered 1st → 2nd → 3rd Order!)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Order</th><th>Greek</th><th>Plain-English Meaning + Simple Example</th><th>Effect on NQ & How to Use</th></tr></thead>
@@ -906,17 +1087,16 @@
         <details class="deep">
           <summary>Detailed version: what happens in real life</summary>
           <div class="deep-body">
-            <h4>Hedging with numbers</h4>
-            <p>Dealers short 10,000 calls (100 shares each) with delta 0.50 hold 500,000 shares as a hedge. If gamma is 0.02, a $1 rise lifts delta to 0.52 and they must buy about 20,000 more shares. A short-gamma dealer chases price; a long-gamma dealer leans against it.</p>
             <h4>What is not known</h4>
-            <p>Nobody outside the dealers sees their real positions. GEX and DEX levels from any vendor are estimates built on assumptions, and vendors often disagree. Treat a wall as a place to watch orderflow, not a guaranteed turn.</p>
-            <h4>Using it</h4>
-            <p>Mark walls and the flip before 9:30. Trade only when price reaches one and delta or footprint shows absorption or initiative.</p>
+            <p>Nobody outside the dealers sees their real positions. GEX, DEX, walls and the flip are estimates, and vendors often disagree. Open interest is a day old, and 0DTE trading can change the picture within hours.</p>
+            <h4>A real morning routine</h4>
+            <p>Write down VXN, the flip, both walls and whether price is above or below the flip. After the session, record whether price reacted at each level. After 30 days you will know how far to trust your vendor.</p>
           </div>
         </details>
 
         <div class="step-footer" data-footer="m8"></div>
       </section>
+
 
       <!-- ==================== 09: AMT, VOLUME PROFILE, CVD & ICT ==================== -->
       <section id="page-m9" class="page">
@@ -1250,6 +1430,9 @@
 </div>
 
 <!-- Lightbox Zoom -->
+<div id="helpModal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-box"><button id="helpClose" class="help-close" aria-label="Close">×</button><h4 id="helpTitle"></h4><div id="helpBody"></div></div>
+</div>
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed diagram"><img id="lightboxImg" src="" alt="Trading diagram" /></div>
 <script src="app.js"></script>
 </body>
