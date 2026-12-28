@@ -1,22 +1,25 @@
-# NQ 9:30 AM ET Trading Academy (Free Online Guide)
+# NQ Macro Cockpit & Trading Academy
 
-A free, interactive, step-by-step web academy built for **NQ (Nasdaq-100 Futures)** traders operating at the **9:30 AM ET open (8:00 PM IST winter / 7:00 PM IST summer)** who use **CVD, Volume Profile, ICT**, and want to master **Commerce Basics, Macroeconomics, Bonds/Yields, CPI/Jobs/Inflation, DXY, VIX/VXN, Options DEX & GEX, Auction Market Theory, and Prop-Firm Risk Management**.
+Free, responsive, multi-theme (**Violet · Obsidian · Synex · Light**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
 
 ## Live Website
-Access directly online via GitHub Pages (no coding required!):
 **https://rahulfx802.github.io/nq-trading-academy/**
 
-## Step-by-Step Curriculum (Learn in Order!)
-1. **Home / Roadmap** — Track your progress through every module (saved in your browser).
-2. **Step 0: Commerce & Market Basics** — Stocks, futures, leverage, tick values, inflation, monetary vs fiscal policy, discount rate, P/E, market vs limit orders, risk/reward.
-3. **Step 1: Bonds, Yields & Yield Curve** — Seesaw simulator, short vs long term (`2Y` vs `10Y`/`30Y`), TIPS real yields vs breakevens, 4 curve movers, rate cycle.
-4. **Step 2: CPI, Unemployment, Inflation & News** — Every major US report (ET & IST times), hot vs cool examples, Sahm rule, interactive news-to-NQ ripple simulator.
-5. **Step 3: DXY, Central Banks, Auctions & Fed Plumbing** — Dollar Index, Yen carry trade unwind, 1:00 PM ET Treasury auctions, MOVE index, H.4.1 Net Liquidity sandbox, SOFR, HY credit, COT.
-6. **Step 4: VIX, VXN & Volatility** — Contango vs Backwardation, Rule-of-16 daily NQ range calculator.
-7. **Step 5: Options Data — DEX, GEX, Vanna & Charm** — Delta Exposure vs Gamma Exposure, Call/Put Walls, Zero Gamma flip, interactive ladder simulator, NDX/QQQ→NQ converter.
-8. **Step 6: AMT, Volume Profile, CVD & ICT** — Profile shapes, 4 opening types, universal translator table, setup grader.
-9. **Step 7: Daily & Weekly Routine + Prop Firms** — ET/IST schedule, 10 things beginners miss (rollover, DST, OPEX, Big Tech earnings), MNQ/NQ prop sizer, persistent checklist, trading journal template.
-10. **Step 8: 7 Terminal Screenshots Decoded + 18-Question Quiz**
+Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen monitors**!
+
+## Ordered Learning Path (00 → 11)
+- **00. Commerce Basics** — Discount rate, stocks, futures, NQ/MNQ ticks, inflation, GDP, monetary vs fiscal, P/E, expectancy.
+- **01. Bonds, Treasuries & All Types** — Bond/Treasury/Yield definitions, T-Bills to TIPS/Junk/JGB, inflation impact, Dec 28 curve.
+- **02. Fed Funds, Repo & Rate Cycles** — EFFR, SOFR/Repo, ON RRP, 5 rate cycles, Real Yield Curve, 4 curve movers.
+- **03. Treasury Auctions & MOVE Index** — MOVE bond volatility, Indirects/Directs/Dealers, Tail vs Stop-Through, Dec 10 30Y example.
+- **04. Central Banks & Yen Carry Trade** — Fed, BOJ, ECB (>57% DXY), PBOC, Yen value & worked carry-unwind math.
+- **05. Fed Balance Sheet & Credit Spreads** — QE/QT pumping liquidity, H.4.1 Net Liq sandbox, HY OAS (355bp), correlations & COT.
+- **06. CPI, Unemployment & News Movers** — Full ET/IST calendar & interactive news-to-NQ ripple simulator.
+- **07. VIX, VXN, VVIX & VRP** — Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.
+- **08. DEX, GEX & ALL Greeks** — Delta vs Gamma Exposure, **1st, 2nd & 3rd-order Greeks** (Vanna, Charm, Vomma, Color, Speed, Zomma), GEX ladder & NDX/QQQ→NQ converter.
+- **09. AMT, Volume Profile, CVD & ICT** — Profile shapes, 4 opening types, universal translator, setup grader.
+- **10. Daily/Weekly Routine & Prop Firms** — ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, checklist & journal.
+- **11. Screenshots Decoded & 22-Q Quiz** — All 7 uploaded terminal pages decoded + 22-scenario final quiz.
 
 ## Disclaimer
-Educational content only — not financial advice. Always manage risk carefully and respect your prop firm's exact rulebook.
+Educational content only — not financial advice. Always respect prop-firm rules and manage risk carefully.
