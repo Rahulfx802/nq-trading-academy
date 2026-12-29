@@ -2,7 +2,8 @@
    quizzes, bookmarks. Runs after content.js and app.js. */
 (() => {
   const { MODS, goTo, isDone } = window.NQ;
-  const { lessons, glossary, sources } = window.LAB;
+  const { byId, glossary, sources } = window.LAB;
+  const lessons = MODS.map(m => byId[m.id]);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,7 +30,7 @@
     heads: $$('#page-' + m.id + ' h3, #page-' + m.id + ' h4').map(h => {
       const c = h.cloneNode(true); $$('button', c).forEach(b => b.remove());
       return { el: h, text: c.textContent.replace(/\s+/g, ' ').trim() };
-    }).filter(h => h.text.length > 3 && !h.el.closest('details'))
+    }).filter(h => h.text.length > 3 && h.text !== 'Side by side' && !h.el.closest('details'))
   }));
 
   // ---------- study notes, bookmarks and lesson quiz ----------
@@ -41,11 +42,12 @@
     if (!l || !page) return;
     const header = $('.page-header', page);
     header.insertAdjacentHTML('beforeend',
-      `<div class="lesson-meta"><span class="badge pri">${l.level}</span><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>`);
+      `<div class="lesson-meta"><span class="badge pri">${l.level}</span><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>` +
+      `<p class="prereq muted">Prerequisites: ${l.pre.length ? l.pre.map(id => link(id, 'Lesson ' + MODS[idx(id)].num + ' · ' + esc(MODS[idx(id)].short), 'inline-link')).join(', ') : 'none'}</p>`);
     header.insertAdjacentHTML('afterend', `<div class="card glance">
       <h3>What is it?</h3><p>${esc(l.what)}</p>
       <h3>Why does it matter?</h3><p>${esc(l.why)}</p>
-      <h3>How does it work?</h3><p>${esc(l.how)}</p></div>`);
+      <h3>How does it work?</h3>${Array.isArray(l.how) ? list(l.how) : `<p>${esc(l.how)}</p>`}</div>`);
     const src = l.read.map(k => {
       const [t, u] = sources[k];
       return u ? `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`;
@@ -59,7 +61,8 @@
       ${block('Practical example', `<p>${esc(l.eg)}</p>`)}
       ${block('Link to Nasdaq futures', `<p>${esc(l.nq)}</p>`)}
       ${block('How traders use it', `<p>${esc(l.use)}</p>`)}
-      ${block('Common misconception', `<p>${esc(l.myth)}</p>`, 'warn')}
+      ${block('Common mistake', `<p>${esc(l.myth)}</p>`, 'warn')}
+      ${l.limits ? block('Limitations', `<p>${esc(l.limits)}</p>`, 'warn') : ''}
       ${block('When it fails', `<p>${esc(l.fails)}</p>`, 'bad')}
       ${block('Practical exercise', `<p>${esc(l.ex)}</p><details><summary>Show answer</summary><p>${esc(l.ans)}</p></details>`)}
       ${block('Further reading', `<ul>${src}</ul>`)}
@@ -125,7 +128,7 @@
     $('#dash').innerHTML = `
       <div class="hero card">
         <div><span class="eyebrow">NQ GDP LAB</span><h2>Welcome back</h2>
-        <p>Macro, volatility, options and orderflow for Nasdaq futures, in 30 short lessons.</p>
+        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} short lessons across six levels.</p>
         <button type="button" class="btn solid" data-open="${next.id}">Continue: ${next.num} · ${esc(next.title)} →</button></div>
         <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
       </div>
@@ -136,7 +139,7 @@
         ${card('Recently studied', rows(recent.slice(0, 4), 'Lessons you open will appear here.'))}
         ${card('Bookmarked lessons', rows(marks, 'Tap ☆ Bookmark on any lesson.'))}
         ${card('Important concepts', `<div class="chips">${KEY_CONCEPTS.map(c => link(c[0], c[1], 'chip')).join('')}</div>`)}
-        ${card('Recently added', `<p class="small muted">29 Dec 2026: study notes and a quiz on every lesson.</p>${rows(['m12', 'm13', 'm14', 'm15', 'm16'], '')}`)}
+        ${card('Recently added', `<p class="small muted">29 Dec 2026: six learning levels and new lessons, starting with these.</p>${rows(['f-products', 's-breadth', 'o-bs', 'a-amt', 'p-expectancy'], '')}`)}
       </div>`;
 
     $('#quizList').innerHTML = MODS.map((m, i) => {
@@ -150,6 +153,17 @@
       card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
   }
 
+  // help button on each new lesson (the original lessons have their own)
+  window.NEW_LESSONS.forEach(l => {
+    const h = $('#page-' + l.id + ' h2');
+    h.insertAdjacentHTML('beforeend', '<button type="button" class="help-btn" title="How to use" aria-label="How to use this concept">📄</button>');
+    h.lastElementChild.onclick = () => {
+      $('#helpTitle').textContent = 'How to use: ' + l.title;
+      $('#helpBody').innerHTML = '<p>' + esc(l.use) + '</p><p><strong>Watch out:</strong> ' + esc(l.fails) + '</p>';
+      $('#helpTitle').closest('.help-modal').classList.add('open');
+    };
+  });
+
   // ---------- static pages ----------
   const group = id => $(`.nav-item[data-go="${id}"]`)?.closest('details')?.dataset.group || 'Lessons';
   const groups = [...new Set(MODS.map(m => group(m.id)))];
@@ -158,7 +172,7 @@
 
   const gl = [...glossary].sort((a, b) => a[0].localeCompare(b[0]));
   $('#glossList').innerHTML = gl.map(([t, d, i]) =>
-    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link('m' + i, 'Lesson ' + MODS[i].num, 'inline-link')}</dd></div>`).join('');
+    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link(i, 'Lesson ' + MODS[idx(i)].num, 'inline-link')}</dd></div>`).join('');
   $('#glossFilter').oninput = e => {
     const v = e.target.value.trim().toLowerCase();
     $$('.gloss').forEach(x => { x.hidden = !x.dataset.t.includes(v); });
@@ -251,7 +265,7 @@
     concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.num, text: h.text.toLowerCase(), w: 2 }));
     index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
   });
-  glossary.forEach(([t, d, i]) => index.push({ id: 'm' + i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
+  glossary.forEach(([t, d, i]) => index.push({ id: i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
 
   const input = $('#search'), results = $('#results');
   const closeSearch = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); };

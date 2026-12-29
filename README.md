@@ -17,7 +17,7 @@ Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen 
 - **06. CPI, Unemployment & News Movers** — Full ET/IST calendar & interactive news-to-NQ ripple simulator.
 - **07. VIX, VXN, VVIX & VRP** — Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.
 - **08. DEX, GEX & ALL Greeks** — Delta vs Gamma Exposure, **1st, 2nd & 3rd-order Greeks** (Vanna, Charm, Vomma, Color, Speed, Zomma), GEX ladder & NDX/QQQ→NQ converter.
-- **09. AMT, Volume Profile, CVD & ICT** — Profile shapes, 4 opening types, universal translator, setup grader.
+- **09. AMT, Volume Profile & CVD** — Profile shapes, 4 opening types, reading map, setup grader.
 - **10. Daily/Weekly Routine & Prop Firms** — ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, checklist & journal.
 - **11. Screenshots Decoded & 22-Q Quiz** — All 7 uploaded terminal pages decoded + 22-scenario final quiz.
 
@@ -35,3 +35,17 @@ Educational content only — not financial advice. Always respect prop-firm rule
 | `style.css`, `redesign.css` | Base layout, then themes and visual design |
 
 No build step and no dependencies. Progress is stored in the browser (localStorage).
+
+## Curriculum (29 Dec 2026)
+
+88 lessons in six levels: Market Foundations, Macroeconomics and Bonds, Institutional Market Structure, Options and Volatility, Auction Market Theory and Order Flow, Professional Trading and Statistics.
+
+| File | What it holds |
+|---|---|
+| `lessons/level1.js` to `level6.js` | New lessons, one file per level |
+| `lessons/_data.js` | Level order, sources, glossary terms |
+| `lessons/_build.js` | Builds lesson pages and diagrams |
+| `lessons/_demos.js` | Interactive demos (sample data is made up) |
+| `lessons/_kit.js` | Helper used by the level files |
+
+The original 30 lessons keep their ids, so saved progress, bookmarks and quiz scores still work.

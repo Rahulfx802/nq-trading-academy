@@ -449,7 +449,7 @@
     why: 'Recall shows what you understand and what you only recognise.',
     how: 'Answer before reading the explanation, then revisit the weak lessons.',
     math: ['Score % = correct ÷ total × 100. 18 of 22 ≈ 82%.'],
-    eg: 'Miss two auction questions: reopen lesson 08.',
+    eg: 'Miss two auction questions: reopen the Treasury Auctions lesson.',
     nq: 'The aim is to explain how each dashboard item could affect an NQ session.',
     use: 'Retake after two days and again after a week.',
     myth: 'A high quiz score does not show trading skill.',

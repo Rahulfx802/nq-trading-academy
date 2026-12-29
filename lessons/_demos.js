@@ -1,0 +1,71 @@
+/* Interactive demos. All inputs are yours; all sample series are made up for learning. */
+(() => {
+  const N = x => { const t = 1 / (1 + 0.2316419 * Math.abs(x)), d = 0.3989423 * Math.exp(-x * x / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+  const bs = (S, K, T, r, v) => {
+    const d1 = (Math.log(S / K) + (r + v * v / 2) * T) / (v * Math.sqrt(T)), d2 = d1 - v * Math.sqrt(T), disc = Math.exp(-r * T);
+    return { call: S * N(d1) - K * disc * N(d2), put: K * disc * N(-d2) - S * N(-d1), delta: N(d1), gamma: Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI) / (S * v * Math.sqrt(T)), vega: S * Math.exp(-d1 * d1 / 2) / Math.sqrt(2 * Math.PI) * Math.sqrt(T) / 100 };
+  };
+  /* seeded random numbers, so results repeat until "new run" is pressed */
+  const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const chart = (lines, label) => {
+    const all = lines.flatMap(l => l.y), lo = Math.min(...all), hi = Math.max(...all), n = lines[0].y.length;
+    return `<svg class="fig" viewBox="0 0 560 190" role="img" aria-label="${label}"><path d="M48 12V165H548" class="axis"/><text x="44" y="18" text-anchor="end">${+hi.toFixed(1)}</text><text x="44" y="165" text-anchor="end">${+lo.toFixed(1)}</text>` +
+      lines.map(l => `<polyline fill="none" stroke="var(--${l.c || 'primary'})" stroke-width="${l.w || 2.5}" points="${l.y.map((v, i) => (48 + i * 500 / (n - 1)) + ',' + (165 - (v - lo) / (hi - lo || 1) * 150)).join(' ')}"/>`).join('') +
+      `<text x="298" y="184" text-anchor="middle">${label}</text></svg>`;
+  };
+  const trades = s => (s.match(/-?\d+(\.\d+)?/g) || []).map(Number);
+  const SAMPLE = '2, -1, -1, 1.5, -1, 3, -1, 0.5, -1, 2, -1, -1, 1, 2.5, -1, -0.5, 1, -1, 2, -1';
+
+  /* each demo: title, note, inputs [id,label,value], run(values) -> html */
+  const D = {
+    margin: { t: 'Leverage explorer', i: [['e', 'Account equity ($)', 5000], ['p', 'MNQ price', 21000], ['c', 'Contracts', 2], ['m', 'Index move (%)', -2]],
+      run: v => { const n = v.p * 2 * v.c, pl = n * v.m / 100; return `<p>Notional <b>$${n.toLocaleString('en-US')}</b> · leverage <b>${(n / v.e).toFixed(1)}×</b><br>Result of that move: <b>${pl < 0 ? '−' : '+'}$${Math.abs(pl).toFixed(0)}</b> (${(pl / v.e * 100).toFixed(1)}% of equity)</p>`; } },
+    fair: { t: 'Fair value calculator', i: [['s', 'Spot index', 21000], ['r', 'Financing rate (%)', 4.2], ['q', 'Dividend yield (%)', 0.6], ['d', 'Days to expiry', 80], ['f', 'Actual future', 21200]],
+      run: v => { const f = v.s * (1 + (v.r - v.q) / 100 * v.d / 360); return `<p>Fair value <b>${f.toFixed(1)}</b> · fair basis <b>${(f - v.s).toFixed(1)}</b><br>The future is <b>${Math.abs(v.f - f).toFixed(1)} points ${v.f >= f ? 'rich' : 'cheap'}</b> versus this estimate.</p>`; } },
+    book: { t: 'Walk the order book (made-up book)', i: [['q', 'Buy market order size', 10]],
+      run: v => { const book = [[100.25, 4], [100.5, 3], [100.75, 5], [101, 8], [101.25, 10]]; let left = v.q, cost = 0; const rows = book.map(([p, s]) => { const f = Math.max(0, Math.min(s, left)); left -= f; cost += f * p; return `<tr><td>${p.toFixed(2)}</td><td>${s}</td><td>${f}</td></tr>`; }).join(''); const got = v.q - Math.max(0, left); return `<table class="lt"><tr><th>Offer</th><th>Size</th><th>Filled</th></tr>${rows}</table><p>${got ? `Average fill <b>${(cost / got).toFixed(3)}</b>, slippage <b>${(cost / got - 100.25).toFixed(3)}</b>` : 'Enter a size'}${left > 0 ? ` · ${left} unfilled` : ''}</p>`; } },
+    fedwatch: { t: 'Implied odds of one 25 bp hike', i: [['c', 'Average rate before meeting (%)', 4.14], ['p', 'Futures price, next month with no meeting', 95.71]],
+      run: v => { const r = 100 - v.p, x = (r - v.c) / 0.25 * 100; return `<p>Implied rate <b>${r.toFixed(3)}%</b>. Simple probability of a hike: <b>${x.toFixed(0)}%</b>.${x < 0 ? ' A negative number points to a cut.' : ''}${Math.abs(x) > 100 ? ' Beyond 100%: more than one step is priced.' : ''}</p><p class="small muted">Inputs are examples, not live prices.</p>`; } },
+    macro: { t: 'Discount-rate sensitivity', i: [['r', 'Required return (%)', 8], ['g', 'Growth (%)', 5], ['x', 'Rate shock (bp)', 25]],
+      run: v => { const a = v.r - v.g, b = a + v.x / 100; if (a <= 0 || b <= 0) return '<p>Return must exceed growth.</p>'; return `<p>Multiple <b>${(100 / a).toFixed(1)}×</b> → <b>${(100 / b).toFixed(1)}×</b>: <b>${((a / b - 1) * 100).toFixed(1)}%</b> change in value.</p><p class="small muted">A teaching model, not a forecast.</p>`; } },
+    internals: { t: 'Confirm or contradict', i: [['n', 'NQ change (%)', 0.6], ['a', 'Nasdaq-100 advancers (of 100)', 40], ['t', 'Average TICK', -100], ['s', 'Semiconductors change (%)', -0.3], ['x', 'VXN change (points)', 0.4]],
+      run: v => { const up = v.n >= 0 ? 1 : -1; const c = [['Breadth', (v.a - 50) * up], ['TICK', v.t * up], ['Semiconductors', v.s * up], ['VXN', -v.x * up]]; const score = c.reduce((s, x) => s + Math.sign(x[1]), 0); return `<p>${c.map(x => `${x[0]}: <b>${x[1] > 0 ? 'agrees' : x[1] < 0 ? 'disagrees' : 'neutral'}</b>`).join(' · ')}</p><p>Score <b>${score}</b> of 4: ${score >= 2 ? 'broadly confirmed' : score <= -2 ? 'contradicted' : 'mixed'}.</p>`; } },
+    trin: { t: 'TRIN calculator', i: [['a', 'Advancers', 2000], ['d', 'Decliners', 1000], ['u', 'Up volume (m)', 1500], ['w', 'Down volume (m)', 1500]],
+      run: v => { if (!(v.a > 0 && v.d > 0 && v.u > 0 && v.w > 0)) return '<p>Enter positive values.</p>'; const t = (v.a / v.d) / (v.u / v.w); return `<p>TRIN <b>${t.toFixed(2)}</b>: volume per stock favours <b>${t < 1 ? 'advancers' : t > 1 ? 'decliners' : 'neither side'}</b>.</p>`; } },
+    parity: { t: 'Parity check', i: [['c', 'Call price', 8], ['s', 'Underlying', 100], ['k', 'Strike', 100], ['r', 'Rate (%)', 5], ['t', 'Years', 0.5]],
+      run: v => `<p>Parity put price <b>${(v.c - v.s + v.k * Math.exp(-v.r / 100 * v.t)).toFixed(2)}</b> (no dividends).</p>` },
+    bs: { t: 'Option visualiser', i: [['s', 'Underlying', 100], ['k', 'Strike', 100], ['d', 'Days', 30], ['v', 'Volatility (%)', 20], ['r', 'Rate (%)', 4]],
+      run: v => { if (!(v.s > 0 && v.k > 0 && v.d > 0 && v.v > 0)) return '<p>Enter positive values.</p>'; const T = v.d / 365, o = bs(v.s, v.k, T, v.r / 100, v.v / 100); const xs = Array.from({ length: 41 }, (_, i) => v.k * (0.8 + i * 0.01)); return `<p>Call <b>${o.call.toFixed(2)}</b> · put <b>${o.put.toFixed(2)}</b><br>Call delta ${o.delta.toFixed(2)} · gamma ${o.gamma.toFixed(4)} · vega per 1 vol point ${o.vega.toFixed(3)}</p>` + chart([{ y: xs.map(S => bs(S, v.k, T, v.r / 100, v.v / 100).call) }, { y: xs.map(S => Math.max(S - v.k, 0)), c: 'warning' }], 'Call value now (blue) and at expiry, underlying 80% to 120% of strike'); } },
+    ivrank: { t: 'IV Rank and Percentile (made-up year)', i: [['c', 'Current IV', 24]],
+      run: v => { const r = rng(7), s = Array.from({ length: 252 }, (_, i) => 18 + 6 * Math.sin(i / 25) + r() * 4 + (i > 120 && i < 128 ? 18 : 0)); const lo = Math.min(...s), hi = Math.max(...s); return `<p>Range ${lo.toFixed(1)} to ${hi.toFixed(1)} · IV Rank <b>${((v.c - lo) / (hi - lo) * 100).toFixed(0)}</b> · IV Percentile <b>${(s.filter(x => x < v.c).length / 252 * 100).toFixed(0)}</b></p>` + chart([{ y: s, w: 1.5 }, { y: s.map(() => v.c), c: 'warning' }], 'One year with a single spike: compare rank with percentile'); } },
+    devpoc: { t: 'Developing POC and value area replay (made-up session)', range: ['n', 'Periods elapsed', 1, 13, 4],
+      run: v => { const p = [[2, 5], [3, 6], [4, 6], [3, 5], [4, 6], [5, 7], [6, 9], [8, 10], [8, 11], [9, 11], [9, 11], [8, 10], [9, 10]]; const c = {}; let poc = []; for (let i = 0; i < v.n; i++) { for (let k = p[i][0]; k <= p[i][1]; k++) c[k] = (c[k] || 0) + 1; poc.push(+Object.keys(c).reduce((a, b) => c[b] > c[a] ? b : a)); } const best = poc[poc.length - 1]; const total = Object.values(c).reduce((a, b) => a + b, 0); let lo = best, hi = best, inVa = c[best]; while (inVa < total * 0.7) { const up = c[hi + 1] || 0, dn = c[lo - 1] || 0; if (up >= dn) { hi++; inVa += up; } else { lo--; inVa += dn; } } const rows = Array.from({ length: 10 }, (_, i) => 11 - i).map(k => `<div class="tpo${k === best ? ' poc' : ''}"><span>${21000 + k * 10}</span><code>${p.slice(0, v.n).map((x, j) => k >= x[0] && k <= x[1] ? 'ABCDEFGHIJKLM'[j] : '').join('')}</code></div>`).join(''); return rows + `<p>Developing POC: <b>${21000 + best * 10}</b> (first price with the most letters)<br>Developing value area: <b>${21000 + lo * 10}</b> to <b>${21000 + hi * 10}</b> (about 70% of TPOs)</p>`; } },
+    avwap: { t: 'Move the anchor (made-up bars)', range: ['a', 'Anchor bar', 1, 30, 1],
+      run: v => { const r = rng(11); let px = 100; const b = Array.from({ length: 40 }, (_, i) => { px += (r() - 0.47) * 2 + (i === 14 ? 4 : 0); return [px, 100 + r() * 200 + (i === 14 ? 900 : 0)]; }); let pv = 0, vv = 0; const w = b.map((x, i) => { if (i < v.a - 1) return x[0]; pv += x[0] * x[1]; vv += x[1]; return pv / vv; }); return chart([{ y: b.map(x => x[0]) }, { y: w, c: 'warning' }], 'Price (blue) and anchored VWAP from bar ' + v.a + '; bar 15 is a high-volume event'); } },
+    footprint: { t: 'Footprint imbalance (made-up bar)', i: [['r', 'Imbalance ratio', 3]],
+      run: v => { const rows = [[101, 5, 40], [100.75, 12, 95], [100.5, 20, 88], [100.25, 25, 90], [100, 60, 30], [99.75, 45, 8]]; let d = 0; const h = rows.map((x, i) => { d += x[2] - x[1]; const below = rows[i + 1], above = rows[i - 1]; const buy = below && x[2] >= v.r * below[1], sell = above && x[1] >= v.r * above[2]; return `<tr><td>${x[0].toFixed(2)}</td><td class="${sell ? 'bad' : ''}">${x[1]}${sell ? ' ◄' : ''}</td><td class="${buy ? 'ok' : ''}">${x[2]}${buy ? ' ►' : ''}</td></tr>`; }).join(''); return `<table class="lt"><tr><th>Price</th><th>Bid volume</th><th>Ask volume</th></tr>${h}</table><p>Bar delta <b>${d > 0 ? '+' : ''}${d}</b>. Arrows mark diagonal imbalances.</p>`; } },
+    stats: { t: 'Trade list statistics', area: ['x', 'Your results in R, separated by commas', SAMPLE],
+      run: v => { const t = trades(v.x); if (t.length < 2) return '<p>Enter at least two results.</p>'; const n = t.length, mean = t.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(t.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)), win = t.filter(x => x > 0), loss = t.filter(x => x < 0), gp = win.reduce((a, b) => a + b, 0), gl = -loss.reduce((a, b) => a + b, 0); const dd = Math.sqrt(t.reduce((a, b) => a + Math.min(0, b) ** 2, 0) / n); let eq = 0, peak = 0, md = 0; const curve = [0, ...t.map(x => { eq += x; peak = Math.max(peak, eq); md = Math.max(md, peak - eq); return eq; })]; return `<p>${n} trades · win rate <b>${(win.length / n * 100).toFixed(0)}%</b> · expectancy <b>${mean.toFixed(2)}R</b> · profit factor <b>${gl ? (gp / gl).toFixed(2) : '–'}</b><br>Max drawdown <b>${md.toFixed(1)}R</b> · per-trade Sharpe <b>${sd ? (mean / sd).toFixed(2) : '–'}</b> · per-trade Sortino <b>${dd ? (mean / dd).toFixed(2) : '–'}</b> · t-statistic <b>${sd ? (mean / (sd / Math.sqrt(n))).toFixed(2) : '–'}</b></p>` + chart([{ y: curve }], 'Cumulative R') + '<p class="small muted">Per-trade ratios are not annualised. The starting list is made up.</p>'; } },
+    ruin: { t: 'Risk of ruin (even-money bets)', i: [['p', 'Win probability (%)', 55], ['l', 'Loss limit ($)', 2000], ['r', 'Risk per trade ($)', 200]],
+      run: v => { const p = v.p / 100; if (!(p > 0 && p < 1 && v.r > 0 && v.l >= v.r)) return '<p>Check the inputs.</p>'; const u = Math.floor(v.l / v.r); const x = p <= 0.5 ? 1 : ((1 - p) / p) ** u; return `<p><b>${u}</b> units of risk · long-run chance of losing them all <b>${(x * 100).toFixed(1)}%</b></p><p class="small muted">Assumes equal, independent win/loss amounts and no profit target.</p>`; } },
+    monte: { t: 'Monte Carlo from your trades', area: ['x', 'Your results in R', SAMPLE], i: [['n', 'Trades per path', 100]], button: 'New run',
+      run: (v, seed) => { const t = trades(v.x), n = Math.min(1000, Math.max(10, Math.floor(v.n) || 100)); if (t.length < 2) return '<p>Enter at least two results.</p>'; const r = rng(seed + 3), ends = [], dds = [], show = []; for (let k = 0; k < 2000; k++) { let e = 0, pk = 0, dd = 0; const path = [0]; for (let i = 0; i < n; i++) { e += t[Math.floor(r() * t.length)]; pk = Math.max(pk, e); dd = Math.max(dd, pk - e); path.push(e); } ends.push(e); dds.push(dd); if (k < 8) show.push({ y: path, w: 1.2 }); } const q = (a, p) => [...a].sort((x, y) => x - y)[Math.floor(p * (a.length - 1))]; return `<p>2,000 paths · median result <b>${q(ends, .5).toFixed(1)}R</b> (5th percentile ${q(ends, .05).toFixed(1)}R)<br>Median max drawdown <b>${q(dds, .5).toFixed(1)}R</b> · 95th percentile <b>${q(dds, .95).toFixed(1)}R</b></p>` + chart(show, 'Eight of the simulated paths, cumulative R'); } }
+  };
+
+  document.querySelectorAll('[data-demo]').forEach((box, n) => {
+    const d = D[box.dataset.demo]; let seed = 1;
+    const id = k => `demo${n}-${k}`;
+    const inputs = [...(d.i || []).map(([k, l, val]) => `<label class="field"><span>${l}</span><input type="number" step="any" id="${id(k)}" data-k="${k}" value="${val}"></label>`),
+      ...(d.range ? [`<label class="field"><span>${d.range[1]}</span><input type="range" id="${id(d.range[0])}" data-k="${d.range[0]}" min="${d.range[2]}" max="${d.range[3]}" value="${d.range[4]}"></label>`] : [])].join('');
+    box.innerHTML = `<h3>${d.t}</h3>${d.area ? `<label class="field"><span>${d.area[1]}</span><textarea rows="2" data-k="${d.area[0]}">${d.area[2]}</textarea></label>` : ''}<div class="calc-in">${inputs}</div>${d.button ? `<button type="button" class="btn">${d.button}</button>` : ''}<output class="calc-out" aria-live="polite"></output>`;
+    const run = () => {
+      const v = {};
+      box.querySelectorAll('[data-k]').forEach(x => { v[x.dataset.k] = x.tagName === 'TEXTAREA' ? x.value : (x.value === '' ? NaN : +x.value); });
+      const bad = Object.values(v).some(x => typeof x === 'number' && !Number.isFinite(x));
+      box.querySelector('output').innerHTML = bad ? '<p class="muted">Fill in every field.</p>' : d.run(v, seed);
+    };
+    box.addEventListener('input', run);
+    const b = box.querySelector('button'); if (b) b.onclick = () => { seed++; run(); };
+    run();
+  });
+})();

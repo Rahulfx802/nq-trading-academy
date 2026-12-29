@@ -148,3 +148,21 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 }
 .grid > * { min-width: 0; }
 @media (max-width: 400px) { #page-m27 table { display: block; overflow-x: auto; } .chk-item { min-width: 0; overflow-wrap: anywhere; } }
+
+/* curriculum lessons */
+.fig { width: 100%; max-width: 620px; height: auto; display: block; margin: 6px auto; }
+.fig text { fill: var(--fg); font-size: 12px; }
+.fig .box { fill: var(--card-2); stroke: var(--border-strong); }
+.fig .axis { stroke: var(--border-strong); fill: none; }
+.table-scroll { overflow-x: auto; }
+.lt { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 6px 0; }
+.lt th, .lt td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+.lt td.ok { color: var(--success); } .lt td.bad { color: var(--danger); }
+.demo textarea { width: 100%; background: var(--card-2); color: var(--fg); border: 1px solid var(--border); border-radius: 9px; padding: 8px; font: inherit; }
+.tpo { display: grid; grid-template-columns: 56px 1fr; gap: 8px; font-size: 12.5px; }
+.tpo code { background: none; border: 0; padding: 0; letter-spacing: 2px; min-height: 18px; overflow-wrap: anywhere; }
+.tpo.poc { color: var(--warning); font-weight: 700; }
+.level-head { grid-column: 1 / -1; margin: 10px 0 0; }
+.level-head p { margin: 2px 0 0; }
+.prereq { font-size: 12.5px; }
+.lesson-meta { flex-wrap: wrap; }
