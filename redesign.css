@@ -1,12 +1,17 @@
 /* Visual design layer. Loaded after style.css. */
 body[data-theme="institutional"] {
-  --bg: #050a14; --sidebar: #070e1b; --surface: #0a1322; --card: #0d172a; --card-2: #0a1220;
-  --border: #1c2a44; --border-strong: #2d4166; --fg: #eaf1fb; --muted: #a3b2ca; --dim: #8292ae;
-  --primary: #5cc8ff; --primary-soft: rgba(92, 200, 255, 0.13); --primary-fg: #04111d; --accent: #2ee6c5;
-  --success: #2ee6c5; --warning: #f2b441; --danger: #e07a80; --info: #5cc8ff;
-  --shadow: 0 14px 34px rgba(0, 4, 14, 0.5);
+  --bg: #000000; --sidebar: #080808; --surface: #0e0e0e; --card: #121212; --card-2: #0b0b0b;
+  --border: #282828; --border-strong: #444444; --fg: #ffffff; --muted: #c0c0c0; --dim: #a0a0a0;
+  --primary: #f3f3f3; --primary-soft: rgba(255,255,255,.10); --primary-fg: #111111; --accent: #a8a8a8;
+  --success: #3bd4a3; --warning: #efbd57; --danger: #ff858d; --info: #82caff;
+  --shadow: 0 10px 28px rgba(0,0,0,.5);
 }
-body[data-theme="synex"] { --success: #2ee6c5; --danger: #e8848c; --dim: #7f9bbd; }
+body[data-theme="synex"] {
+  --bg: #061427; --sidebar: #091b34; --surface: #102746; --card: #122c4c; --card-2: #0b203c;
+  --border: #254767; --border-strong: #3a6994; --fg: #edf6ff; --muted: #b7cde7; --dim: #91afd0;
+  --primary: #59b6ff; --primary-soft: rgba(89,182,255,.15); --primary-fg: #05162a; --accent: #4779e0;
+  --success: #2ee6c5; --danger: #f18b98; --info: #78c5ff;
+}
 body[data-theme="obsidian"] { --success: #3fe0bd; --danger: #e5878a; --dim: #8b93a3; }
 body[data-theme="violet"] { --success: #3fe0bd; --danger: #ea8595; --dim: #8b90ab; }
 body[data-theme="light"] { --success: #047857; --danger: #a8263c; --warning: #92580a; --dim: #55637a; }
@@ -166,3 +171,12 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 .level-head p { margin: 2px 0 0; }
 .prereq { font-size: 12.5px; }
 .lesson-meta { flex-wrap: wrap; }
+
+/* Institutional Dark is deliberately true monochrome; Ocean keeps a blue palette. */
+body[data-theme="institutional"] { background: #000; }
+body[data-theme="institutional"] .card, body[data-theme="institutional"] .study { background: var(--card); }
+@media(min-width:961px) {
+  .content:has(#page-home.active, #page-calculators.active, #page-visuallab.active, #page-formulas.active, #page-mylearning.active) {
+    max-width: none; padding: 18px clamp(16px, 2vw, 30px) 56px;
+  }
+}
