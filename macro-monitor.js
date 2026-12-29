@@ -415,7 +415,7 @@
       const stale=['nq','es'].filter(id=>!(Date.parse(getSeries(id)?.as_of)>Date.now()-1200000));
       const failed=!Array.isArray(rows)||rows.length!==2||rows.some(r=>r.error);
       status.textContent=[stale.length?'⚠ '+stale.join(' / ').toUpperCase()+' stale or market closed':'Futures checked · delayed quotes',
-        failed?'Quote request failed · last available values':'',next?'':'Macro snapshot unavailable',ist(Date.now())].filter(Boolean).join(' · ');
+        failed?'Direct feed unavailable · using last available quotes':'',next?'':'Macro snapshot unavailable',ist(Date.now())].filter(Boolean).join(' · ');
     }catch(_){cached=!!snapshot;status.textContent='Refresh unavailable · check quote timestamps';}
     finally{busy=false;refresh.disabled=false;showFreshness();}
   }
