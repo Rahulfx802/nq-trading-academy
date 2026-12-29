@@ -97,7 +97,7 @@
           <header class="macro-header">
             <div>
               <h2 id="macroMonitorTitle">Macro &amp; Rates Monitor</h2>
-              <p>US yields, currency and volatility · Nasdaq market context</p>
+              <p>US yields, currencies &amp; volatility · Latest available market data</p>
             </div>
             <div class="macro-controls">
               <div class="macro-period" role="group" aria-label="Chart lookback">
@@ -109,10 +109,12 @@
             </div>
           </header>
           <div id="macroCards" class="macro-body"></div>
-          <noscript><p class="macro-note">Enable JavaScript to load the charts, or visit <a href="https://www.tradingview.com/">TradingView</a>.</p></noscript>
+          <noscript><p class="macro-note">Enable JavaScript to load the market data.</p></noscript>
           <footer class="macro-note">
-            <span id="macroStatus" role="status" aria-live="polite">Charts load on Home.</span>
-            <span>Market quotes may be delayed; FRED series update daily. Inspect the chart or source for observation dates.</span>
+            <span id="macroStatus" role="status" aria-live="polite">Loading macro snapshot…</span>
+            <span id="macroFreshness"></span>
+            <span>Checks every 30s while Home is visible. Collector runs approximately every 15 minutes on weekdays; official rates are daily and market data may be delayed.</span>
+            <a href="https://github.com/Rahulfx802/nq-trading-academy/actions/workflows/update-macro.yml" target="_blank" rel="noopener noreferrer">Run collector ↗</a>
           </footer>
         </section>
         <div id="dash"></div>
