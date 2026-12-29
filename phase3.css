@@ -535,25 +535,6 @@ body[data-theme="synex"] .macro-monitor { --macro-panel:#081a31; --macro-tile:#1
 .p3-fc-actions button:disabled { opacity:.42;cursor:not-allowed; }
 #fcRatingHint { text-align:center;margin:10px 0 4px; }
 
-/* Compact, accessible study disclosures, including dynamically generated cards. */
-.usage-guide { margin: 10px 0 0; font-size: 12px; color: var(--muted, var(--fg)); min-width: 0; }
-.usage-guide > summary { cursor:pointer; color:var(--fg); font-size:11px; font-weight:650; line-height:1.5; width:fit-content; max-width:100%; list-style: none; display:flex; align-items:center; gap:6px; }
-.usage-guide > summary::-webkit-details-marker { display:none; }
-.usage-guide > summary::before { content:''; display:inline-block; width:12px; height:8px; border:1px solid currentColor; border-radius:2px; box-shadow: -2px -3px 0 -1px currentColor; opacity:.75; margin-left:3px; flex:none; }
-.usage-guide > summary::after { content:'▸'; opacity:.65; }
-.usage-guide[open] > summary::after { content:'▾'; }
-.usage-guide > summary:focus-visible { outline:2px solid var(--primary); outline-offset:4px; border-radius:2px; }
-.usage-guide > dl { margin:7px 0 0; padding:10px 12px; border-left:2px solid var(--primary); background:var(--card-2, var(--card)); border-radius:0 6px 6px 0; display:grid; grid-template-columns:minmax(95px, 27%) 1fr; gap:7px 10px; line-height:1.45; }
-.usage-guide dt { color:var(--fg); font-weight:650; }
-.usage-guide dd { margin:0; overflow-wrap:anywhere; }
-.page > .usage-guide { margin:0 0 14px; }
-.macro-monitor > .usage-guide { margin:8px 18px 0; }
-.macro-section > .usage-guide,.macro-global > .usage-guide { margin:5px 0 9px; }
-.macro-card > .usage-guide { margin:4px 0 0; padding:5px 0 0; border-top:1px solid var(--border); }
-.macro-card .usage-guide > dl { grid-template-columns:1fr; padding:8px; gap:4px; }
-.macro-card .usage-guide > dl dd { margin-bottom:5px; }
-@media(max-width:520px) { .usage-guide > dl { grid-template-columns:1fr; gap:4px; } .usage-guide dd { margin-bottom:6px; } }
-
 /* Compact desk view: no per-tile source strips or full-width help banners. */
 .macro-monitor { overflow:visible; }
 .macro-header { padding:12px 16px; }
@@ -601,35 +582,52 @@ body[data-theme="synex"] .macro-monitor { --macro-panel:#081a31; --macro-tile:#1
 .fc-revert { font-size:10px; padding:4px 7px; flex:none; color:var(--danger); }
 #fcResetHistory:disabled { opacity:.45; cursor:not-allowed; }
 
-/* Tiny red folder disclosure, accessible by mouse, keyboard or touch. The
-   explanation takes vertical space only while expanded. */
+/* Solid red folder triggers reveal a single panel outside the card grid. */
 .usage-anchor { position:relative; }
-.usage-anchor > details.usage-guide { background:none; border:0; padding:0; margin:0; box-shadow:none; border-radius:0; }
-.usage-anchor > details.usage-guide[open] { margin:7px 0 0; }
-.usage-anchor > details.usage-guide > summary,
-.usage-anchor > details.usage-guide[open] > summary {
-  position:absolute; z-index:4; right:8px; top:7px; width:23px; height:23px; padding:0;
-  display:grid; place-items:center; color:#df575c; margin:0; border:0; background:transparent; border-radius:5px;
-  cursor:pointer; list-style:none;
+.usage-trigger {
+  position:absolute; z-index:4; right:8px; top:7px; width:25px; height:24px; padding:0;
+  display:grid; place-items:center; margin:0; border:1px solid transparent; background:transparent;
+  border-radius:5px; color:#d6454d; cursor:pointer;
 }
-.usage-anchor > details.usage-guide > summary:hover { background:rgba(220,74,83,.12); }
-.usage-anchor > details.usage-guide > summary::before { width:12px; height:8px; margin:2px 0 0; border:1.5px solid currentColor; border-radius:2px; box-shadow:-2px -4px 0 -2px currentColor; opacity:1; }
-.usage-anchor > details.usage-guide > summary::after { content:none; }
-.usage-anchor > details.usage-guide[open] > summary { color:#f88b91; background:rgba(220,74,83,.14); }
-.usage-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.usage-anchor > details.usage-guide > dl { margin:0; border-left:2px solid #d85b63; font-size:11px; padding:8px 10px; }
-.usage-anchor > h2,.usage-anchor > h3,.usage-anchor > h4 { padding-right:28px; }
-.usage-anchor > .between { padding-right:26px; }
-.macro-header > .usage-anchor { padding-right:25px; }
+.usage-trigger::before {
+  content:''; width:16px; height:14px; display:block; background:currentColor;
+  clip-path:polygon(0 5%,34% 5%,47% 24%,100% 24%,100% 96%,0 96%);
+}
+.usage-trigger:hover { background:rgba(214,69,77,.10); }
+.usage-trigger[aria-expanded="true"] { color:#df424c; border-color:currentColor; background:rgba(214,69,77,.12); }
+.usage-trigger:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.usage-anchor > h2,.usage-anchor > h3,.usage-anchor > h4 { padding-right:29px; }
+.usage-anchor > .between { padding-right:30px; }
+.macro-header > .usage-anchor { padding-right:30px; }
 .macro-header > .usage-anchor > h2 { padding-right:0; }
-.macro-header > .usage-anchor > details.usage-guide > summary { right:0; top:0; }
-.macro-section.usage-anchor > details.usage-guide > summary,.macro-global.usage-anchor > details.usage-guide > summary { top:-5px; right:0; }
-.macro-card.usage-anchor > .macro-card-header { padding-right:31px; }
+.macro-header > .usage-anchor > .usage-trigger { right:0; top:0; }
+.macro-section.usage-anchor > .usage-trigger,.macro-global.usage-anchor > .usage-trigger { top:-6px; right:0; }
+.macro-card.usage-anchor > .macro-card-header { padding-right:33px; }
 .macro-card.usage-anchor > .macro-card-header .macro-card-code { display:none; }
-.macro-card.usage-anchor > details.usage-guide > summary { right:5px; top:4px; }
-.macro-card.usage-anchor > details.usage-guide[open] { margin:5px 8px 0; }
-.macro-policy-card.usage-anchor > details.usage-guide > summary { right:6px; top:5px; }
-.page-header.usage-anchor > details.usage-guide > summary { right:1px; top:0; }
+.macro-card.usage-anchor > .usage-trigger { right:5px; top:3px; }
+.macro-policy-card.usage-anchor > .usage-trigger { right:6px; top:5px; }
+.page-header.usage-anchor > .usage-trigger { right:1px; top:0; }
+
+/* The panel lives after the relevant macro grid, never inside a grid item.
+   Every other guide uses the same panel as an anchored nonmodal popover. */
+.usage-panel[hidden] { display:none !important; }
+.usage-panel {
+  margin-top:10px; padding:12px 14px; background:var(--card); color:var(--fg);
+  border:1px solid var(--border-strong); border-left:3px solid #d6454d; border-radius:8px;
+  min-width:0; font-size:12px; line-height:1.5;
+}
+.usage-panel-float {
+  position:fixed; z-index:500; margin:0; width:min(520px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px); overflow-y:auto; box-shadow:0 12px 34px rgba(0,0,0,.25);
+}
+.usage-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 9px; }
+.usage-panel-head h4 { display:flex; align-items:center; gap:8px; margin:0; font-size:13px; font-weight:700; color:var(--fg); }
+.usage-panel-head h4::before { content:''; width:15px; height:13px; background:#d6454d; flex:none; clip-path:polygon(0 5%,34% 5%,47% 24%,100% 24%,100% 96%,0 96%); }
+.usage-panel-close { flex:none; cursor:pointer; font:inherit; font-size:11px; color:var(--fg); background:var(--card-2,var(--card)); border:1px solid var(--border-strong); padding:3px 9px; border-radius:5px; }
+.usage-panel dl { display:grid; grid-template-columns:minmax(115px,22%) 1fr; gap:5px 13px; margin:0; }
+.usage-panel dt { margin:0; font-weight:700; color:var(--fg); }
+.usage-panel dd { margin:0; color:var(--muted); overflow-wrap:anywhere; }
+@media(max-width:520px) { .usage-panel dl { grid-template-columns:1fr; gap:3px; } .usage-panel dd { margin-bottom:5px; } }
 @container(max-width:1180px) { .macro-grid[data-count="6"],.macro-stock-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @container(max-width:740px) { .macro-grid[data-count="6"],.macro-stock-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @container(max-width:500px) {
