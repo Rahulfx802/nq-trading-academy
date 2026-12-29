@@ -553,3 +553,88 @@ body[data-theme="synex"] .macro-monitor { --macro-panel:#081a31; --macro-tile:#1
 .macro-card .usage-guide > dl { grid-template-columns:1fr; padding:8px; gap:4px; }
 .macro-card .usage-guide > dl dd { margin-bottom:5px; }
 @media(max-width:520px) { .usage-guide > dl { grid-template-columns:1fr; gap:4px; } .usage-guide dd { margin-bottom:6px; } }
+
+/* Compact desk view: no per-tile source strips or full-width help banners. */
+.macro-monitor { overflow:visible; }
+.macro-header { padding:12px 16px; }
+.macro-header h2 { font-size:19px; }
+.macro-body { padding:12px 14px 6px; gap:15px; }
+.macro-section-title { margin-bottom:8px; padding-right:25px; }
+.macro-grid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.macro-grid[data-count="2"] .macro-value { font-size:27px; }
+.macro-grid[data-count="2"] .macro-chart { height:100px; }
+.macro-grid[data-count="2"] .macro-chart canvas { height:100px; }
+.macro-grid[data-count="6"],.macro-stock-grid { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.macro-stock-grid { display:grid; gap:8px; }
+.macro-card { padding-bottom:8px; border-top-width:2px; overflow:visible; }
+.macro-card-header { padding:9px 9px 0; }
+.macro-card-header h4 { font-size:12px; }
+.macro-card-code { font-size:9px; color:var(--dim); }
+.macro-value { font-size:clamp(19px,1.65vw,25px); }
+.macro-value-row { padding-top:6px; gap:3px 6px; }
+.macro-observation { font-size:9px; margin-top:3px; line-height:1.35; }
+.macro-chart { height:82px; margin:6px 6px 2px; }
+.macro-chart canvas { height:82px; }
+.macro-interactive-canvas { color:var(--dim); cursor:crosshair; outline-offset:2px; touch-action:pan-y; display:block; width:100%; }
+.macro-chart-tip { position:absolute; z-index:3; pointer-events:none; padding:5px 7px; white-space:nowrap; font:600 10px var(--mono); color:var(--fg); background:var(--card); border:1px solid var(--border-strong); border-radius:5px; box-shadow:0 4px 10px #0003; }
+.macro-chart-tip[hidden] { display:none; }
+.macro-range-caption { margin:1px 9px 0; font-size:9px; min-height:0; }
+.macro-stock-caption { font-size:10px; color:var(--dim); margin:-3px 0 8px; }
+.macro-stock-ranks { margin:4px 9px 0; font:600 10px var(--mono); color:var(--muted); }
+.macro-stock-card { --macro-accent:#69a9e8; }
+.macro-stock-card .macro-value { font-size:19px; }
+.macro-policy-date { font-size:10px; color:var(--dim); display:block; margin-top:6px; }
+.macro-policy-chart { position:relative; height:74px; margin:7px 0 2px; }
+.macro-policy-chart canvas { height:74px; }
+.macro-loading { padding:12px; color:var(--muted); font-size:12px; }
+.macro-note { padding:8px 14px; font-size:10px; border-top:1px solid var(--border); }
+.macro-data-notes { margin:12px 0 0; padding:10px 14px; border-radius:8px; border:1px solid var(--border); background:var(--card); font-size:11px; color:var(--muted); }
+.macro-data-notes summary { cursor:pointer; font-size:12px; color:var(--fg); }
+.macro-data-notes p { margin:8px 0; line-height:1.6; }
+.macro-source-list { margin:8px 0 0; padding-left:19px; columns:2; column-gap:24px; }
+.macro-source-list li { margin:4px 0; break-inside:avoid; }
+.macro-source-list a { color:var(--primary); overflow-wrap:anywhere; }
+.fc-history-head { flex-wrap:wrap; gap:8px; margin-bottom:7px; }
+.fc-history-head h3 { margin-bottom:0; }
+.fc-history-entry { display:inline-flex; gap:5px; align-items:center; max-width:100%; }
+.fc-history-entry .badge { white-space:normal; line-height:1.4; }
+.fc-revert { font-size:10px; padding:4px 7px; flex:none; color:var(--danger); }
+#fcResetHistory:disabled { opacity:.45; cursor:not-allowed; }
+
+/* Tiny red folder disclosure, accessible by mouse, keyboard or touch. The
+   explanation takes vertical space only while expanded. */
+.usage-anchor { position:relative; }
+.usage-anchor > details.usage-guide { background:none; border:0; padding:0; margin:0; box-shadow:none; border-radius:0; }
+.usage-anchor > details.usage-guide[open] { margin:7px 0 0; }
+.usage-anchor > details.usage-guide > summary,
+.usage-anchor > details.usage-guide[open] > summary {
+  position:absolute; z-index:4; right:8px; top:7px; width:23px; height:23px; padding:0;
+  display:grid; place-items:center; color:#df575c; margin:0; border:0; background:transparent; border-radius:5px;
+  cursor:pointer; list-style:none;
+}
+.usage-anchor > details.usage-guide > summary:hover { background:rgba(220,74,83,.12); }
+.usage-anchor > details.usage-guide > summary::before { width:12px; height:8px; margin:2px 0 0; border:1.5px solid currentColor; border-radius:2px; box-shadow:-2px -4px 0 -2px currentColor; opacity:1; }
+.usage-anchor > details.usage-guide > summary::after { content:none; }
+.usage-anchor > details.usage-guide[open] > summary { color:#f88b91; background:rgba(220,74,83,.14); }
+.usage-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.usage-anchor > details.usage-guide > dl { margin:0; border-left:2px solid #d85b63; font-size:11px; padding:8px 10px; }
+.usage-anchor > h2,.usage-anchor > h3,.usage-anchor > h4 { padding-right:28px; }
+.usage-anchor > .between { padding-right:26px; }
+.macro-header > .usage-anchor { padding-right:25px; }
+.macro-header > .usage-anchor > h2 { padding-right:0; }
+.macro-header > .usage-anchor > details.usage-guide > summary { right:0; top:0; }
+.macro-section.usage-anchor > details.usage-guide > summary,.macro-global.usage-anchor > details.usage-guide > summary { top:-5px; right:0; }
+.macro-card.usage-anchor > .macro-card-header { padding-right:31px; }
+.macro-card.usage-anchor > .macro-card-header .macro-card-code { display:none; }
+.macro-card.usage-anchor > details.usage-guide > summary { right:5px; top:4px; }
+.macro-card.usage-anchor > details.usage-guide[open] { margin:5px 8px 0; }
+.macro-policy-card.usage-anchor > details.usage-guide > summary { right:6px; top:5px; }
+.page-header.usage-anchor > details.usage-guide > summary { right:1px; top:0; }
+@container(max-width:1180px) { .macro-grid[data-count="6"],.macro-stock-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@container(max-width:740px) { .macro-grid[data-count="6"],.macro-stock-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container(max-width:500px) {
+  .macro-grid[data-count="2"],.macro-grid[data-count="6"],.macro-stock-grid {grid-template-columns:1fr;}
+  .macro-grid[data-count="2"] .macro-chart,.macro-grid[data-count="2"] .macro-chart canvas {height:84px;}
+  .macro-card-header h4 {font-size:13px;}
+  .macro-source-list { columns:1; }
+}
