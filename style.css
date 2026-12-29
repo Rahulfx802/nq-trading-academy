@@ -1,11 +1,10 @@
 /* ============================================================
    NQ GDP Lab & Trading Academy — Multi-Theme Layout
-   Themes: Violet (default) · Obsidian · Synex · Light
+   Themes: Institutional Dark · Ocean · Daylight
    Responsive: Desktop fixed left sidebar → Mobile drawer
    ============================================================ */
 
-:root,
-body[data-theme="violet"] {
+:root {
   --bg: #09090f;
   --sidebar: #0d0d16;
   --surface: #11111d;
@@ -25,28 +24,6 @@ body[data-theme="violet"] {
   --danger: #fb7185;
   --info: #38bdf8;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
-}
-
-body[data-theme="obsidian"] {
-  --bg: #090a0c;
-  --sidebar: #0e1014;
-  --surface: #12151b;
-  --card: #141820;
-  --card-2: #0f1218;
-  --border: #242934;
-  --border-strong: #353d4d;
-  --fg: #edf0f5;
-  --muted: #9199a8;
-  --dim: #687080;
-  --primary: #e2e8f0;
-  --primary-soft: rgba(226, 232, 240, 0.11);
-  --primary-fg: #0b0d10;
-  --accent: #22d3ee;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
 }
 
 body[data-theme="synex"] {
