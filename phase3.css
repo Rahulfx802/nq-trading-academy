@@ -395,3 +395,17 @@
   .p3-fc-face { padding: 18px 15px; }
   .p3-fc-card { min-height: 250px; }
 }
+
+
+/* Home page: compact macro and rates monitor */
+.macro-monitor { margin-bottom: 0; }
+.macro-monitor-head { align-items: flex-start; gap: 12px; margin-bottom: 8px; }
+.macro-monitor-head h2 { margin: 3px 0 4px; font-size: 22px; }
+.macro-monitor-head p { margin: 0; }
+.macro-quotes { min-height: 340px; }
+.macro-source { margin: 7px 0 0; }
+@media (max-width: 600px) {
+  .macro-monitor-head { flex-direction: column; }
+  .macro-monitor-head .btn { align-self: flex-start; }
+  .macro-quotes { min-height: 340px; }
+}

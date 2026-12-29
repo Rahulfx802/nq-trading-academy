@@ -126,13 +126,25 @@
     const rows = (ids, none) => ids.map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
 
     $('#dash').innerHTML = `
+      <section class="card macro-monitor" aria-labelledby="macroMonitorTitle">
+        <div class="between macro-monitor-head">
+          <div>
+            <span class="eyebrow">MARKET CONTEXT · MACRO</span>
+            <h2 id="macroMonitorTitle">Macro &amp; Rates Monitor</h2>
+            <p class="small muted">Key rates, dollar and volatility indicators to frame the Nasdaq session.</p>
+          </div>
+          <button id="refreshBtn" class="btn solid" type="button">↻ Refresh</button>
+        </div>
+        <div id="liveQuotes" class="macro-quotes" aria-label="Macro and rates market quotes"></div>
+        <p class="xs muted macro-source">Source: TradingView. Quotes may be delayed; check the quote details for the latest available timestamp. These are market references, not CME NQ futures prices or trading signals.</p>
+      </section>
+      ${card('Learning statistics', stats)}
       <div class="hero card">
-        <div><span class="eyebrow">NQ GDP LAB</span><h2>Welcome back</h2>
-        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} short lessons across six levels.</p>
+        <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning</h2>
+        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} lessons across six levels.</p>
         <button type="button" class="btn solid" data-open="${next.id}">Continue: ${next.num} · ${esc(next.title)} →</button></div>
         <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
       </div>
-      ${card('Learning statistics', stats)}
       <div class="grid g-2">
         ${card('Daily learning objective', `<p><strong>${esc(obj.title)}</strong></p><p class="small muted">${esc(OBJECTIVES[idx(obj.id)])}</p>${link(obj.id, 'Open lesson →', 'btn')}`)}
         ${card('Quick calculators', `<div class="chips">${CALCS.map(c => `<button type="button" class="chip" data-calc="${c[0]}">${c[1]}</button>`).join('')}</div>`)}
