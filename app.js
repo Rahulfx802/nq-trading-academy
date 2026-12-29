@@ -607,10 +607,17 @@
     s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
     s.async = true;
     s.textContent = JSON.stringify({
-      width: '100%', height: 540, colorTheme: tone, isTransparent: true, locale: 'en', showSymbolLogo: true,
+      width: '100%', height: 340, colorTheme: tone, isTransparent: true, locale: 'en', showSymbolLogo: true,
       symbolsGroups: [
-        { name: 'NQ and ES (index proxies)', symbols: [sym('FOREXCOM:NSXUSD', 'Nasdaq 100 (NQ proxy)'), sym('FOREXCOM:SPXUSD', 'S&P 500 (ES proxy)')] },
-        { name: 'Top stocks', symbols: [['NVDA', 'Nvidia'], ['AAPL', 'Apple'], ['MSFT', 'Microsoft'], ['AMZN', 'Amazon'], ['GOOGL', 'Alphabet'], ['META', 'Meta'], ['AVGO', 'Broadcom'], ['TSLA', 'Tesla']].map(x => sym('NASDAQ:' + x[0], x[1])) }
+        { name: 'Macro & Rates', symbols: [
+          sym('TVC:US02Y', 'US 2Y Treasury Yield'),
+          sym('TVC:US10Y', 'US 10Y Treasury Yield'),
+          sym('TVC:DXY', 'US Dollar Index (DXY)'),
+          sym('FX:USDJPY', 'USD / JPY'),
+          sym('CBOE:VIX', 'VIX · S&P 500 Volatility'),
+          sym('CBOE:VXN', 'VXN · Nasdaq 100 Volatility'),
+          sym('FRED:DFF', 'Effective Fed Funds Rate')
+        ] }
       ]
     });
     s.onerror = () => { delete box.dataset.tone; box.style.minHeight = '0'; box.innerHTML = '<p class="small muted">Live prices could not load. Check your connection or ad blocker, then tap Refresh.</p>'; };
