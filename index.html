@@ -11,6 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d16'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23a78bfa'%3ENQ%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="redesign.css" />
+  <link rel="stylesheet" href="phase3.css" />
   <meta name="theme-color" content="#050a14" />
 </head>
 <body data-theme="institutional">
@@ -42,6 +43,10 @@
       <button class="nav-item" type="button" data-go="glossary" title="Glossary"><span class="nav-left"><span class="nav-num" aria-hidden="true">Aa</span><span class="nav-label">Glossary</span></span></button>
       <button class="nav-item" type="button" data-go="resources" title="Resources"><span class="nav-left"><span class="nav-num" aria-hidden="true">↗</span><span class="nav-label">Resources</span></span></button>
       <button class="nav-item" type="button" data-go="mylearning" title="My Learning"><span class="nav-left"><span class="nav-num" aria-hidden="true">★</span><span class="nav-label">My Learning</span></span></button>
+      <div class="nav-group">Interactive Lab</div>
+      <button class="nav-item" type="button" data-go="flashcards" title="Flashcards"><span class="nav-left"><span class="nav-num" aria-hidden="true">▭</span><span class="nav-label">Flashcards</span></span></button>
+      <button class="nav-item" type="button" data-go="visuallab" title="Visual Lab"><span class="nav-left"><span class="nav-num" aria-hidden="true">∿</span><span class="nav-label">Visual Lab</span></span></button>
+      <button class="nav-item" type="button" data-go="formulas" title="Formula Library"><span class="nav-left"><span class="nav-num" aria-hidden="true">ƒ</span><span class="nav-label">Formula Library</span></span></button>
       <div class="nav-group">All lessons</div>
       <div id="navLevels"></div>
     </nav>
@@ -138,6 +143,21 @@
       <section id="page-mylearning" class="page">
         <div class="page-header"><h2>My Learning</h2><p>Progress saved on this device.</p></div>
         <div id="learnBody"></div>
+      </section>
+
+      <section id="page-flashcards" class="page">
+        <div class="page-header"><h2>Flashcards &amp; Spaced Repetition</h2><p>71 cards across macro, bonds, options, Greeks, Market Profile, order flow, futures mechanics, statistics, and formulas. Flip with click or Space.</p></div>
+        <div id="p3FlashBody"></div>
+      </section>
+
+      <section id="page-visuallab" class="page">
+        <div class="page-header"><h2>Visual Learning Lab</h2><p>14 interactive simulations for bonds, yields, Greeks, IV surface, GEX, skew, Volume/TPO Profile, CVD, footprint, DOM, breadth, and Monte Carlo. <strong>All series are illustrative / simulated data — never live market quotes.</strong></p></div>
+        <div id="p3LabBody"></div>
+      </section>
+
+      <section id="page-formulas" class="page">
+        <div class="page-header"><h2>Formula &amp; Reference Library</h2><p>22 searchable formulas with every variable explained, worked numerical examples, and reliable primary source links.</p></div>
+        <div id="p3FormBody"></div>
       </section>
 
       <!-- ==================== 00: Markets Basics ==================== -->
@@ -1748,5 +1768,9 @@
   <script src="app.js"></script>
 <script src="lessons/_demos.js"></script>
   <script src="platform.js"></script>
+  <script src="phase3-data.js"></script>
+  <script src="phase3-calcs.js"></script>
+  <script src="phase3-lab.js"></script>
+  <script src="phase3-learning.js"></script>
 </body>
 </html>

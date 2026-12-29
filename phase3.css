@@ -1,0 +1,397 @@
+/* ============================================================
+   NQ GDP Lab — Phase 3: Interactive Learning & Pro Tools
+   Uses existing theme variables seamlessly across all 5 themes.
+   ============================================================ */
+
+.p3-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+  color: var(--warning);
+  white-space: nowrap;
+}
+.p3-badge.sim {
+  border-color: color-mix(in srgb, var(--info) 40%, transparent);
+  background: color-mix(in srgb, var(--info) 12%, transparent);
+  color: var(--info);
+}
+.p3-badge.ok {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+  color: var(--success);
+}
+.p3-badge.bad {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  color: var(--danger);
+}
+
+/* Filter tab strips */
+.p3-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.p3-tab {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 999px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.p3-tab:hover { border-color: var(--primary); color: var(--fg); }
+.p3-tab[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Personal lesson notes */
+.p3-note-box {
+  margin: 14px 0;
+  border-left: 3px solid var(--accent, var(--primary));
+}
+.p3-note-box textarea {
+  width: 100%;
+  min-height: 92px;
+  background: var(--card-2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+  margin-top: 8px;
+}
+.p3-note-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* Enhanced Calculators */
+.p3-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1060px) {
+  .p3-calc-grid { grid-template-columns: 1fr; }
+}
+.p3-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.p3-calc-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.p3-calc-head h3 { margin: 0; font-size: 15.5px; }
+.p3-calc-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 9px;
+}
+.p3-calc-inputs .field input,
+.p3-calc-inputs .field select {
+  min-height: 38px;
+  background: var(--card-2);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.p3-calc-out {
+  background: var(--card-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  padding: 12px 13px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.p3-calc-out .kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.p3-kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.p3-kpi span { display: block; font-size: 11px; color: var(--dim); }
+.p3-kpi strong { font-family: var(--mono); font-size: 15px; color: var(--fg); }
+.p3-calc-meta {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card-2);
+  padding: 8px 11px;
+  font-size: 12.2px;
+}
+.p3-calc-meta summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 12.3px;
+}
+.p3-formula-code {
+  display: block;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: color-mix(in srgb, var(--primary) 10%, var(--card));
+  color: var(--primary);
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin: 6px 0;
+  overflow-x: auto;
+}
+.p3-calc-meta p { margin: 5px 0; color: var(--muted); }
+.p3-calc-meta strong { color: var(--fg); }
+
+/* Formula Library */
+.p3-formula-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.p3-var-list {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 12.4px;
+  color: var(--muted);
+}
+.p3-var-list li { margin-bottom: 3px; }
+.p3-var-list code { font-size: 11.8px; }
+
+/* Flashcards & 3D Flip */
+.p3-fc-stage {
+  perspective: 1200px;
+  max-width: 680px;
+  margin: 12px auto;
+}
+.p3-fc-card {
+  position: relative;
+  min-height: 230px;
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(.22,.68,.26,1);
+  cursor: pointer;
+}
+.p3-fc-card.flipped { transform: rotateY(180deg); }
+.p3-fc-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--card) 94%, var(--primary)), var(--card));
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 24px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+.p3-fc-back { transform: rotateY(180deg); }
+.p3-fc-term {
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  text-align: center;
+  margin: auto 0;
+  letter-spacing: -0.02em;
+}
+.p3-fc-def {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--fg);
+  margin: auto 0;
+}
+.p3-fc-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.p3-fc-btn-again { border-color: var(--danger); color: var(--danger); }
+.p3-fc-btn-hard { border-color: var(--warning); color: var(--warning); }
+.p3-fc-btn-good { border-color: var(--primary); color: var(--primary); }
+.p3-fc-btn-easy { border-color: var(--success); color: var(--success); }
+
+/* Visual Learning Lab */
+.p3-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 1020px) {
+  .p3-lab-grid { grid-template-columns: 1fr; }
+}
+.p3-lab-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.p3-lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  font-size: 12px;
+}
+.p3-canvas-wrap {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  overflow-x: auto;
+}
+.p3-canvas-wrap canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Heatmap grid for IV surface */
+.p3-heatmap {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-align: center;
+}
+.p3-heatmap th, .p3-heatmap td {
+  padding: 7px 6px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+/* Quiz System */
+.p3-quiz-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  margin: 6px 0;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--card-2);
+  color: var(--fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .14s, background .14s;
+}
+.p3-quiz-opt:hover:not(:disabled) { border-color: var(--primary); }
+.p3-quiz-opt.correct {
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+}
+.p3-quiz-opt.wrong {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.p3-quiz-opt-why {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 400;
+}
+
+/* Footprint & DOM tables */
+.p3-fp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.p3-fp-table th, .p3-fp-table td {
+  border: 1px solid var(--border);
+  padding: 5px 8px;
+  text-align: center;
+}
+.p3-fp-buy { background: color-mix(in srgb, var(--success) 20%, transparent); color: var(--success); font-weight: 700; }
+.p3-fp-sell { background: color-mix(in srgb, var(--danger) 20%, transparent); color: var(--danger); font-weight: 700; }
+.p3-dom-bar {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.p3-dom-fill {
+  position: absolute;
+  top: 0; bottom: 0;
+  opacity: 0.28;
+}
+
+/* Export/Import utility */
+.p3-io-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.p3-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.p3-streak-num {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--warning);
+}
+.p3-weak-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  margin-bottom: 6px;
+}
+.p3-revision-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .p3-fc-face { padding: 18px 15px; }
+  .p3-fc-card { min-height: 250px; }
+}
