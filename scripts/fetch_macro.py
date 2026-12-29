@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Collect the academy's own macro snapshot using public market and official rate feeds.
+
+No browser credentials, API keys, third-party widget, or dependency on another repo.
+Atomic output. Keep a previous observation when a source temporarily fails.
+"""
+import argparse
+import concurrent.futures
+import csv
+import datetime as dt
+import io
+import json
+import math
+import os
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+UTC = dt.timezone.utc
+NOW = dt.datetime.now(UTC)
+TODAY = NOW.date()
+START = TODAY - dt.timedelta(days=380)
+CODES = ("us2y", "us10y", "spread", "effr", "dxy", "usdjpy", "vix", "vxn")
+
+
+def utcstamp(date=None):
+    return (date or dt.datetime.now(UTC)).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def get_text(url):
+    last = None
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "*/*"})
+            with urllib.request.urlopen(req, timeout=20) as response:
+                body = response.read(3_000_001)
+            if len(body) > 3_000_000:
+                raise ValueError("response too large")
+            return body.decode("utf-8-sig")
+        except (OSError, ValueError) as exc:
+            last = exc
+            if isinstance(exc, urllib.error.HTTPError) and exc.code in (400, 403, 404):
+                break
+            if attempt == 0:
+                time.sleep(2)
+    raise RuntimeError(str(last))
+
+
+def number(value):
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        n = float(value)
+        return n if math.isfinite(n) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def series(rows, source, symbol, frequency, market_time=None):
+    clean = {}
+    for day, value in rows:
+        try:
+            d = dt.date.fromisoformat(day)
+        except (TypeError, ValueError):
+            continue
+        v = number(value)
+        if START <= d <= TODAY and v is not None:
+            clean[day] = round(v, 6)
+    points = sorted(clean.items())
+    if len(points) < 2:
+        raise ValueError("fewer than two valid observations")
+    return {"source": source, "symbol": symbol, "frequency": frequency,
+            "as_of": market_time or points[-1][0], "fetched_at": utcstamp(),
+            "status": "ok", "points": points}
+
+
+def treasury_year(year):
+    q = urllib.parse.urlencode({"type": "daily_treasury_yield_curve",
+                               "field_tdr_date_value": year, "_format": "csv"})
+    url = f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{year}/all?{q}"
+    rows = csv.DictReader(io.StringIO(get_text(url)))
+    result = []
+    for r in rows:
+        try:
+            day = dt.datetime.strptime(r["Date"], "%m/%d/%Y").date().isoformat()
+            y2, y10 = number(r.get("2 Yr")), number(r.get("10 Yr"))
+            if y2 is not None and y10 is not None:
+                result.append((day, y2, y10))
+        except (KeyError, ValueError):
+            continue
+    if not result:
+        raise ValueError("empty Treasury observations")
+    return result
+
+
+def treasury():
+    rows = []
+    # Both calendar years are required for a full year of history in January.
+    for year in range(START.year, TODAY.year + 1):
+        rows.extend(treasury_year(year))
+    args = {"source": "US Treasury", "frequency": "daily"}
+    return {
+        "us2y": series([(d, a) for d, a, b in rows], symbol="2 Yr", **args),
+        "us10y": series([(d, b) for d, a, b in rows], symbol="10 Yr", **args),
+        "spread": series([(d, b - a) for d, a, b in rows], symbol="10 Yr − 2 Yr", **args)
+    }
+
+
+def fred(symbol):
+    q = urllib.parse.urlencode({"id": symbol, "cosd": START.isoformat()})
+    text = get_text("https://fred.stlouisfed.org/graph/fredgraph.csv?" + q)
+    rows = csv.reader(io.StringIO(text))
+    header = next(rows, None)
+    if not header or len(header) < 2 or header[1].strip() != symbol:
+        raise ValueError("unexpected FRED CSV")
+    return series([(r[0], r[1]) for r in rows if len(r) >= 2], "FRED", symbol, "daily")
+
+
+def effr():
+    q = urllib.parse.urlencode({"startDate": START.isoformat(), "endDate": TODAY.isoformat(), "type": "rate"})
+    url = "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json?" + q
+    data = json.loads(get_text(url))["refRates"]
+    return series([(r["effectiveDate"], r["percentRate"]) for r in data if r.get("type") == "EFFR"], "New York Fed", "EFFR", "daily")
+
+
+def yahoo(symbol):
+    # The same chart data family used by the reference site; no embedded chart.
+    path = "/v8/finance/chart/" + urllib.parse.quote(symbol, safe="") + "?range=1y&interval=1d"
+    last = None
+    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+        try:
+            result = json.loads(get_text("https://" + host + path))["chart"]["result"][0]
+            meta = result["meta"]
+            if meta.get("symbol") != symbol:
+                raise ValueError("unexpected Yahoo symbol")
+            try:
+                zone = ZoneInfo(meta.get("exchangeTimezoneName", "UTC"))
+            except (ValueError, KeyError):
+                zone = UTC
+            closes = result["indicators"]["quote"][0]["close"]
+            rows = [(dt.datetime.fromtimestamp(ts, UTC).astimezone(zone).date().isoformat(), value)
+                    for ts, value in zip(result["timestamp"], closes) if number(value) is not None]
+            if not rows:
+                raise ValueError("empty Yahoo prices")
+            # When Yahoo supplies a newer quote, use its own market timestamp;
+            # otherwise show the latest dated daily observation.
+            price = number(meta.get("regularMarketPrice"))
+            epoch = number(meta.get("regularMarketTime"))
+            market_time = None
+            if price is not None and epoch is not None:
+                instant = dt.datetime.fromtimestamp(epoch, UTC)
+                quote_day = instant.astimezone(zone).date().isoformat()
+                if rows[-1][0] <= quote_day <= TODAY.isoformat() and instant <= NOW + dt.timedelta(minutes=10):
+                    rows.append((quote_day, price))
+                    market_time = utcstamp(instant)
+            return series(rows, "Yahoo Finance", symbol, "market", market_time)
+        except (RuntimeError, ValueError, KeyError, IndexError, TypeError, OverflowError) as exc:
+            last = exc
+    raise RuntimeError(f"Yahoo {symbol}: {last}")
+
+
+def fallback(primary, other):
+    try:
+        return primary()
+    except Exception as exc:
+        print(f"Primary source failed: {exc}", flush=True)
+        return other()
+
+
+def rates():
+    try:
+        return treasury()
+    except Exception as exc:
+        print(f"Treasury source failed; trying FRED: {exc}", flush=True)
+        result = {}
+        for key, symbol in (("us2y", "DGS2"), ("us10y", "DGS10"), ("spread", "T10Y2Y")):
+            try:
+                result[key] = fred(symbol)
+            except Exception as err:
+                print(f"FRED {symbol}: {err}", flush=True)
+        return result
+
+
+def read_old(path):
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+        return old.get("series", {}) if old.get("schema") == 1 else {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def collect(path):
+    old = read_old(path)
+    jobs = {
+        "rates": rates,
+        "effr": lambda: fallback(effr, lambda: fred("EFFR")),
+        "dxy": lambda: yahoo("DX-Y.NYB"),
+        "usdjpy": lambda: fallback(lambda: yahoo("JPY=X"), lambda: fred("DEXJPUS")),
+        "vix": lambda: fallback(lambda: yahoo("^VIX"), lambda: fred("VIXCLS")),
+        "vxn": lambda: fallback(lambda: yahoo("^VXN"), lambda: fred("VXNCLS"))
+    }
+    data = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {pool.submit(fn): key for key, fn in jobs.items()}
+        for future in concurrent.futures.as_completed(futures):
+            key = futures[future]
+            try:
+                result = future.result()
+                data.update(result if key == "rates" else {key: result})
+                print(f"OK: {key}", flush=True)
+            except Exception as exc:
+                print(f"FAILED: {key}: {exc}", flush=True)
+    if not data:
+        raise SystemExit("All providers failed. Previous snapshot left untouched.")
+    errors = {}
+    for key in CODES:
+        previous = old.get(key)
+        if key not in data:
+            errors[key] = "Source unavailable on latest collection"
+            if isinstance(previous, dict) and previous.get("points"):
+                data[key] = {**previous, "status": "carried"}
+        elif isinstance(previous, dict) and previous.get("points"):
+            # Do not replace a newer recorded observation with a lagging fallback.
+            if str(previous.get("as_of", "")) > data[key]["as_of"]:
+                errors[key] = "New source observation is older than last saved value"
+                data[key] = {**previous, "status": "carried"}
+    snapshot = {"schema": 1, "generated_at": utcstamp(), "series": data, "errors": errors}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(snapshot, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(temp, path)
+    print(f"Saved {len(data)}/{len(CODES)} series ({len(errors)} failed) to {path}", flush=True)
+    return snapshot
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, required=True)
+    collect(parser.parse_args().output)
