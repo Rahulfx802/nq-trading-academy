@@ -222,7 +222,7 @@
   let activeCurve = 'bearFlattener';
   const cLabels = ['3M', '2Y', '5Y', '7Y', '10Y', '20Y', '30Y'];
   const cData = {
-    bearFlattener: { name: 'Bear Flattener (ACTIVE Dec 28)', cls: 'warn', b: [4.35, 4.52, 4.65, 4.78, 4.92, 5.20, 5.28], a: [4.44, 4.85, 4.84, 4.92, 5.02, 5.34, 5.41], why: 'Short yields (2Y) climb faster than long yields (10Y).', drv: 'Hot inflation or hawkish Fed repricing more hikes.', nq: 'Choppy headwind; data days (CPI/PCE/NFP) own the session.' },
+    bearFlattener: { name: 'Bear Flattener (illustrative)', cls: 'warn', b: [4.35, 4.52, 4.65, 4.78, 4.92, 5.20, 5.28], a: [4.44, 4.85, 4.84, 4.92, 5.02, 5.34, 5.41], why: 'Short yields (2Y) climb faster than long yields (10Y).', drv: 'Hot inflation or hawkish Fed repricing more hikes.', nq: 'Choppy headwind; data days (CPI/PCE/NFP) own the session.' },
     bearSteepener: { name: 'Bear Steepener', cls: 'bad', b: [4.30, 4.60, 4.68, 4.75, 4.80, 5.00, 5.08], a: [4.32, 4.65, 4.85, 5.02, 5.18, 5.46, 5.58], why: 'Long yields (10Y/30Y) jump faster than short yields.', drv: 'Weak Treasury auctions, deficit supply, sticky inflation.', nq: 'Brutal on NQ discount rate! Respect long-end spikes.' },
     bullSteepener: { name: 'Bull Steepener', cls: 'bad', b: [4.80, 4.60, 4.35, 4.32, 4.30, 4.52, 4.58], a: [4.10, 3.65, 3.80, 3.92, 4.08, 4.42, 4.52], why: 'Short yields (2Y) crash faster than long yields.', drv: 'Jobs cracking / recession fear → urgent Fed cuts priced.', nq: 'De-inversion danger! Vol spikes, risk-off selling hits NQ.' },
     bullFlattener: { name: 'Bull Flattener', cls: 'ok', b: [4.50, 4.45, 4.55, 4.68, 4.80, 5.05, 5.12], a: [4.42, 4.25, 4.18, 4.20, 4.26, 4.48, 4.54], why: 'Long yields drop faster than short yields.', drv: 'Cooling inflation & flight-to-safety bond buying.', nq: 'Usually supportive for NQ unless credit stress explodes.' },
@@ -260,7 +260,7 @@
   const aucMap = {
     stop: { cls: 'ok', lbl: 'STRONG DEMAND', m: 'WI 4.983% → Cleared 4.968% (−1.5 bp)', t: 'Buyers bid so aggressively they accepted a lower yield! Yields fall → bullish tailwind for NQ.' },
     screws: { cls: 'pri', lbl: 'ON THE SCREWS', m: 'WI 4.719% → Cleared 4.719% (0.0 bp)', t: 'Cleared right at market expectations. Go straight back to AMT levels & CVD.' },
-    smallTail: { cls: 'warn', lbl: 'SLIGHTLY SOFT', m: 'WI 5.288% → Cleared 5.300% (+1.2 bp)', t: 'Dec 10 30Y auction! BTC 2.57×, Indirects 70.8% (solid). 20m acceptance: FADED (+0.2 bp reversed!).' },
+    smallTail: { cls: 'warn', lbl: 'SLIGHTLY SOFT', m: 'WI 5.288% → Cleared 5.300% (+1.2 bp; illustrative)', t: 'Dec 10 30Y auction! BTC 2.57×, Indirects 70.8% (solid). 20m acceptance: FADED (+0.2 bp reversed!).' },
     bigTail: { cls: 'bad', lbl: 'WEAK / DANGER', m: 'WI 5.270% → Cleared 5.305% (+3.5 bp)', t: 'Primary dealers stuck holding unwanted debt! Yields spike → NQ dumps sharply unless faded.' }
   };
   function renderAuc(k) {
@@ -514,7 +514,7 @@
 
   // ============ M11: SCREENSHOTS & 22-QUESTION QUIZ ============
   const shots = [
-    { id: 1, t: '1. Rate Cycle', f: '225559', w: 'HIKING, EFFR 4.14%, 2Y 4.85%, 10Y 5.02%, 2s10s +19bp, Real 10Y 2.86%, BE 2.17%, Bear Flattener.', r: '2Y vs EFFR (+71bp hawkish) & Real-yield share of 10Y.', n: 'Real yields rising = gravity on NQ. Take quicker longs.' },
+    { id: 1, t: '1. Rate Cycle', f: '225559', w: 'HIKING, EFFR 4.14%, 2Y 4.85%, 10Y 5.02%, 2s10s +17bp, Real 10Y 2.86%, BE 2.17%, Bear Flattener.', r: '2Y vs EFFR (+71bp hawkish) & Real-yield share of 10Y.', n: 'Real yields rising = gravity on NQ. Take quicker longs.' },
     { id: 2, t: '2. Auctions & MOVE', f: '225607', w: 'MOVE 82.7 CALM, Dec 10 30Y (+1.2bp Tail, BTC 2.57×, Indirects 70.8%, Faded), Dec 28–29 2Y/5Y/7Y.', r: 'Flag 10Y/30Y auctions & MOVE climbing while VIX sleeps.', n: 'Big Tail (+2–3bp) hits NQ; Faded = reversal!' },
     { id: 3, t: '3. Central Banks', f: '225612', w: 'Fed 4.00–4.25%, BOJ 1.48%, ECB 2.75% (>50% DXY), China Copper $5.45 / FXI, USD/JPY 162.64.', r: 'USD/JPY ≤ −1.5% 1D or −2.5% 5D carry-unwind alert.', n: 'Sudden Yen jump forces funds to dump NQ!' },
     { id: 4, t: '4. H.4.1 Liquidity', f: '225621', w: 'WALCL $6.75T, TGA $850B, ON RRP $1B (empty!), Reserves $3.00T, Net Liq $5.89T, SOFR 4.22%.', r: 'Net Liq 4w/12w trend & SOFR inside Fed band.', n: 'Background tailwind only — never an intraday entry!' },
@@ -548,15 +548,15 @@
     { q: 'Why does a sharp USD/JPY drop (−2% 1D) threaten NQ?', o: ['Yen carry unwind forces funds to dump NQ longs', 'Nothing', 'Guaranteed rally'], a: 0, e: 'Surging Yen creates instant FX losses & margin calls!' },
     { q: 'Formula for Fed Net Liquidity (H.4.1)?', o: ['WALCL − TGA − ON RRP', 'WALCL + TGA + ON RRP', 'VIX ÷ 16'], a: 0, e: 'Subtract cash locked inside TGA & ON RRP.' },
     { q: 'What is a HY Credit Spread (OAS 355 bp)?', o: ['Extra yield risky firms pay above safe Treasuries', 'Bid-ask spread of NQ', 'Fed target rate'], a: 0, e: '<380 bp = calm; 500+ bp = credit crisis warning!' },
-    { q: 'Which inflation report is the Fed’s official 2% target?', o: ['Core PCE', 'Big Mac Index', 'Retail Sales'], a: 0, e: 'Core PCE strips volatile food/energy.' },
+    { q: 'Which inflation measure is the Fed’s official longer-run 2% target?', o: ['Headline PCE', 'Big Mac Index', 'Retail Sales'], a: 0, e: 'Headline PCE is the target; core PCE excludes food and energy to help assess trends.' },
     { q: 'What triggers a Sahm Rule recession warning?', o: ['+0.50 jump in 3m avg unemployment vs 12m low', '−1.00', '10.0'], a: 0, e: 'Dec 28 sits at −0.03 (no trigger yet).' },
     { q: 'What is VXN?', o: ['Volatility index specifically for Nasdaq-100 (NDX/NQ)', 'Oil ETF', 'Euro futures'], a: 0, e: 'Usually several points above VIX.' },
-    { q: 'What does Negative VRP (VIX < Realized Vol) warn?', o: ['Actual moves exceed options pricing — widen stops / cut size!', 'Ultra calm', 'Market closed'], a: 0, e: 'Positive VRP = calm mean-reversion; Negative VRP = shock regime!' },
+    { q: 'What does a negative ex-post volatility-point proxy mean (IV today vs matching subsequent RV)?', o: ['Subsequent realized volatility exceeded the implied volatility', 'Ultra calm', 'Market closed'], a: 0, e: 'The matched realized difference is historical evidence, not a prediction of the next regime.' },
     { q: 'VIX Term Structure in BACKWARDATION means:', o: ['Immediate panic/stress — cut to ~0.4× MNQ', 'Calm — double risk', 'No volume'], a: 0, e: 'Near-term fear exceeds future months.' },
     { q: 'Rule of 16: VIX = 20 implies ~daily ES 1σ move of:', o: ['±1.25%', '±0.25%', '±5.00%'], a: 0, e: '20 ÷ 16 = 1.25% (NQ moves ~1.25× ES).' },
-    { q: 'Which Greek describes Delta shifting when VIX/IV moves?', o: ['Vanna (vol-crush rally!)', 'Rho', 'Theta'], a: 0, e: 'Falling VIX shrinks put deltas → dealers buy back NQ!' },
+    { q: 'Which Greek describes Delta shifting when VIX/IV moves?', o: ['Vanna', 'Rho', 'Theta'], a: 0, e: 'Vanna measures delta sensitivity to IV. A hedge adjustment depends on option moneyness and signed dealer position.' },
     { q: 'Which 2nd-order Greek drives steady calm afternoon 0DTE drift?', o: ['Charm (Delta decay)', 'Vomma', 'Rho'], a: 0, e: 'Time decay of 0DTE puts into 4:00 PM ET!' },
-    { q: 'In +GEX (above Zero Gamma Flip), dealers hedge by:', o: ['Buying dips & selling rips (pinning)', 'Selling dips & buying rips', 'Doing nothing'], a: 0, e: 'Sticky brakes — fade edges with CVD absorption!' },
+    { q: 'When a dealer is net long gamma and dynamically delta-hedges, they tend to:', o: ['Buying dips & selling rips (pinning)', 'Selling dips & buying rips', 'Doing nothing'], a: 0, e: 'These hedge flows can damp price moves; actual net positioning is unknown.' },
     { q: 'On a $100k prop account with $3,000 Max DD, size risk off:', o: ['$3,000 Max Drawdown buffer', '$100,000 face value', 'Dream payout'], a: 0, e: 'Your real risk capital IS the trailing drawdown buffer!' }
   ];
   let qAns = {}, best = 0; try { best = +localStorage.getItem(K_BEST) || 0; } catch (e) {}
