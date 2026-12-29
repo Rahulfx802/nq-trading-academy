@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {profile} from './profile.mjs'
 const sqlite=new DatabaseSync(':memory:')
+sqlite.exec('CREATE TABLE learning (email TEXT PRIMARY KEY, rev INTEGER, data TEXT, previous TEXT)')
 const db={prepare(sql){
   const stmt=sqlite.prepare(sql)
   let args=[]
