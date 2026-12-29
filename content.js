@@ -3,17 +3,19 @@
    Heuristic = common rule of thumb, Hypothesis = a trading idea to test. */
 (() => {
   const SRC = {
-    cmeSpec: ['CME: Micro E-mini Nasdaq-100 contract specs', 'https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100.contractSpecs.html'],
+    cmeSpec: ['CME: Micro E-mini Nasdaq-100 contract specs', 'https://www.cmegroup.com/markets/equities/nasdaq/micro-e-mini-nasdaq-100/specs'],
     cmeFaq: ['CME: Micro E-mini FAQ (expiry, ticks)', 'https://www.cmegroup.com/education/frequently-asked-questions-micro-e-mini-equity-index-futures'],
     bonds: ['SEC Investor.gov: bonds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds'],
+    move: ['ICE: MOVE index methodology overview', 'https://developer.ice.com/fixed-income-data-services/catalog/ice-data-indices-move-index'],
     td: ['TreasuryDirect: auctions', 'https://www.treasurydirect.gov/auctions/'],
     sched: ['US Treasury: tentative auction schedule, Q4 2026', 'https://home.treasury.gov/system/files/221/TentativeAuctionScheduleQ42026.pdf'],
     y10: ['FRED: 10-year Treasury yield (DGS10)', 'https://fred.stlouisfed.org/series/DGS10'],
     real: ['FRED: 10-year real yield (DFII10)', 'https://fred.stlouisfed.org/series/DFII10'],
     be: ['FRED: 10-year breakeven inflation (T10YIE)', 'https://fred.stlouisfed.org/series/T10YIE'],
     curve: ['FRED: 10-year minus 3-month (T10Y3M)', 'https://fred.stlouisfed.org/series/T10Y3M'],
+    target: ['Federal Reserve: longer-run inflation target', 'https://www.federalreserve.gov/faqs/economy_14400.htm'],
     fomc: ['Federal Reserve: FOMC calendar and statements', 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'],
-    dec: ['Federal Reserve: 9 Dec 2026 statement', 'https://www.federalreserve.gov/monetarypolicy/files/monetary20261209a1.pdf'],
+    dec: ['Federal Reserve: 9 Dec 2026 statement', 'https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm'],
     effr: ['New York Fed: effective federal funds rate', 'https://www.newyorkfed.org/markets/reference-rates/effr'],
     sofr: ['New York Fed: SOFR', 'https://www.newyorkfed.org/markets/reference-rates/sofr'],
     h41: ['Federal Reserve: H.4.1 balance sheet', 'https://www.federalreserve.gov/releases/h41/'],
@@ -25,6 +27,7 @@
     jobs: ['BLS: Employment Situation', 'https://www.bls.gov/news.release/empsit.toc.htm'],
     gdp: ['BEA: Gross Domestic Product', 'https://www.bea.gov/data/gdp/gross-domestic-product'],
     vix: ['Cboe: VIX methodology', 'https://cdn.cboe.com/resources/vix/VIX_Methodology.pdf'],
+    vvix: ['Cboe: VVIX methodology FAQ', 'https://www.cboe.com/us/indices/dashboard/vvix/'],
     vxn: ['FRED: Nasdaq-100 volatility index (VXNCLS)', 'https://fred.stlouisfed.org/series/VXNCLS'],
     cot: ['CFTC: Commitments of Traders', 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm'],
     gme: ['SEC staff report on early-2021 market conditions', 'https://www.sec.gov/files/staff-report-equity-options-market-struction-conditions-early-2021.pdf'],
@@ -39,10 +42,10 @@
   const add = o => L.push(o);
 
   add({ level: 'Beginner',
-    what: 'A futures contract tracks an index. You gain or lose a fixed number of dollars for every point it moves.',
+    what: 'An equity index futures contract tracks an index; other futures track other underlyings. You gain or lose a fixed number of dollars for every point it moves.',
     why: 'Your position size, stop and account risk all come from the contract multiplier.',
     how: 'MNQ and NQ follow the Nasdaq-100. You post margin, not the full value, so gains and losses are leveraged. Interest rates matter because a stock is worth its future profits discounted to today.',
-    math: ['Profit or loss = points moved × multiplier × contracts. MNQ $2, NQ $20 (Fact).', 'Tick = 0.25 point: $0.50 on MNQ, $5 on NQ (Fact).', 'Present value = future cash ÷ (1 + r)ⁿ. $100 in 10 years is $82 at 2% and $56 at 6%.'],
+    math: ['Long P/L = (exit − entry) × multiplier × contracts; short P/L reverses the sign. MNQ $2, NQ $20 (Fact).', 'Tick = 0.25 point: $0.50 on MNQ, $5 on NQ (Fact).', 'Present value = future cash ÷ (1 + r)ⁿ. $100 in 10 years is $82 at 2% and $56 at 6%.'],
     eg: 'Long 3 MNQ from 21,500.00 to 21,512.50: 12.5 × $2 × 3 = +$75 before costs.',
     nq: 'MNQ is one tenth of NQ and tracks the same index, so it allows finer sizing.',
     use: 'Choose the stop from the chart first, then the number of contracts from the money you are willing to lose.',
@@ -70,7 +73,7 @@
     what: 'A bond is a loan you can trade. Its yield is the return implied by the price you pay.',
     why: 'Treasury yields are the base rate that other assets are priced from.',
     how: 'The coupon is fixed. The market price changes, so the yield changes in the opposite direction.',
-    math: ['Current yield = annual coupon ÷ price.', 'Price = Σ coupon ÷ (1 + y/2)ᵗ + face ÷ (1 + y/2)ⁿ for half-yearly coupons.', 'A 10-year 4.5% bond bought at $900 has a current yield of 5.00% and a yield to maturity of about 5.83%.'],
+    math: ['Current yield = annual coupon ÷ price.', 'Price = Σ (annual coupon/2) ÷ (1 + y/2)ᵗ + face ÷ (1 + y/2)ⁿ; t = 1 to n, n = twice years to maturity, y = annual bond-equivalent yield.', 'A 10-year 4.5% bond bought at $900 has a current yield of 5.00% and a yield to maturity of about 5.83%.'],
     eg: 'You pay $900 for $45 a year and $1,000 back at the end. The extra $100 is why yield to maturity is above current yield.',
     nq: 'A fast rise in the 10-year yield often coincides with pressure on NQ (Heuristic, not a law).',
     use: 'Note the overnight change in the 2-year and 10-year yields before the open.',
@@ -109,11 +112,11 @@
     read: ['cpi', 'y10'] });
 
   add({ level: 'Intermediate',
-    what: 'The overnight rates at which cash is lent: federal funds (unsecured, between banks) and SOFR (secured by Treasuries).',
+    what: 'The overnight rates at which cash is lent: federal funds (unsecured overnight transactions by eligible institutions) and SOFR (secured by Treasuries).',
     why: 'They anchor short-term borrowing, and sudden spikes show funding stress.',
-    how: 'The Fed sets a target range and steers trading inside it with administered rates. From 10 Dec 2026: overnight reverse repo 4.00%, interest on reserves 4.15%, standing repo 4.25% (Fact).',
+    how: 'The Fed targets a range for EFFR (a volume-weighted median), steering rates with administered tools. From 10 Dec 2026: overnight reverse repo 4.00%, interest on reserves 4.15%, standing repo 4.25% (Fact).',
     math: ['Range midpoint = (4.00 + 4.25) ÷ 2 = 4.125%.', 'Overnight interest (money markets use 360 days) = amount × rate × 1 ÷ 360.', '$100m at 4.22% for one night ≈ $11,722.'],
-    eg: 'If SOFR prints well above the 4.25% standing repo rate, lenders are charging more than the Fed’s backstop: a sign of strain.',
+    eg: 'A sustained rise in SOFR relative to administered rates can indicate funding pressure; temporary reporting-date effects and differences in access matter.',
     nq: 'Funding stress usually matters to NQ only when it is large and lasting.',
     use: 'Background check once a day. It is not an entry signal.',
     myth: 'The Fed does not set mortgage or 10-year rates directly.',
@@ -133,14 +136,14 @@
     myth: 'Rate cuts are not automatically bullish. Cuts made in a panic often come with falling stocks.',
     fails: 'Cycle labels are only clear in hindsight.',
     ex: 'The Fed hikes 25 bp as expected but signals fewer future hikes. Likely first effect on the 2-year yield?', ans: 'It tends to fall, because the expected path is lower.',
-    quiz: [q('Markets move mostly on', ['The surprise', 'The headline alone', 'The day of week'], 0, 'Expected news is already in the price.'), q('On 9 Dec 2026 the Fed', ['Cut 25 bp', 'Held', 'Raised 25 bp'], 2, 'To 4.00–4.25%.')],
-    read: ['fomc', 'dec'] });
+    quiz: [q('Markets move mostly on', ['The surprise', 'The headline alone', 'The day of week'], 0, 'Expected news is already in the price.'), q('In the historical 9 Dec 2026 decision the Fed', ['Cut 25 bp', 'Held', 'Raised 25 bp'], 2, 'To 4.00–4.25%.')],
+    read: ['fomc', 'dec', 'target'] });
 
   add({ level: 'Intermediate',
     what: 'The yield curve plots yields by maturity. A nominal yield splits into a real yield and breakeven inflation.',
     why: 'It shows whether a move in yields comes from growth and policy or from inflation expectations.',
     how: 'Short maturities follow expected policy. Long maturities add inflation expectations, debt supply and a term premium.',
-    math: ['Breakeven = nominal yield − TIPS real yield.', '5.02% − 2.86% = 2.16% (the dashboard shows 2.17% because of rounding).', 'Breakeven also carries risk and liquidity premia, so it is not a pure inflation forecast.', '2s10s = 10-year − 2-year.'],
+    math: ['Breakeven = nominal yield − TIPS real yield.', '5.02% − 2.86% = 2.16 percentage points; use matching observation dates and precision.', 'Breakeven also carries risk and liquidity premia, so it is not a pure inflation forecast.', '2s10s = 10-year − 2-year.'],
     eg: 'Bear flattener: 2-year +12 bp, 10-year +4 bp. Both rise, the curve flattens by 8 bp.',
     nq: 'Rising real yields are often harder on NQ than rising breakevens (Heuristic).',
     use: 'Name the curve move each morning: bull or bear, steepener or flattener.',
@@ -153,8 +156,8 @@
   add({ level: 'Intermediate',
     what: 'The Treasury sells debt at auctions. The result shows demand. MOVE measures expected bond volatility.',
     why: 'A weak auction can lift yields within seconds during your afternoon or late evening.',
-    how: 'Bids are ranked by yield and every winner gets the same highest accepted yield.',
-    math: ['Bid-to-cover = total bids ÷ amount sold.', 'Tail = auction high yield − when-issued yield just before, in bp. Positive = weak, negative = stop-through.', 'Shares: indirect + direct + dealer = 100%.'],
+    how: 'Competitive coupon bids are ranked by yield; awarded bids receive the single clearing price, including accepted noncompetitive bids.',
+    math: ['Bid-to-cover = total bids ÷ amount sold.', 'Tail = auction high yield − when-issued yield immediately before the auction deadline, in bp. Positive suggests softer demand, negative suggests stronger demand.', 'Competitive awards are commonly grouped into indirect, direct and primary dealers; check the denominator (noncompetitive awards are separate).'],
     eg: 'When-issued 5.289%, result 5.300%: a 1.1 bp tail.',
     nq: 'A large tail on 10-year or 30-year debt can push yields up and NQ down (Heuristic).',
     use: 'Check the official schedule in the morning and be flat or small into 1:00 PM ET.',
@@ -162,7 +165,7 @@
     fails: 'Big macro news on the same day can swamp the auction effect.',
     ex: 'Bids $56bn for $22bn. Bid-to-cover?', ans: 'About 2.55.',
     quiz: [q('A stop-through means', ['Yield below when-issued: strong demand', 'Auction cancelled', 'Yield far above when-issued'], 0, 'Buyers accepted a lower yield.'), q('MOVE measures', ['Stock volatility', 'Treasury implied volatility', 'Oil'], 1, 'It is the bond-market counterpart to VIX.')],
-    read: ['td', 'sched'] });
+    read: ['td', 'sched', 'move'] });
 
   add({ level: 'Beginner',
     what: 'A central bank sets short-term rates, manages the money supply and lends in emergencies.',
@@ -181,7 +184,7 @@
   add({ level: 'Intermediate',
     what: 'A carry trade borrows a low-rate currency to buy a higher-return asset.',
     why: 'When the funding currency jumps, many traders close at once.',
-    how: 'The trader earns the rate gap while the yen is stable or falling, and loses on currency when the yen rises.',
+    how: 'Carry depends on actual borrowing rate, asset return, fees and currency moves; a stronger yen increases the USD cost of repayment.',
     math: ['Yen repaid in dollars = yen borrowed ÷ new USD/JPY.', '¥1,600,000 at 160 = $10,000. At 145 it costs $11,034: a $1,034 loss before any carry.', 'Percent yen gain = 160 ÷ 145 − 1 = 10.3%.'],
     eg: 'A year of 3.5% carry is wiped out by a yen rise of about 3.5%.',
     nq: 'A fast fall in USD/JPY can coincide with forced selling of US tech (August 2024 is the best-known case).',
@@ -210,7 +213,7 @@
     what: 'Monetary policy is how the Fed controls the cost and amount of money.',
     why: 'It is the biggest single influence on the base rate for US assets.',
     how: 'The Fed aims for 2% inflation on the PCE measure and maximum employment (Fact).',
-    math: ['Real policy rate ≈ policy rate − inflation. 4.14% − 3.4% core PCE ≈ 0.7%.'],
+    math: ['Real policy rate ≈ policy rate − inflation. Illustrative backward-looking proxy: 4.14% − 3.4% core PCE ≈ 0.74%; an ex-ante real rate instead uses expected inflation over a matching horizon.'],
     eg: 'Hawkish: “inflation remains too high”. Dovish: “risks to employment have risen”.',
     nq: 'A more hawkish path than expected is usually a headwind for NQ.',
     use: 'Label the stance hawkish, neutral or dovish, and note what would change it.',
@@ -218,7 +221,7 @@
     fails: 'Policy works with long, uncertain delays.',
     ex: 'Inflation is 4% and unemployment is low. Which way would you expect policy to lean?', ans: 'Tighter.',
     quiz: [q('The Fed’s inflation goal is', ['0%', '2% PCE', '5% CPI'], 1, 'Measured on PCE.'), q('Hawkish means', ['Tighter policy', 'Easier policy', 'No meeting'], 0, 'Higher rates or a stronger lean toward them.')],
-    read: ['fomc', 'dec'] });
+    read: ['fomc', 'dec', 'target'] });
 
   add({ level: 'Beginner',
     what: 'The FOMC is the committee that sets the federal funds target range.',
@@ -230,7 +233,7 @@
     use: 'Be flat into 2:00 PM. Compare the new statement with the last one before acting.',
     myth: 'The vote and the rate are not the whole message: wording and projections matter.',
     fails: 'Reading the tone is subjective, and the press conference can contradict the statement.',
-    ex: 'When is the next scheduled meeting?', ans: '26–27 January 2027.',
+    ex: 'Where can you check the next scheduled meeting?', ans: 'The Federal Reserve’s official FOMC calendar (linked below).',
     quiz: [q('FOMC statements are released at', ['8:30 AM ET', '2:00 PM ET', '4:00 PM ET'], 1, 'Press conference follows at 2:30.'), q('The FOMC meets on schedule', ['4 times a year', '8 times a year', '12 times a year'], 1, 'Eight.')],
     read: ['fomc', 'effr'] });
 
@@ -243,7 +246,7 @@
     nq: 'Hot core CPI tends to lift yields and weigh on NQ (Heuristic).',
     use: 'Write the forecasts before 8:30, then read core m/m first.',
     myth: 'CPI is not the Fed’s target measure. PCE is.',
-    fails: 'On 10 Dec 2026 CPI was in line yet stocks still fell for other reasons.',
+    fails: 'Even a CPI print in line with forecasts can coincide with falling stocks when other news dominates.',
     ex: 'Index goes from 200 to 201. m/m?', ans: '+0.5%.',
     quiz: [q('Core CPI excludes', ['Rent', 'Food and energy', 'Services'], 1, 'The volatile items.'), q('y/y compares with', ['Last month', 'The same month last year', 'January'], 1, 'Twelve months earlier.')],
     read: ['cpi'] });
@@ -253,7 +256,7 @@
     why: 'Together they shape what the market expects the Fed to do.',
     how: 'ADP is a private estimate. NFP comes from the official BLS Employment Situation report, usually on the first Friday.',
     math: ['Surprise = actual − forecast.', 'Unemployment rate = unemployed ÷ labour force × 100.'],
-    eg: 'November 2026: ADP +76,000, official payrolls −6,000. The preview can miss by a wide margin.',
+    eg: 'Illustration: ADP +76,000 private jobs and official total payrolls −6,000 can coexist because coverage, methodology and estimation differ.',
     nq: 'Very strong or very weak jobs can both hurt NQ, for different reasons.',
     use: 'For NFP check jobs, unemployment, wages and revisions before deciding direction.',
     myth: 'ADP does not reliably predict NFP.',
@@ -279,16 +282,16 @@
   add({ level: 'Intermediate',
     what: 'VIX and VXN are 30-day implied volatility indexes for the S&P 500 and Nasdaq-100.',
     why: 'They tell you how large a move options are pricing.',
-    how: 'They are calculated from option prices. VVIX is the implied volatility of VIX itself.',
-    math: ['Implied volatility is annualised. Daily ≈ index ÷ √252 (about 15.9, “rule of 16”).', 'Volatility risk premium = implied volatility − realised volatility over the following period.', 'VXN 23.53 ÷ 15.9 ≈ 1.48% a day.'],
+    how: 'They are calculated from option prices. VVIX is the 30-day implied volatility of the VIX forward inferred from VIX options.',
+    math: ['Implied volatility is annualised. Daily ≈ index ÷ √252 (about 15.9, “rule of 16”).', 'Ex-post volatility-point proxy = implied volatility minus realized volatility over the matching future period; formal variance premium uses implied variance minus expected future realized variance.', 'VXN 23.53 ÷ 15.9 ≈ 1.48% a day.'],
     eg: 'VIX 16 implies a one-standard-deviation daily move of about 1%.',
     nq: 'VXN is the closer match for NQ and is usually several points above VIX.',
     use: 'Higher reading: wider stops and fewer contracts for the same dollar risk.',
     myth: 'VIX is not a direction forecast or a maximum range. Moves beyond one standard deviation happen about a third of the time even in a simple normal model.',
     fails: 'Sudden shocks can exceed anything implied beforehand. The zone labels (15, 20, 26) are heuristics.',
     ex: 'VXN 20 and NQ 21,000. Rough one-day move in points?', ans: '21,000 × 20% ÷ 15.9 ≈ 264 points.',
-    quiz: [q('VIX covers', ['30 days', '1 day', '1 year'], 0, 'Constant 30-day expected volatility.'), q('VRP is', ['Implied minus realised', 'Price minus volume', 'VIX minus VXN'], 0, 'The extra priced by options.')],
-    read: ['vix', 'vxn', 'occ'] });
+    quiz: [q('VIX covers', ['30 days', '1 day', '1 year'], 0, 'Constant 30-day expected volatility.'), q('The ex-post volatility-point proxy is', ['Implied minus realised', 'Price minus volume', 'VIX minus VXN'], 0, 'Compare matched horizons; past realized volatility is a different comparison.')],
+    read: ['vix', 'vxn', 'occ', 'vvix'] });
 
   add({ level: 'Intermediate',
     what: 'Term structure compares implied volatility across expiries. Expected move turns volatility into points.',
@@ -307,7 +310,7 @@
   add({ level: 'Intermediate',
     what: 'Implied volatility is the size of move priced into options. Skew is how it differs by strike. Open interest counts open contracts.',
     why: 'They show where the options market is concentrated and what it fears.',
-    how: 'Index puts usually carry higher IV than calls because investors buy crash protection.',
+    how: 'Out-of-the-money downside index puts often carry higher IV than comparably out-of-the-money upside calls; at the same strike and expiry European put/call parity links IV.',
     math: ['Skew (one common form) = IV of a lower strike put − IV of a higher strike call.', 'Put/call open interest ratio = put OI ÷ call OI.', 'Open interest changes only when positions are opened or closed.'],
     eg: 'Put IV 24%, call IV 18%: 6 points of skew.',
     nq: 'QQQ and NDX options are the closest options markets to NQ.',
@@ -319,10 +322,10 @@
     read: ['occ', 'vxn'] });
 
   add({ level: 'Advanced',
-    what: 'Delta is how much an option moves with the underlying. Gamma is how fast delta changes. Dealers hedge both.',
+    what: 'Delta is how much an option moves with the underlying. Gamma is how fast delta changes. Dealers may hedge delta and manage gamma using other options.',
     why: 'Their hedging can damp or amplify intraday moves.',
     how: 'A dealer who is long gamma sells rallies and buys dips. A short gamma dealer does the reverse.',
-    math: ['Shares to hedge = delta × contracts × 100.', 'New delta ≈ old delta + gamma × price change (small moves only).', '10,000 calls × 0.50 × 100 = 500,000 shares.'],
+    math: ['Share-equivalent delta = delta × signed contracts × share multiplier (usually 100 for standard equity/ETF options); hedge in the opposite direction.', 'New delta ≈ old delta + gamma × price change (small moves only).', '10,000 calls × 0.50 × 100 = 500,000 shares.'],
     eg: 'Delta 0.50, gamma 0.06, price +$1: delta ≈ 0.56.',
     nq: 'NDX and QQQ hedging reaches NQ through futures and arbitrage (Hypothesis on any given day).',
     use: 'Treat the estimated regime as background for choosing fade or follow.',
@@ -343,13 +346,13 @@
     myth: 'A call wall is not a ceiling and a put wall is not a floor.',
     fails: 'Sign assumptions can be wrong, and same-day options change the picture within hours.',
     ex: 'Total GEX is −10 at 500 and +30 at 508. Estimated flip?', ans: '500 + 8 × 10 ÷ 40 = 502.',
-    quiz: [q('Below the flip, moves are expected to be', ['Calmer', 'Faster', 'Zero'], 1, 'Negative gamma regime (estimate).'), q('GEX figures are', ['Official exchange data', 'Model estimates', 'Audited dealer books'], 1, 'They rest on assumptions.')],
+    quiz: [q('If estimated dealer gamma is negative, delta-hedging may make moves', ['Calmer', 'Faster', 'Zero'], 1, 'Only under the model’s sign assumption; a flip need not have negative gamma below it.'), q('GEX figures are', ['Official exchange data', 'Model estimates', 'Audited dealer books'], 1, 'They rest on assumptions.')],
     read: ['occ'] });
 
   add({ level: 'Advanced',
     what: 'Vanna is how delta changes when implied volatility changes. A gamma squeeze is hedging that feeds a rally.',
     why: 'They can explain fast moves without fresh news.',
-    how: 'Falling IV shrinks put deltas, so dealers may buy back hedges. Rising price lifts call deltas, so short-call dealers buy more.',
+    how: 'Falling IV can reduce the magnitude of OTM put deltas; dealers short those puts may buy back short hedges. The effect depends on moneyness, position and vanna sign. A delta-hedged short-gamma dealer tends to buy as price rises.',
     math: ['Vanna = change in delta per 1-point change in IV.', 'Flow ≈ vanna exposure (shares per point) × IV change.', '25,000 × 4 points = 100,000 shares.'],
     eg: 'VXN falls from 24 to 21 after a calm report while NQ grinds higher.',
     nq: 'Watch for this after CPI or FOMC uncertainty clears (Hypothesis).',
@@ -357,15 +360,15 @@
     myth: 'A sharp rally is not proof of a gamma squeeze.',
     fails: 'Signs flip with the dealer’s position, and index futures are far harder to squeeze than single small stocks.',
     ex: 'Exposure 10,000 shares per point and IV drops 3. Estimated flow?', ans: 'About 30,000 shares, in the direction set by the sign convention.',
-    quiz: [q('Vanna links delta with', ['Implied volatility', 'Interest income', 'Dividends only'], 0, 'Delta’s sensitivity to IV.'), q('A gamma squeeze needs dealers to be', ['Short calls', 'Long calls', 'Flat'], 0, 'So they must buy as price rises.')],
+    quiz: [q('Vanna links delta with', ['Implied volatility', 'Interest income', 'Dividends only'], 0, 'Delta’s sensitivity to IV.'), q('In a classic call-driven gamma squeeze, hedging dealers are typically', ['Short calls', 'Long calls', 'Flat'], 0, 'So they must buy as price rises.')],
     read: ['gme', 'occ'] });
 
   add({ level: 'Advanced',
     what: 'A morning routine that turns option estimates into marked levels.',
     why: 'Without a routine the numbers become noise.',
     how: 'Check volatility, regime, walls, then wait for orderflow at the level. Theta, vega, charm and the higher Greeks describe other sensitivities.',
-    math: ['NQ level ≈ option strike × (NQ price ÷ NDX or QQQ price).', 'QQQ strike 600 with QQQ 580 and NQ 24,000: about 24,828.'],
-    eg: 'NQ 21,640, NDX 21,520, strike 21,800: level ≈ 21,922.',
+    math: ['NDX strike conversion ≈ strike + (NQ − NDX); QQQ conversion ≈ strike × NQ/QQQ, an approximate proportional mapping.', 'QQQ strike 600 with QQQ 580 and NQ 24,000: about 24,828.'],
+    eg: 'NQ 21,640, NDX 21,520, strike 21,800: level ≈ 21,920 using the additive NDX basis.',
     nq: 'Recalculate if the basis changes, especially around contract roll.',
     use: 'Write each level and what would make you act there. Review afterwards.',
     myth: 'More levels do not mean more edge.',
@@ -434,11 +437,11 @@
     what: 'Sizing that keeps one trade, one day and one streak inside the account’s limits.',
     why: 'An evaluation ends when a loss limit is hit, whatever your idea was.',
     how: 'Set risk per trade from the drawdown, not the account label.',
-    math: ['Contracts = floor(risk ÷ (stop points × $2)) for MNQ.', 'Full losses to reach the limit = drawdown ÷ risk per trade.', 'With a 60% loss rate, a run of 5 losses in 100 independent trades has about a 98% chance.'],
+    math: ['Contracts = floor(risk ÷ (stop points × $2)) for MNQ.', 'The number of equal-sized losses to reach or breach a static drawdown floor = ceil(remaining buffer ÷ planned loss), ignoring costs and slippage.', 'With a 60% loss rate, a run of 5 losses in 100 independent trades has about a 97.6% chance (98% rounded; computed by tracking consecutive losses).'],
     eg: '$2,000 drawdown, $200 risk, 25-point stop: 4 MNQ and 10 full losses of room, before fees.',
     nq: 'NQ can gap through a stop around news, so real loss can exceed planned loss.',
     use: 'Re-check your firm’s current rules before each new account.',
-    myth: 'A $50k account with a $2,000 drawdown behaves like $2,000 of capital.',
+    myth: 'A headline $50k account with a $2,000 available loss buffer does not have $50k of capital available to lose.',
     fails: 'Slippage, fees, trailing drawdown and correlated trades break the simple arithmetic.',
     ex: '$150 risk, 30-point stop. MNQ contracts?', ans: 'floor(150 ÷ 60) = 2.',
     quiz: [q('Size is based mainly on', ['Drawdown and stop', 'Account headline size', 'Confidence'], 0, 'The limit that ends the account.'), q('A wider stop with equal risk means', ['More contracts', 'Fewer contracts', 'Same contracts'], 1, 'Risk per contract is larger.')],
@@ -484,7 +487,7 @@
     ['Tail (auction)', 'Auction yield above the when-issued yield.', 8], ['TGA', 'Treasury General Account at the Fed.', 11],
     ['TPO', 'Time Price Opportunity: one period at one price.', 25], ['Value area', 'Range holding about 70% of volume or TPOs.', 24],
     ['Vanna', 'Change in delta as implied volatility changes.', 22], ['VIX', 'S&P 500 30-day implied volatility index.', 17],
-    ['VRP', 'Implied minus realised volatility.', 17], ['VWAP', 'Volume-weighted average price.', 24],
+    ['VRP', 'Variance risk premium; volatility-point proxy compares IV with subsequent matching realized volatility.', 17], ['VWAP', 'Volume-weighted average price.', 24],
     ['VXN', 'Nasdaq-100 30-day implied volatility index.', 17], ['Yield curve', 'Yields plotted by maturity.', 7]
   ];
 
