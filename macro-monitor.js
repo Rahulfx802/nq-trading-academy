@@ -208,7 +208,8 @@
   function redraw(){drawJobs.forEach(drawChart);}
   const getSeries = key => snapshot?.series[key];
   const lastValue = key => getSeries(key)?.points.at(-1)?.[1];
-  const asOf = key => getSeries(key) ? (getSeries(key).status === 'carried' ? 'retained · ' : '') + (getSeries(key).frequency === 'monthly' ? getSeries(key).as_of.slice(0,7) + ' (monthly)' : niceTime(getSeries(key).as_of)) : 'Unavailable';
+  const asOf = key => ['nq','es'].includes(key)&&getSeries(key) ?
+    ist(Date.parse(getSeries(key).as_of))+' · delayed' : getSeries(key) ? (getSeries(key).status === 'carried' ? 'retained · ' : '') + (getSeries(key).frequency === 'monthly' ? getSeries(key).as_of.slice(0,7) + ' (monthly)' : niceTime(getSeries(key).as_of)) : 'Unavailable';
   const latestDate = key => getSeries(key)?.points.at(-1)?.[0];
   const pct = (key, lookback) => {
     const s = getSeries(key);
@@ -370,25 +371,53 @@
     if(!snapshot){freshness.textContent='';return;}
     const age=(Date.now()-Date.parse(snapshot.generated_at))/60000,available=allIds.filter(id=>getSeries(id)).length;
     const carried=allIds.filter(id=>getSeries(id)?.status==='carried').length;
-    freshness.textContent='Collected '+niceTime(snapshot.generated_at)+' · '+ available+'/'+allIds.length+' feeds'+(carried?' · '+carried+' retained':'')+(age>60||cached?' · Last available snapshot':'');
+    freshness.textContent='Macro snapshot '+niceTime(snapshot.generated_at)+' · '+ available+'/'+allIds.length+' feeds'+(carried?' · '+carried+' retained':'')+(age>60||cached?' · Last available snapshot':'');
+  }
+  const ist = ms => new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST';
+  function applyQuote(row){
+    if(!['nq','es'].includes(row.id)||!Number.isFinite(row.value)||!row.observed)return false;
+    const s=getSeries(row.id);
+    if(!s||Date.parse(s.as_of)>=row.observed)return false;
+    const date=new Date(row.observed).toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
+    const points=s.points.filter(p=>p[0]<date);
+    points.push([date,row.value]);
+    snapshot.series[row.id]={...s,points:points.slice(-500),as_of:new Date(row.observed).toISOString(),
+      fetched_at:new Date(row.checked).toISOString(),source:'Yahoo Finance',status:'ok'};
+    return true;
   }
   async function sync(manual=false){
-    if(!visible()||busy)return;busy=true;lastChecked=Date.now();refresh.disabled=true;
-    if(manual||!snapshot)status.textContent='Checking latest snapshot…';
-    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+    if(!visible()||busy)return;
+    busy=true;lastChecked=Date.now();refresh.disabled=true;
+    if(manual||!snapshot)status.textContent='Checking futures and macro feeds…';
+    const read=async(url,method='GET')=>{
+      const r=await fetch(url,{method,cache:'no-store',signal:AbortSignal.timeout(12000)});
+      if(!r.ok)throw Error('HTTP '+r.status);
+      return r.json();
+    };
     try{
-      // Start with the locally published, verified snapshot, so a cached older
-      // raw response can never remove cards from the newly deployed dashboard.
+      const quotes=read('/api/futures',manual?'POST':'GET').catch(()=>null);
+      const macro=read(SNAPSHOT+'?t='+Date.now()).then(normalized).catch(()=>null);
       if(!snapshot||allIds.some(id=>!getSeries(id))){
-        try{const r=await fetch(BOOTSTRAP,{cache:'no-store',signal:controller.signal});if(r.ok&&combine(normalized(await r.json()))){persist();render();showFreshness();}}catch(_){}
+        try{if(combine(normalized(await read(BOOTSTRAP))))render();}catch{}
       }
-      const response=await fetch(SNAPSHOT+'?t='+Date.now(),{cache:'no-store',signal:controller.signal});
-      if(!response.ok)throw Error('HTTP '+response.status);
-      const changed=combine(normalized(await response.json()));
-      if(changed){persist();render();}
-      cached=false;status.textContent=(changed?'Updated':'Latest snapshot checked')+' · '+niceTime(new Date().toISOString());
-    }catch(_){cached=!!snapshot;status.textContent=snapshot?'Refresh unavailable · showing last dated values':'Data not available yet · try Refresh';}
-    finally{clearTimeout(timeout);busy=false;refresh.disabled=false;showFreshness();}
+      const apply=rows=>{
+        if(!Array.isArray(rows))return;
+        for(const row of rows)applyQuote(row);
+        if(snapshot){persist();render();}
+      };
+      const rows=await quotes;
+      apply(rows);
+      const next=await macro;
+      if(next)combine(next);
+      if(!snapshot)throw Error('No history');
+      if(!Array.isArray(rows)){persist();render();}else if(next)apply(rows);
+      cached=!next;
+      const stale=['nq','es'].filter(id=>!(Date.parse(getSeries(id)?.as_of)>Date.now()-1200000));
+      const failed=!Array.isArray(rows)||rows.length!==2||rows.some(r=>r.error);
+      status.textContent=[stale.length?'⚠ '+stale.join(' / ').toUpperCase()+' stale or market closed':'Futures checked · delayed quotes',
+        failed?'Quote request failed · last available values':'',next?'':'Macro snapshot unavailable',ist(Date.now())].filter(Boolean).join(' · ');
+    }catch(_){cached=!!snapshot;status.textContent='Refresh unavailable · check quote timestamps';}
+    finally{busy=false;refresh.disabled=false;showFreshness();}
   }
 
   rangeButtons.forEach(button => button.addEventListener('click', () => {

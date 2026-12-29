@@ -1,3 +1,4 @@
+import {futures} from './futures.mjs'
 import {createRemoteJWKSet, jwtVerify} from 'jose'
 import {profile} from './profile.mjs'
 
@@ -17,11 +18,19 @@ async function identity(request, env) {
 
 const headers = {'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}
 export default {
+  async scheduled(event,env){await futures(env.DB,true)},
   async fetch(request, env) {
     const email = await identity(request,env).catch(()=>null)
     if (!email) return new Response('Academy sign-in required. Check Cloudflare Access for this address and sign in again.',{status:403,headers})
     const url = new URL(request.url)
     try {
+      if(url.pathname==='/api/futures'){
+        const manual=request.method==='POST'
+        if(manual && request.headers.get('Origin')!==url.origin)return new Response(null,{status:403,headers})
+        if(!manual && request.method!=='GET')return new Response(null,{status:405,headers})
+        try{return Response.json(await futures(env.DB,manual),{headers})}
+        catch{return Response.json({error:'Quotes unavailable'},{status:503,headers})}
+      }
       if (url.pathname === '/api/progress') {
         if (request.method === 'PUT') {
           if (request.headers.get('Origin') !== url.origin || request.headers.get('Content-Type') !== 'application/json')

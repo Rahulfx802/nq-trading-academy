@@ -22,5 +22,10 @@
     "ACCESS_ISSUER": "https://empty-rain-2eca.cloudflareaccess.com",
     "ACCESS_AUD": "126ada346f981a926a0fe9ec19f313551127ce2b82083640ed99e3e49985c63b"
   },
-  "preview_urls": false
+  "preview_urls": false,
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
 }
