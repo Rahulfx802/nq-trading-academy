@@ -126,18 +126,6 @@
     const rows = (ids, none) => ids.map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
 
     $('#dash').innerHTML = `
-      <section class="card macro-monitor" aria-labelledby="macroMonitorTitle">
-        <div class="between macro-monitor-head">
-          <div>
-            <span class="eyebrow">MARKET CONTEXT · MACRO</span>
-            <h2 id="macroMonitorTitle">Macro &amp; Rates Monitor</h2>
-            <p class="small muted">Key rates, dollar and volatility indicators to frame the Nasdaq session.</p>
-          </div>
-          <button id="refreshBtn" class="btn solid" type="button">↻ Refresh</button>
-        </div>
-        <div id="liveQuotes" class="macro-quotes" aria-label="Macro and rates market quotes"></div>
-        <p class="xs muted macro-source">Source: TradingView. Quotes may be delayed; check the quote details for the latest available timestamp. These are market references, not CME NQ futures prices or trading signals.</p>
-      </section>
       ${card('Learning statistics', stats)}
       <div class="hero card">
         <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning</h2>
