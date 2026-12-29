@@ -232,6 +232,9 @@
     if (!host) return;
     const cats = ['All', ...new Set(FLASHCARDS.map(c => c.cat))];
     let activeCat = 'All', activeDiff = 'all', onlyDue = false, currentIdx = 0, flipped = false;
+    const resetBackupKey = 'nq_p3_flash_reset_backup';
+    let resetBackup = load(resetBackupKey, {});
+    const clearFilters = () => { activeCat = 'All'; activeDiff = 'all'; onlyDue = false; currentIdx = 0; flipped = false; };
 
     const getPool = () => {
       const now = Date.now();
@@ -269,6 +272,12 @@
             </div>
             <span class="xs muted mono">${pool.length ? `${currentIdx + 1} / ${pool.length}` : '0 cards'}</span>
           </div>
+          <div class="flash-reset-row">
+            <button type="button" class="btn" id="fcClearFilters">Clear filters / start deck</button>
+            <button type="button" class="btn flash-reset" id="fcResetProgress">Reset flashcard progress</button>
+            ${resetBackup.state ? '<button type="button" class="btn" id="fcUndoReset">Undo last reset</button>' : ''}
+            <span class="xs muted">Resets flashcards only, never lessons or quizzes.</span>
+          </div>
         </div>
 
         ${card ? `
@@ -285,11 +294,13 @@
               <div class="xs dim" style="text-align:center;">Rate recall below to schedule next spaced review</div>
             </div>
           </div>
+          <p class="xs muted" id="fcRatingHint" aria-live="polite">${flipped ? 'Rate how well you recalled the answer.' : 'Try to answer first, then reveal the answer to enable ratings.'}</p>
           <div class="p3-fc-actions">
-            <button type="button" class="btn p3-fc-btn-again" data-rate="0">Again (1)</button>
-            <button type="button" class="btn p3-fc-btn-hard" data-rate="1">Hard (2)</button>
-            <button type="button" class="btn p3-fc-btn-good" data-rate="2">Good (3)</button>
-            <button type="button" class="btn p3-fc-btn-easy" data-rate="3">Easy (4)</button>
+            <button type="button" class="btn solid" id="fcReveal">${flipped ? 'Hide answer' : 'Show answer'}</button>
+            <button type="button" class="btn p3-fc-btn-again" data-rate="0" ${flipped ? '' : 'disabled'}>Again</button>
+            <button type="button" class="btn p3-fc-btn-hard" data-rate="1" ${flipped ? '' : 'disabled'}>Hard</button>
+            <button type="button" class="btn p3-fc-btn-good" data-rate="2" ${flipped ? '' : 'disabled'}>Good</button>
+            <button type="button" class="btn p3-fc-btn-easy" data-rate="3" ${flipped ? '' : 'disabled'}>Easy</button>
             <button type="button" class="btn" id="fcPrev">← Prev</button>
             <button type="button" class="btn" id="fcNext">Next →</button>
           </div>
@@ -304,10 +315,36 @@
           }).join('')}</div>` : '<p class="small muted">Rate cards above to log spaced-repetition history.</p>'}
         </div>`;
 
+      const resetButton = document.getElementById('fcResetProgress');
+      document.getElementById('fcClearFilters').onclick = () => { clearFilters(); render(); };
+      resetButton.onclick = () => {
+        if (!window.confirm('Reset all flashcard review ratings, due dates and recent review history? Lessons, notes, quizzes and bookmarks will stay untouched. You can undo this reset.')) return;
+        resetBackup = { state: fcState, history: fcHist };
+        save(resetBackupKey, resetBackup);
+        fcState = {}; fcHist = []; save(K_FC,fcState); save(K_FCHIST,fcHist);
+        clearFilters(); render(); renderLearningExtras();
+      };
+      const undoButton = document.getElementById('fcUndoReset');
+      if (undoButton) undoButton.onclick = () => {
+        if (!window.confirm('Restore your flashcard progress from before the most recent reset? Any ratings since that reset will be replaced.')) return;
+        fcState = resetBackup.state; fcHist = resetBackup.history || [];
+        save(K_FC,fcState); save(K_FCHIST,fcHist);
+        resetBackup = {}; save(resetBackupKey,resetBackup);
+        clearFilters(); render(); renderLearningExtras();
+      };
       const flipEl = document.getElementById('fcFlip');
+      const revealButton = document.getElementById('fcReveal');
+      const flip = () => {
+        flipped = !flipped;
+        flipEl.classList.toggle('flipped',flipped);
+        revealButton.textContent = flipped ? 'Hide answer' : 'Show answer';
+        host.querySelectorAll('[data-rate]').forEach(b => { b.disabled = !flipped; });
+        document.getElementById('fcRatingHint').textContent = flipped ? 'Rate how well you recalled the answer.' : 'Try to answer first, then reveal the answer to enable ratings.';
+      };
       if (flipEl) {
-        flipEl.onclick = e => { if (e.target.closest('[data-open]')) return; flipped = !flipped; flipEl.classList.toggle('flipped', flipped); };
-        flipEl.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipped = !flipped; flipEl.classList.toggle('flipped', flipped); } };
+        flipEl.onclick = e => { if (e.target.closest('[data-open]')) return; flip(); };
+        flipEl.onkeydown = e => { if (e.target !== flipEl) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
+        revealButton.onclick = flip;
       }
       host.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { activeCat = b.dataset.fcat; currentIdx = 0; flipped = false; render(); });
       host.querySelectorAll('[data-fdiff]').forEach(b => b.onclick = () => { activeDiff = b.dataset.fdiff; currentIdx = 0; flipped = false; render(); });
@@ -315,6 +352,7 @@
       const prevBtn = document.getElementById('fcPrev'); if (prevBtn) prevBtn.onclick = () => { currentIdx = (currentIdx - 1 + pool.length) % pool.length; flipped = false; render(); };
       const nextBtn = document.getElementById('fcNext'); if (nextBtn) nextBtn.onclick = () => { currentIdx = (currentIdx + 1) % pool.length; flipped = false; render(); };
       host.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+        if (!flipped || !card) return;
         const r = +b.dataset.rate;
         const st = fcState[card.id] || { ease: 2.5, interval: 0, reps: 0, due: 0, known: false };
         if (r === 0) { st.reps = 0; st.interval = 0.01; st.known = false; }
@@ -332,7 +370,8 @@
         fcHist = fcHist.slice(0, 200);
         save(K_FCHIST, fcHist);
         flipped = false;
-        if (currentIdx < pool.length - 1) currentIdx++;
+        const newPool = getPool();
+        if (newPool.some(c => c.id === card.id) && currentIdx < newPool.length - 1) currentIdx++;
         render(); renderLearningExtras();
       });
     }
