@@ -175,8 +175,82 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 /* Institutional Dark is deliberately true monochrome; Ocean keeps a blue palette. */
 body[data-theme="institutional"] { background: #000; }
 body[data-theme="institutional"] .card, body[data-theme="institutional"] .study { background: var(--card); }
-@media(min-width:961px) {
-  .content:has(#page-home.active, #page-calculators.active, #page-visuallab.active, #page-formulas.active, #page-mylearning.active) {
-    max-width: none; padding: 18px clamp(16px, 2vw, 30px) 56px;
-  }
+/* Fluid workspace: use the width left by the sidebar rather than centering
+   a fixed-width document.  Grid tracks respond to available space. */
+.main-area {
+  --workspace-gutter: clamp(16px, 1.4vw, 26px);
+}
+.main-area .content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 20px var(--workspace-gutter) 56px;
+}
+.main-area .topbar { padding-inline: var(--workspace-gutter); }
+.main-area .site-footer {
+  width: calc(100% - 2 * var(--workspace-gutter));
+  max-width: none;
+  margin-inline: var(--workspace-gutter);
+  padding-inline: 0;
+}
+.page, .page > *, .card, .study { min-width: 0; }
+.page-header { min-width: 0; }
+.page-header.usage-anchor { padding-right: 30px; }
+#roadmapGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(265px, calc((100% - 65px) / 6))), 1fr));
+  align-items: stretch;
+}
+#roadmapGrid .level-head { margin-top: 12px; }
+#roadmapGrid .road-card { min-width: 0; padding: 13px 14px; overflow-wrap: anywhere; }
+#roadmapGrid .road-top { gap: 8px; flex-wrap: wrap; }
+#roadmapGrid .road-top > :last-child { white-space: nowrap; }
+
+/* Lists and reference collections become compact multi-column workspaces. */
+#quizList, #glossList, #conceptList > .card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(310px, calc((100% - 32px) / 3))), 1fr));
+  gap: 10px 16px;
+}
+#conceptList > .card > h3 { grid-column: 1 / -1; }
+#conceptList .concept { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; background: var(--card-2); min-width: 0; }
+#glossList .gloss { padding: 12px; border: 1px solid var(--border); border-radius: 9px; min-width: 0; overflow-wrap: anywhere; }
+#quizList .link-row { border: 1px solid var(--border); background: var(--card-2); min-width: 0; align-items: flex-start; }
+#quizList .link-row:hover { border-color: var(--primary); background: var(--primary-soft); }
+#quizList .row-end { white-space: nowrap; }
+#resList > .card > ul { columns: 3 300px; column-gap: 28px; }
+#resList > .card > ul > li { break-inside: avoid; overflow-wrap: anywhere; margin-bottom: 6px; }
+#page-glossary .field { max-width: 520px; }
+
+/* Keep the reading experience comfortable while using the entire page. */
+.study-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(310px, calc((100% - 24px) / 3))), 1fr));
+}
+.page .glance > :is(p, ul), .deep-body > :is(p, ul), .page .p3-note-box > p {
+  max-width: 100ch;
+}
+.page > .figure img { max-height: 760px; object-fit: contain; }
+#p3FormGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+/* Let review history occupy the space next to the active deck on wide screens,
+   without stretching the flashcard text into an excessively long line. */
+#p3FlashBody { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+#p3FlashBody > .card:first-child { grid-column: 1 / -1; }
+#p3FlashBody .p3-fc-stage { width: 100%; max-width: none; margin: 0; min-width: 0; }
+@media (min-width: 1450px) {
+  #p3FlashBody { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+}
+@media (min-width: 1200px) {
+  .side-collapsed #p3FlashBody { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 960px) {
+  .main-area { --workspace-gutter: 14px; }
+  .main-area .content { padding-top: 16px; padding-bottom: 48px; }
+}
+@media (max-width: 480px) {
+  .main-area { --workspace-gutter: 10px; }
+  #roadmapGrid .road-card { padding: 12px; }
+  #resList > .card > ul { columns: 1; }
 }
