@@ -35,7 +35,7 @@
   const K_DONE = 'nq_cockpit_done_v3';
   const K_CHK  = 'nq_cockpit_chk_v2';
   const K_BEST = 'nq_cockpit_best_v2';
-  const K_THEME = 'nq_cockpit_theme_v2';
+  const K_THEME = 'nq_cockpit_theme_v3';
 
   let done = {};
   try {
@@ -60,8 +60,8 @@
     try { localStorage.setItem(K_THEME, t); } catch (e) {}
     setTimeout(redrawAll, 20);
   }
-  let initTheme = 'violet';
-  try { initTheme = localStorage.getItem(K_THEME) || 'violet'; } catch (e) {}
+  let initTheme = 'institutional';
+  try { initTheme = localStorage.getItem(K_THEME) || 'institutional'; } catch (e) {}
   document.querySelectorAll('.theme-btn').forEach(b => b.onclick = () => setTheme(b.dataset.setTheme));
   setTheme(initTheme);
 
@@ -110,18 +110,19 @@
     document.getElementById('sidePct').textContent = `${count}/${MODS.length}`;
     document.getElementById('sideBar').style.width = pct + '%';
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('done', !!done[b.dataset.go]));
+    document.dispatchEvent(new Event('nq:progress'));
   }
 
   function renderFooters() {
     MODS.forEach((m, i) => {
       const el = document.querySelector(`[data-footer="${m.id}"]`);
       if (!el) return;
-      const prev = i === 0 ? 'home' : MODS[i - 1].id;
-      const next = i < MODS.length - 1 ? MODS[i + 1].id : 'home';
+      const prev = i === 0 ? 'lessons' : MODS[i - 1].id;
+      const next = i < MODS.length - 1 ? MODS[i + 1].id : 'lessons';
       el.innerHTML = `
-        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'Roadmap' : 'Lesson ' + MODS[i - 1].num}</button>
+        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All lessons' : 'Lesson ' + MODS[i - 1].num}</button>
         <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.num} Complete</label>
-        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next: Lesson ' + MODS[i + 1].num + ' →' : 'Back to Roadmap →'}</button>`;
+        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next: Lesson ' + MODS[i + 1].num + ' →' : 'All lessons →'}</button>`;
       el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => goTo(b.dataset.nav));
       el.querySelector('[data-done]').onchange = e => {
         done[m.id] = e.target.checked;
@@ -132,17 +133,19 @@
   }
 
   function goTo(id) {
-    const ok = id === 'home' || MODS.some(m => m.id === id);
+    const ok = !!document.getElementById('page-' + id);
     const t = ok ? id : 'home';
-    document.querySelectorAll('.nav-item').forEach(b => b.setAttribute('aria-selected', b.dataset.go === t ? 'true' : 'false'));
+    document.querySelectorAll('.nav-item').forEach(b => b.dataset.go === t ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + t));
     closeDrawer();
     if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t);
     setTimeout(redrawAll, 30);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.dispatchEvent(new CustomEvent('nq:page', { detail: t }));
   }
   document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => goTo(b.dataset.go));
   renderRoadmap(); renderFooters();
+  window.NQ = { MODS, goTo, isDone: id => !!done[id] };
 
   // ============ M1: BOND SEESAW ============
   function updBond() {
@@ -521,7 +524,7 @@
     { q: 'What is a HY Credit Spread (OAS 355 bp)?', o: ['Extra yield risky firms pay above safe Treasuries', 'Bid-ask spread of NQ', 'Fed target rate'], a: 0, e: '<380 bp = calm; 500+ bp = credit crisis warning!' },
     { q: 'Which inflation report is the Fed’s official 2% target?', o: ['Core PCE', 'Big Mac Index', 'Retail Sales'], a: 0, e: 'Core PCE strips volatile food/energy.' },
     { q: 'What triggers a Sahm Rule recession warning?', o: ['+0.50 jump in 3m avg unemployment vs 12m low', '−1.00', '10.0'], a: 0, e: 'Dec 28 sits at −0.03 (no trigger yet).' },
-    { q: 'What is VXN?', o: ['Volatility index specifically for Nasdaq-100 (NDX/NQ)', 'Oil ETF', 'Euro futures'], a: 0, e: 'Normally trades 2–5 pts above VIX!' },
+    { q: 'What is VXN?', o: ['Volatility index specifically for Nasdaq-100 (NDX/NQ)', 'Oil ETF', 'Euro futures'], a: 0, e: 'Usually several points above VIX.' },
     { q: 'What does Negative VRP (VIX < Realized Vol) warn?', o: ['Actual moves exceed options pricing — widen stops / cut size!', 'Ultra calm', 'Market closed'], a: 0, e: 'Positive VRP = calm mean-reversion; Negative VRP = shock regime!' },
     { q: 'VIX Term Structure in BACKWARDATION means:', o: ['Immediate panic/stress — cut to ~0.4× MNQ', 'Calm — double risk', 'No volume'], a: 0, e: 'Near-term fear exceeds future months.' },
     { q: 'Rule of 16: VIX = 20 implies ~daily ES 1σ move of:', o: ['±1.25%', '±0.25%', '±5.00%'], a: 0, e: '20 ÷ 16 = 1.25% (NQ moves ~1.25× ES).' },
@@ -600,7 +603,7 @@
   const HELP = [["What is Monetary Policy", ["Ask: is the Fed tightening or easing?", "Tightening: be slower to hold longs."]], ["Current Monetary Policy", ["Note the range and next meeting date.", "Check whether rate expectations changed this week."]], ["Federal Funds Rate", ["Compare the 2Y yield with this rate.", "2Y well above it: more hikes are priced."]], ["FOMC and the FOMC", ["Be flat before 2:00 PM ET.", "Compare wording with the last statement.", "Wait through the 2:30 press conference."]], ["CPI (Consumer", ["Write the forecast before 8:30.", "Compare actual with forecast.", "Watch the 2Y, then NQ."]], ["m/m and y/y", ["Read core m/m first.", "Then check y/y against last month."]], ["Core CPI vs", ["Compare both with their forecasts.", "If they conflict, give core more weight."]], ["PPI (Producer", ["Compare with forecast.", "Treat it as a hint about inflation, with smaller size."]], ["NFE: ADP", ["Note it as a preview only.", "Do not assume NFP will match."]], ["NFP (Non-Farm", ["Check jobs, unemployment, wages and revisions.", "Let the first spike finish before acting."]], ["The Chain", ["Find your surprise in the table.", "Check that yields confirm it.", "Then trade your own setup."]], ["Why Interest Rates Move", ["Check the 10Y change before the open.", "Fast rise: be careful with longs.", "Use it as context, not as an entry."]], ["Stocks, Indexes", ["Know your contract: MNQ $2 per point.", "Risk = stop points × $2 × contracts.", "Set contracts from the risk you chose."]], ["Inflation, GDP", ["Note which report is due today.", "Ask whether it could change Fed expectations.", "Reduce size around the release."]], ["Valuation, Weighting", ["Check big-tech earnings dates weekly.", "Use limit orders when you can wait.", "Expect slippage in fast news."]], ["Risk/Reward", ["Log every trade in R.", "After 50 trades, compute expectancy.", "Keep the setup only if it is positive after fees."]], ["What is a Bond?", ["Remember: price down means yield up.", "When yields jump, expect pressure on NQ."]], ["a “Treasury”", ["Watch 2Y for Fed expectations and 10Y for stock valuation."]], ["What is Bond Yield", ["Read the yield to maturity on US02Y and US10Y.", "Compare today with yesterday in bp."]], ["Bond Price ↔ Yield", ["Move the slider toward selling.", "Watch price fall and yield rise."]], ["ALL Types of Bonds", ["Use it as a lookup table.", "For daily trading, focus on 2Y, 10Y and 30Y."]], ["Inflation Affects Bonds", ["Hot CPI: expect yields up.", "Wait for the first reaction, then read the 2Y."]], ["Treasury Curve Snapshot", ["Treat it as a dated snapshot.", "Check live yields before using any number."]], ["Repo vs Reverse Repo", ["Check SOFR against the Fed range.", "A spike above it warns of funding stress."]], ["Rate Cycle Phases", ["Find the current phase.", "Set expectations for swing size from it."]], ["Real Yield Curve", ["Real yield = nominal minus breakeven.", "Rising real yield is a headwind for NQ."]], ["Interactive Yield Curve", ["Click each curve mover.", "Match it with what 2Y and 10Y did today."]], ["MOVE Index", ["Check MOVE each morning.", "Rising MOVE with calm VIX: be careful."]], ["Treasury Auction", ["After the result, read indirects and dealer share.", "Weak demand can lift yields."]], ["Auction Lab", ["Pick a tail scenario.", "Before 1:00 PM ET, be flat or small."]], ["Upcoming Auctions", ["Mark today's auction time.", "Verify dates and sizes on the Treasury site."]], ["Central Banks & What", ["Mark meeting dates weekly.", "Trade smaller on decision days."]], ["Federal Reserve", ["Watch 2Y before and after meetings.", "Trade the surprise, not the headline."]], ["Bank of Japan", ["Watch USD/JPY on decision days.", "A fast yen rally is the warning."]], ["European Central Bank", ["Watch EUR/USD and DXY after the decision."]], ["People’s Bank", ["Use copper and FXI as rough China signals.", "It is background only for NQ."]], ["Yen Carry", ["Check USD/JPY before 9:30.", "A 1.5% one-day fall: cut size."]], ["Pumps (QE)", ["Check net liquidity weekly.", "Never time an entry with it."]], ["Credit Spread", ["Check HY spread weekly.", "A fast widening means lower risk appetite."]], ["Bonus Missing Signals", ["Review correlations, sectors and COT on Sunday.", "Several warnings together: trade smaller."]], ["Ripple Simulator", ["Pick a scenario before a release.", "Write your expected reaction, then compare."]], ["Economic Calendar", ["Mark today's releases.", "No new trades 2 minutes around red news unless your firm and plan allow."]], ["What is VIX", ["Read VIX before the open.", "Divide by 16 for the rough daily S&P move.", "Higher VIX: smaller size."]], ["What is VXN", ["Use VXN for the NQ expected range.", "VXN rising faster than VIX: tech-specific fear."]], ["VRP", ["Compare VIX with recent realized movement.", "Realized above implied: expect stops to be hit more."]], ["Term Structure", ["Contango: normal conditions.", "Backwardation: cut size sharply."]], ["Rule-of-16", ["Enter VXN and the NQ price.", "Use the result as a day range guide, not a target."]], ["(IV)", ["Open VXN.", "Index × VXN ÷ 100 ÷ 15.9 = rough one-day move.", "Size your stop and contracts to it."]], ["IV Skew", ["Open your vendor's QQQ or NDX skew chart.", "Compare put and call IV with yesterday.", "Steeper: more caution on longs."]], ["Open Interest", ["Sort the option chain by OI.", "Mark the two or three largest nearby strikes.", "Convert them to NQ."]], ["4. Gamma", ["Check whether today is an expiry day.", "Near big strikes, expect quicker hedging reactions."]], ["Dealer Positioning", ["Read your vendor's regime: long or short gamma.", "Long: fade. Short: follow."]], ["6. DEX", ["Note DEX sign and change from yesterday.", "Use it only as background."]], ["7. Gamma Exposure", ["Check total GEX before 9:30.", "Positive: rotation playbook. Negative: smaller size, momentum."]], ["8. Gamma Flip", ["Mark the flip on your NQ chart.", "Note which side price opens.", "A cross means switch playbook."]], ["Call Wall", ["Mark it above price.", "Wait for price to arrive.", "Act on absorption (short) or acceptance (long)."]], ["Put Wall", ["Mark it below price.", "Sweep and reclaim: long idea.", "Acceptance below: do not buy the dip."]], ["Vanna", ["Watch VXN after big news.", "Falling VXN with rising CVD supports longs."]], ["12. Gamma Squeeze", ["Look for heavy call volume and a broken call wall.", "Join only on a pullback with a defined stop."]], ["Put It Together", ["Fill the table before the open.", "If the checks disagree, trade smaller or skip."]], ["Price-Ladder Simulator", ["Drag the spot slider.", "Read how the playbook changes at the flip and walls."]], ["Greeks Hierarchy", ["Look up any Greek here.", "For daily trading, focus on delta, gamma, vanna and charm."]], ["Basis Converter", ["Enter live NQ and QQQ or NDX prices.", "Enter the strike and mark the result on your chart."]], ["POC, VAH", ["Before the open, mark yesterday's POC, VAH and VAL.", "At an edge, wait for rejection or acceptance.", "Do nothing in the middle."]], ["VWAP", ["Add session VWAP to your chart.", "Note its slope and which side price is on."]], ["Market Profile (TPO)", ["Turn on a 30-minute TPO profile.", "Mark single prints and poor highs or lows."]], ["Day Types", ["At 10:30, measure the initial balance.", "Pick the day type and its approach."]], ["Playbook", ["Pick one setup only.", "Wait for trigger and confirmation.", "Set stop and target before entry."]], ["Orderflow Basics", ["Find the level first.", "Then read delta and footprint there.", "No level, no trade."]], ["Volume Profile Shapes", ["Tap each shape.", "Compare it with yesterday's profile."]], ["Opening Types", ["Watch 9:30 to 9:45.", "Name the open type before trading."]], ["Universal Translator", ["Find your ICT term.", "Check the matching profile and CVD signal."]], ["Setup Grader", ["Choose the four conditions.", "Skip the trade if the grade is weak."]], ["Daily Routine", ["Follow the times in order.", "Set phone alarms in IST."]], ["Weekly Macro", ["Do the Sunday review.", "Write the week's risk days."]], ["Prop Firm Risk", ["Enter account size, loss limit and stop.", "Trade no more than the contracts shown, after checking your firm's rules."]], ["Pre-Market Checklist", ["Tick each item before 9:30.", "Reset it each day."]], ["Tech Stack", ["Start with free tools.", "Pay only when a tool fixes a real gap."]], ["Study Books", ["Read a little daily.", "Copy the journal line for each trade."]], ["Interactive Decoder", ["Pick a page.", "Say the 5-second read before looking."]], ["Mastery Quiz", ["Answer without notes.", "Review every miss."]]];
   const modal = document.getElementById('helpModal');
   const close = () => modal.classList.remove('open');
-  document.querySelectorAll('.page:not(#page-home) h3').forEach(h => {
+  document.querySelectorAll('[id^="page-m"] h3').forEach(h => {
     const name = h.textContent.trim();
     const hit = HELP.find(x => name.includes(x[0]));
     if (!hit) return;

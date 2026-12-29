@@ -10,8 +10,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d16'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23a78bfa'%3ENQ%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="redesign.css" />
+  <meta name="theme-color" content="#050a14" />
 </head>
-<body data-theme="violet">
+<body data-theme="institutional">
+<a class="skip" href="#main">Skip to content</a>
 <div class="app-shell">
 
   <!-- ================= LEFT SIDEBAR ================= -->
@@ -30,49 +33,58 @@
       </div>
     </div>
 
-    <nav class="sidebar-nav" role="tablist">
-      <div class="nav-group">Start Here</div>
-      <button class="nav-item" role="tab" data-go="home" aria-selected="true"><span class="nav-left"><span class="nav-num">★</span><span class="nav-label">Roadmap</span></span></button>
-      <button class="nav-item" role="tab" data-go="m0" aria-selected="false"><span class="nav-left"><span class="nav-num">00</span><span class="nav-label">Markets Basics</span></span></button>
-      <button class="nav-item" role="tab" data-go="m1" aria-selected="false"><span class="nav-left"><span class="nav-num">01</span><span class="nav-label">Economy &amp; Risk</span></span></button>
-
-      <div class="nav-group">Bonds &amp; Interest Rates</div>
-      <button class="nav-item" role="tab" data-go="m2" aria-selected="false"><span class="nav-left"><span class="nav-num">02</span><span class="nav-label">Bonds &amp; Yields</span></span></button>
-      <button class="nav-item" role="tab" data-go="m3" aria-selected="false"><span class="nav-left"><span class="nav-num">03</span><span class="nav-label">Price &amp; Bond Types</span></span></button>
-      <button class="nav-item" role="tab" data-go="m4" aria-selected="false"><span class="nav-left"><span class="nav-num">04</span><span class="nav-label">Inflation &amp; Curve</span></span></button>
-      <button class="nav-item" role="tab" data-go="m5" aria-selected="false"><span class="nav-left"><span class="nav-num">05</span><span class="nav-label">Fed Funds &amp; Repo</span></span></button>
-      <button class="nav-item" role="tab" data-go="m6" aria-selected="false"><span class="nav-left"><span class="nav-num">06</span><span class="nav-label">Rate Cycles</span></span></button>
-      <button class="nav-item" role="tab" data-go="m7" aria-selected="false"><span class="nav-left"><span class="nav-num">07</span><span class="nav-label">Yield Curve</span></span></button>
-      <button class="nav-item" role="tab" data-go="m8" aria-selected="false"><span class="nav-left"><span class="nav-num">08</span><span class="nav-label">Auctions &amp; MOVE</span></span></button>
-
-      <div class="nav-group">Macro &amp; Central Banks</div>
-      <button class="nav-item" role="tab" data-go="m9" aria-selected="false"><span class="nav-left"><span class="nav-num">09</span><span class="nav-label">Central Banks</span></span></button>
-      <button class="nav-item" role="tab" data-go="m10" aria-selected="false"><span class="nav-left"><span class="nav-num">10</span><span class="nav-label">Yen Carry &amp; DXY</span></span></button>
-      <button class="nav-item" role="tab" data-go="m11" aria-selected="false"><span class="nav-left"><span class="nav-num">11</span><span class="nav-label">Liquidity &amp; Credit</span></span></button>
-      <button class="nav-item" role="tab" data-go="m12" aria-selected="false"><span class="nav-left"><span class="nav-num">12</span><span class="nav-label">Monetary Policy</span></span></button>
-      <button class="nav-item" role="tab" data-go="m13" aria-selected="false"><span class="nav-left"><span class="nav-num">13</span><span class="nav-label">Fed Rate &amp; FOMC</span></span></button>
-      <button class="nav-item" role="tab" data-go="m14" aria-selected="false"><span class="nav-left"><span class="nav-num">14</span><span class="nav-label">CPI Inflation</span></span></button>
-      <button class="nav-item" role="tab" data-go="m15" aria-selected="false"><span class="nav-left"><span class="nav-num">15</span><span class="nav-label">PPI &amp; Jobs</span></span></button>
-      <button class="nav-item" role="tab" data-go="m16" aria-selected="false"><span class="nav-left"><span class="nav-num">16</span><span class="nav-label">News → NQ</span></span></button>
-
-      <div class="nav-group">Volatility &amp; Options</div>
-      <button class="nav-item" role="tab" data-go="m17" aria-selected="false"><span class="nav-left"><span class="nav-num">17</span><span class="nav-label">VIX, VXN &amp; VRP</span></span></button>
-      <button class="nav-item" role="tab" data-go="m18" aria-selected="false"><span class="nav-left"><span class="nav-num">18</span><span class="nav-label">Term &amp; Range</span></span></button>
-      <button class="nav-item" role="tab" data-go="m19" aria-selected="false"><span class="nav-left"><span class="nav-num">19</span><span class="nav-label">IV, Skew &amp; OI</span></span></button>
-      <button class="nav-item" role="tab" data-go="m20" aria-selected="false"><span class="nav-left"><span class="nav-num">20</span><span class="nav-label">Gamma &amp; Dealers</span></span></button>
-      <button class="nav-item" role="tab" data-go="m21" aria-selected="false"><span class="nav-left"><span class="nav-num">21</span><span class="nav-label">GEX &amp; Walls</span></span></button>
-      <button class="nav-item" role="tab" data-go="m22" aria-selected="false"><span class="nav-left"><span class="nav-num">22</span><span class="nav-label">Vanna &amp; Squeeze</span></span></button>
-      <button class="nav-item" role="tab" data-go="m23" aria-selected="false"><span class="nav-left"><span class="nav-num">23</span><span class="nav-label">Options Routine</span></span></button>
-
-      <div class="nav-group">Market Profile &amp; Orderflow</div>
-      <button class="nav-item" role="tab" data-go="m24" aria-selected="false"><span class="nav-left"><span class="nav-num">24</span><span class="nav-label">Volume Profile</span></span></button>
-      <button class="nav-item" role="tab" data-go="m25" aria-selected="false"><span class="nav-left"><span class="nav-num">25</span><span class="nav-label">TPO &amp; Day Types</span></span></button>
-      <button class="nav-item" role="tab" data-go="m26" aria-selected="false"><span class="nav-left"><span class="nav-num">26</span><span class="nav-label">Orderflow &amp; 9:30</span></span></button>
-
-      <div class="nav-group">Routine &amp; Review</div>
-      <button class="nav-item" role="tab" data-go="m27" aria-selected="false"><span class="nav-left"><span class="nav-num">27</span><span class="nav-label">Daily Routine</span></span></button>
-      <button class="nav-item" role="tab" data-go="m28" aria-selected="false"><span class="nav-left"><span class="nav-num">28</span><span class="nav-label">Prop Firms &amp; Risk</span></span></button>
-      <button class="nav-item" role="tab" data-go="m29" aria-selected="false"><span class="nav-left"><span class="nav-num">29</span><span class="nav-label">Review &amp; Quiz</span></span></button>
+    <nav class="sidebar-nav" aria-label="Main">
+      <button class="nav-item" type="button" data-go="home" title="Home"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌂</span><span class="nav-label">Home</span></span></button>
+      <button class="nav-item" type="button" data-go="lessons" title="Lessons"><span class="nav-left"><span class="nav-num" aria-hidden="true">▤</span><span class="nav-label">Lessons</span></span></button>
+      <button class="nav-item" type="button" data-go="concepts" title="Market Concepts"><span class="nav-left"><span class="nav-num" aria-hidden="true">◈</span><span class="nav-label">Market Concepts</span></span></button>
+      <button class="nav-item" type="button" data-go="calculators" title="Calculators"><span class="nav-left"><span class="nav-num" aria-hidden="true">∑</span><span class="nav-label">Calculators</span></span></button>
+      <button class="nav-item" type="button" data-go="quizzes" title="Quizzes"><span class="nav-left"><span class="nav-num" aria-hidden="true">✓</span><span class="nav-label">Quizzes</span></span></button>
+      <button class="nav-item" type="button" data-go="glossary" title="Glossary"><span class="nav-left"><span class="nav-num" aria-hidden="true">Aa</span><span class="nav-label">Glossary</span></span></button>
+      <button class="nav-item" type="button" data-go="resources" title="Resources"><span class="nav-left"><span class="nav-num" aria-hidden="true">↗</span><span class="nav-label">Resources</span></span></button>
+      <button class="nav-item" type="button" data-go="mylearning" title="My Learning"><span class="nav-left"><span class="nav-num" aria-hidden="true">★</span><span class="nav-label">My Learning</span></span></button>
+      <div class="nav-group">All lessons</div>
+      <details class="nav-sec" data-group="Foundations"><summary>Foundations</summary>
+        <button class="nav-item" type="button" data-go="m0"><span class="nav-left"><span class="nav-num">00</span><span class="nav-label">Markets Basics</span></span></button>
+        <button class="nav-item" type="button" data-go="m1"><span class="nav-left"><span class="nav-num">01</span><span class="nav-label">Economy &amp; Risk</span></span></button>
+      </details>
+      <details class="nav-sec" data-group="Bonds &amp; Interest Rates"><summary>Bonds &amp; Interest Rates</summary>
+        <button class="nav-item" type="button" data-go="m2"><span class="nav-left"><span class="nav-num">02</span><span class="nav-label">Bonds &amp; Yields</span></span></button>
+        <button class="nav-item" type="button" data-go="m3"><span class="nav-left"><span class="nav-num">03</span><span class="nav-label">Price &amp; Bond Types</span></span></button>
+        <button class="nav-item" type="button" data-go="m4"><span class="nav-left"><span class="nav-num">04</span><span class="nav-label">Inflation &amp; Curve</span></span></button>
+        <button class="nav-item" type="button" data-go="m5"><span class="nav-left"><span class="nav-num">05</span><span class="nav-label">Fed Funds &amp; Repo</span></span></button>
+        <button class="nav-item" type="button" data-go="m6"><span class="nav-left"><span class="nav-num">06</span><span class="nav-label">Rate Cycles</span></span></button>
+        <button class="nav-item" type="button" data-go="m7"><span class="nav-left"><span class="nav-num">07</span><span class="nav-label">Yield Curve</span></span></button>
+        <button class="nav-item" type="button" data-go="m8"><span class="nav-left"><span class="nav-num">08</span><span class="nav-label">Auctions &amp; MOVE</span></span></button>
+      </details>
+      <details class="nav-sec" data-group="Macro &amp; Central Banks"><summary>Macro &amp; Central Banks</summary>
+        <button class="nav-item" type="button" data-go="m9"><span class="nav-left"><span class="nav-num">09</span><span class="nav-label">Central Banks</span></span></button>
+        <button class="nav-item" type="button" data-go="m10"><span class="nav-left"><span class="nav-num">10</span><span class="nav-label">Yen Carry &amp; DXY</span></span></button>
+        <button class="nav-item" type="button" data-go="m11"><span class="nav-left"><span class="nav-num">11</span><span class="nav-label">Liquidity &amp; Credit</span></span></button>
+        <button class="nav-item" type="button" data-go="m12"><span class="nav-left"><span class="nav-num">12</span><span class="nav-label">Monetary Policy</span></span></button>
+        <button class="nav-item" type="button" data-go="m13"><span class="nav-left"><span class="nav-num">13</span><span class="nav-label">Fed Rate &amp; FOMC</span></span></button>
+        <button class="nav-item" type="button" data-go="m14"><span class="nav-left"><span class="nav-num">14</span><span class="nav-label">CPI Inflation</span></span></button>
+        <button class="nav-item" type="button" data-go="m15"><span class="nav-left"><span class="nav-num">15</span><span class="nav-label">PPI &amp; Jobs</span></span></button>
+        <button class="nav-item" type="button" data-go="m16"><span class="nav-left"><span class="nav-num">16</span><span class="nav-label">News → NQ</span></span></button>
+      </details>
+      <details class="nav-sec" data-group="Volatility &amp; Options"><summary>Volatility &amp; Options</summary>
+        <button class="nav-item" type="button" data-go="m17"><span class="nav-left"><span class="nav-num">17</span><span class="nav-label">VIX, VXN &amp; VRP</span></span></button>
+        <button class="nav-item" type="button" data-go="m18"><span class="nav-left"><span class="nav-num">18</span><span class="nav-label">Term &amp; Range</span></span></button>
+        <button class="nav-item" type="button" data-go="m19"><span class="nav-left"><span class="nav-num">19</span><span class="nav-label">IV, Skew &amp; OI</span></span></button>
+        <button class="nav-item" type="button" data-go="m20"><span class="nav-left"><span class="nav-num">20</span><span class="nav-label">Gamma &amp; Dealers</span></span></button>
+        <button class="nav-item" type="button" data-go="m21"><span class="nav-left"><span class="nav-num">21</span><span class="nav-label">GEX &amp; Walls</span></span></button>
+        <button class="nav-item" type="button" data-go="m22"><span class="nav-left"><span class="nav-num">22</span><span class="nav-label">Vanna &amp; Squeeze</span></span></button>
+        <button class="nav-item" type="button" data-go="m23"><span class="nav-left"><span class="nav-num">23</span><span class="nav-label">Options Routine</span></span></button>
+      </details>
+      <details class="nav-sec" data-group="Market Profile &amp; Orderflow"><summary>Market Profile &amp; Orderflow</summary>
+        <button class="nav-item" type="button" data-go="m24"><span class="nav-left"><span class="nav-num">24</span><span class="nav-label">Volume Profile</span></span></button>
+        <button class="nav-item" type="button" data-go="m25"><span class="nav-left"><span class="nav-num">25</span><span class="nav-label">TPO &amp; Day Types</span></span></button>
+        <button class="nav-item" type="button" data-go="m26"><span class="nav-left"><span class="nav-num">26</span><span class="nav-label">Orderflow &amp; 9:30</span></span></button>
+      </details>
+      <details class="nav-sec" data-group="Routine &amp; Review"><summary>Routine &amp; Review</summary>
+        <button class="nav-item" type="button" data-go="m27"><span class="nav-left"><span class="nav-num">27</span><span class="nav-label">Daily Routine</span></span></button>
+        <button class="nav-item" type="button" data-go="m28"><span class="nav-left"><span class="nav-num">28</span><span class="nav-label">Prop Firms &amp; Risk</span></span></button>
+        <button class="nav-item" type="button" data-go="m29"><span class="nav-left"><span class="nav-num">29</span><span class="nav-label">Review &amp; Quiz</span></span></button>
+      </details>
     </nav>
 
     <div class="sidebar-footer">
@@ -83,35 +95,41 @@
       <div>
         <div class="theme-label" style="margin-bottom:6px;">Color Mode</div>
         <div class="theme-grid">
+          <button class="theme-btn wide" data-set-theme="institutional" aria-pressed="true">Institutional Dark</button>
           <button class="theme-btn" data-set-theme="synex" aria-pressed="false">Ocean</button>
           <button class="theme-btn" data-set-theme="obsidian" aria-pressed="false">Charcoal</button>
-          <button class="theme-btn" data-set-theme="violet" aria-pressed="true">Night Lab</button>
+          <button class="theme-btn" data-set-theme="violet" aria-pressed="false">Night Lab</button>
           <button class="theme-btn" data-set-theme="light" aria-pressed="false">Daylight</button>
         </div>
       </div>
     </div>
   </aside>
   <div id="backdrop" class="backdrop"></div>
+  <nav class="tabbar" aria-label="Quick navigation">
+    <button type="button" data-nav-to="home"><span aria-hidden="true">⌂</span>Home</button>
+    <button type="button" data-nav-to="lessons"><span aria-hidden="true">▤</span>Lessons</button>
+    <button type="button" id="tabSearch"><span aria-hidden="true">⌕</span>Search</button>
+    <button type="button" data-nav-to="mylearning"><span aria-hidden="true">★</span>Learning</button>
+    <button type="button" id="tabMenu"><span aria-hidden="true">☰</span>Menu</button>
+  </nav>
 
   <!-- ================= MAIN AREA ================= -->
   <div class="main-area">
     <!-- Mobile menu bar -->
-    <header class="ticker-bar">
-      <button id="menuBtn" class="menu-btn" aria-label="Open menu">☰ Menu</button>
+    <header class="topbar">
+      <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu">☰</button>
+      <button id="collapseBtn" class="collapse-btn" type="button" aria-label="Collapse or expand sidebar" aria-controls="sidebar">⇔</button>
+      <div class="search" role="search">
+        <input id="search" type="search" placeholder="Search lessons and concepts  ( / )" autocomplete="off" aria-label="Search lessons and concepts" aria-controls="results" aria-expanded="false" />
+        <div id="results" class="results" hidden></div>
+      </div>
     </header>
 
-    <main class="content">
+    <main class="content" id="main">
 
       <!-- ==================== HOME / ROADMAP ==================== -->
       <section id="page-home" class="page active">
-        <div class="card">
-          <div class="between" style="margin-bottom:10px;">
-            <h3>Ordered Learning Path (First → Last)</h3>
-            <span class="badge pri">Click any card to open</span>
-          </div>
-          <div id="roadmapGrid" class="grid g-3"></div>
-        </div>
-
+        <div id="dash"></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
             <h3>Live Prices: NQ, ES &amp; Top Stocks</h3>
@@ -120,10 +138,47 @@
           <p class="xs muted">NQ and ES are shown with CFD index proxies (Nasdaq 100 and S&amp;P 500), so prices differ from CME futures. Quotes come from TradingView and may be delayed. Refresh reloads the page and fetches them again. Lesson figures do not change.</p>
           <div id="liveQuotes" style="min-height:560px;"></div>
         </div>
+      </section>
 
-        <div class="card compact left-primary small">
-          <strong>Tip for Phone & PC:</strong> On mobile, tap <code>☰ Menu</code> in the top-left to jump between lessons. Tap any diagram image to zoom full-screen. Pick your favorite color mode (<code>Ocean</code>, <code>Charcoal</code>, <code>Night Lab</code>, or <code>Daylight</code>) at the bottom of the left sidebar!
+      <section id="page-lessons" class="page">
+        <div class="page-header"><h2>Lessons</h2><p>30 short lessons in a suggested order.</p></div>
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <h3>Ordered Learning Path (First → Last)</h3>
+            <span class="badge pri">Click any card to open</span>
+          </div>
+          <div id="roadmapGrid" class="grid g-3"></div>
         </div>
+      </section>
+
+      <section id="page-concepts" class="page">
+        <div class="page-header"><h2>Market Concepts</h2><p>Jump straight to a concept.</p></div>
+        <div id="conceptList"></div>
+      </section>
+
+      <section id="page-calculators" class="page">
+        <div class="page-header"><h2>Calculators</h2><p>Simple tools for learning. Check results before using real money.</p></div>
+        <div id="calcList" class="grid g-2"></div>
+      </section>
+
+      <section id="page-quizzes" class="page">
+        <div class="page-header"><h2>Quizzes</h2><p>Every lesson quiz and your best score. The 22-question final quiz is in lesson 29.</p></div>
+        <div class="card"><div id="quizList"></div></div>
+      </section>
+
+      <section id="page-glossary" class="page">
+        <div class="page-header"><h2>Glossary</h2><p>Plain-English definitions.</p></div>
+        <div class="card"><label class="field"><span>Filter terms</span><input type="search" id="glossFilter" placeholder="e.g. gamma"></label><dl id="glossList"></dl></div>
+      </section>
+
+      <section id="page-resources" class="page">
+        <div class="page-header"><h2>Resources</h2><p>Official sources and books.</p></div>
+        <div id="resList"></div>
+      </section>
+
+      <section id="page-mylearning" class="page">
+        <div class="page-header"><h2>My Learning</h2><p>Progress saved on this device.</p></div>
+        <div id="learnBody"></div>
       </section>
 
       <!-- ==================== 00: Markets Basics ==================== -->
@@ -138,7 +193,7 @@
             <h3>Stocks, Indexes & Futures (What You Trade)</h3>
             <ul class="clean">
               <li><strong>Stock (Equity):</strong> Partial ownership in a company (Apple, Nvidia). Stockholders profit from rising earnings and share prices.</li>
-              <li><strong>Index:</strong> A basket of companies tracked together: <code>NDX/NQ</code> (Nasdaq-100 — top 100 non-financial tech/growth stocks), <code>SPX/ES</code> (S&P 500 — broad US), <code>RTY</code> (small caps), <code>YM</code> (Dow 30).</li>
+              <li><strong>Index:</strong> A basket of companies tracked together: <code>NDX/NQ</code> (Nasdaq-100: 100 of the largest non-financial companies listed on Nasdaq), <code>SPX/ES</code> (S&P 500 — broad US), <code>RTY</code> (small caps), <code>YM</code> (Dow 30).</li>
               <li><strong>Futures Contract:</strong> Leveraged contract expiring quarterly: <strong>H</strong>=Mar, <strong>M</strong>=Jun, <strong>U</strong>=Sep, <strong>Z</strong>=Dec. Prices track the index plus interest-rate “basis.”</li>
               <li><strong>Exact Point/Tick Math:</strong><br/>• <strong>NQ:</strong> 1 pt = 4 ticks = <strong>$20</strong> ($5/tick). A 25-pt stop = <strong>$500 risk</strong>.<br/>• <strong>MNQ:</strong> 1 pt = 4 ticks = <strong>$2</strong> ($0.50/tick). A 25-pt stop = <strong>$50 risk</strong> (ideal for prop firms!).</li>
             </ul>
@@ -261,7 +316,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/bond-yield-seesaw.jpg" alt="Bond price vs yield seesaw" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/bond-yield-seesaw.jpg" alt="Bond price vs yield seesaw" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> Bond prices and yields are ALWAYS opposite. Selling bonds pushes prices down and yields UP — increasing gravity on NQ.</figcaption>
         </figure>
 
@@ -449,7 +504,7 @@
             <h3>Real Yield Curve (TIPS): Nominal = Real + Breakeven</h3>
             <span id="realBadge" class="badge bad">Real-Yield Driven</span>
           </div>
-          <p class="small muted">If you earn <strong>5.02%</strong> on a 10Y Treasury, but inflation is expected to be <strong>2.17%</strong> (Breakeven), your <em>true</em> profit after inflation is <strong>~2.86% (Real Yield!)</strong>. Rising <strong>real yields</strong> hurt NQ hardest!</p>
+          <p class="small muted">If you earn <strong>5.02%</strong> on a 10Y Treasury, but inflation is expected to be <strong>2.17%</strong> (Breakeven), your <em>expected</em> return after inflation is <strong>~2.86% (Real Yield!)</strong>. Rising <strong>real yields</strong> hurt NQ hardest!</p>
           <div class="grid g-2" style="margin-top:8px;">
             <label class="field"><div class="between"><span>Nominal 10Y Yield</span><strong id="nom10Out" class="mono">5.02%</strong></div><input id="nom10Slider" type="range" min="3.0" max="6.5" step="0.02" value="5.02"/></label>
             <label class="field"><div class="between"><span>10Y Breakeven Inflation</span><strong id="be10Out" class="mono">2.17%</strong></div><input id="be10Slider" type="range" min="1.5" max="4.0" step="0.02" value="2.17"/></label>
@@ -462,7 +517,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/yield-curve-shapes.jpg" alt="Yield Curve Shapes" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/yield-curve-shapes.jpg" alt="Yield Curve Shapes" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> How the 3M → 30Y curve bends across Normal, Inverted, Bear Steepener, and Bull Steepener regimes.</figcaption>
         </figure>
 
@@ -480,7 +535,7 @@
             <div id="curveInfo" class="subcard small"></div>
           </div>
           <div class="grid g-3 small" style="margin-top:12px;">
-            <div class="subcard"><strong>2s10s (+19 bp):</strong> Headline spread (10Y − 2Y). Crashes often happen <em>after de-inversion</em> (bull steepener)!</div>
+            <div class="subcard"><strong>2s10s (+19 bp):</strong> Headline spread (10Y − 2Y). Hypothesis to test: stress has often appeared <em>after de-inversion</em> (bull steepener), with very variable timing.</div>
             <div class="subcard"><strong>10Y − 3M (+58 bp):</strong> Fed-preferred spread. Healthy positive = banks lend profitably.</div>
             <div class="subcard"><strong>30Y − 10Y (+39 bp):</strong> Pure deficit, debt supply, and long-term inflation worry.</div>
           </div>
@@ -514,7 +569,7 @@
             <ul class="clean small">
               <li><strong>Indirect Bidders (Real Money / Foreign Central Banks):</strong> Crucial! <strong>&gt;65%</strong> on 10Y/30Y shows strong global appetite for US debt.</li>
               <li><strong>Direct Bidders:</strong> Domestic funds, insurers, and pensions bidding directly.</li>
-              <li><strong>Primary Dealers (Wall Street Banks):</strong> <em>Forced</em> to buy whatever is left over! If dealers get stuck with huge leftovers on a bad tail, yields spike!</li>
+              <li><strong>Primary Dealers (Wall Street Banks):</strong> Expected to bid at every auction and absorb what others do not. If dealers get stuck with huge leftovers on a bad tail, yields spike!</li>
             </ul>
           </div>
         </div>
@@ -637,7 +692,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/vix-dxy-relationship.jpg" alt="DXY US Dollar Index impact on NQ" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/vix-dxy-relationship.jpg" alt="DXY US Dollar Index impact on NQ" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> Right panel shows <strong>DXY (US Dollar Index = 106.42)</strong>. Surging dollar pressures overseas tech revenues (Apple/Microsoft) and global liquidity; falling dollar helps NQ & Gold.</figcaption>
         </figure>
 
@@ -751,7 +806,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/macro-news-chain.jpg" alt="Macro News to NQ Flowchart" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/macro-news-chain.jpg" alt="Macro News to NQ Flowchart" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> Macro news moves <strong>Fed rate expectations → 2Y/10Y & DXY → VIX & GEX hedging → NQ!</strong></figcaption>
         </figure>
 
@@ -814,7 +869,7 @@
 
         <div class="card">
           <h3>6. m/m and y/y in CPI</h3>
-          <p class="small"><strong>m/m</strong> (month on month) is the change from last month. <strong>y/y</strong> (year on year) is the change from the same month a year ago. Example: an index of 100 last month and 100.3 now is +0.3% m/m. If it was 97 a year ago, it is about +3.1% y/y.</p>
+          <p class="small"><strong>m/m</strong> (month on month) is the change from last month. <strong>y/y</strong> (year on year) is the change from the same month a year ago. Example: an index of 100 last month and 100.3 now is +0.3% m/m. If it was 97 a year ago, it is about +3.4% y/y.</p>
           <p class="small"><strong>Now:</strong> m/m −0.1% shows prices dipped that month; y/y 3.7% shows they are still well above a year ago.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> m/m shows the fresh direction, so markets often react to it first. y/y shows the bigger trend against the 2% goal.</p>
         </div>
@@ -947,7 +1002,7 @@
         <div class="grid g-2">
           <div class="card left-primary">
             <h3>What is VIX & How to Use It Daily/Weekly?</h3>
-            <p class="small"><strong>VIX (17.0 dec 28)</strong> measures the <strong>expected 30-day volatility of S&P 500 options</strong> — think of it like <em>car insurance pricing</em>. When funds fear crashes, they bid up put insurance and VIX spikes!</p>
+            <p class="small"><strong>VIX (17.0 on the 28 Dec dashboard; official close 14.82 on 24 Dec)</strong> measures the <strong>expected 30-day volatility of S&P 500 options</strong> — think of it like <em>car insurance pricing</em>. When funds fear crashes, they bid up put insurance and VIX spikes!</p>
             <ul class="clean small">
               <li><strong>Daily use:</strong> Check <code>VIX ÷ 16</code> for expected daily % move! And watch if VIX diverges from ES/NQ at 9:30–10:30 AM ET (e.g., NQ makes a new high while VIX climbs = <em>danger / weak rally!</em>).</li>
               <li><strong>Weekly use:</strong> Check <strong>Term Structure</strong> (Contango = normal/buy dips · Backwardation = panic/cut size to 0.4×!).</li>
@@ -956,7 +1011,7 @@
           </div>
           <div class="card left-ok">
             <h3>What is VXN & How to Use It for NQ?</h3>
-            <p class="small"><strong>VXN</strong> is literally the <strong>VIX for the Nasdaq-100 (NDX/NQ)!</strong> Because tech moves faster than the S&P 500, VXN normally trades <strong>2–5 points higher</strong> than VIX.</p>
+            <p class="small"><strong>VXN</strong> is literally the <strong>VIX for the Nasdaq-100 (NDX/NQ)!</strong> Because tech moves faster than the S&P 500, VXN normally trades <strong>several points higher</strong> than VIX.</p>
             <ul class="clean small">
               <li><strong>Tech-vs-Market Check (VXN − VIX spread):</strong> If VXN jumps +3 while VIX stays flat, fear is <em>specific to Big Tech/AI</em> (e.g., NVDA earnings or rising real 10Y yields!).</li>
               <li><strong>Daily Sizing:</strong> Plug <strong>VXN</strong> into the Rule-of-16 calculator below for a tighter NQ-specific daily range estimate!</li>
@@ -1212,7 +1267,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/gex-dex-ladder.jpg" alt="Options GEX and DEX Price Ladder for NQ" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/gex-dex-ladder.jpg" alt="Options GEX and DEX Price Ladder for NQ" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> Call Wall (+GEX ceiling), Zero Gamma Flip (regime line), and Put Wall (bounce or flush).</figcaption>
         </figure>
 
@@ -1361,7 +1416,7 @@
         </div>
 
         <figure class="figure">
-          <img src="assets/images/amt-orderflow-setup.jpg" alt="Annotated Confluence Chart" class="zoomable" />
+          <img loading="lazy" decoding="async" src="assets/images/amt-orderflow-setup.jpg" alt="Annotated Confluence Chart" class="zoomable" />
           <figcaption><strong>Picture Example:</strong> ICT Sweep below VAL = AMT Failed Auction + CVD Absorption divergence → reclaim back through POC!</figcaption>
         </figure>
 
@@ -1710,7 +1765,7 @@
     </main>
 
     <footer class="site-footer">
-      <div><strong>NQ GDP Lab & Trading Academy</strong> · Left-sidebar multi-theme cockpit (Night Lab / Charcoal / Ocean / Daylight) · Progress saved locally.</div>
+      <div><strong>NQ GDP Lab & Trading Academy</strong> · Left-sidebar multi-theme cockpit (Institutional Dark / Ocean / Charcoal / Night Lab / Daylight) · Progress saved locally.</div>
       <div>Educational material only — not financial advice. Always respect prop-firm rules & risk limits.</div>
     </footer>
   </div>
@@ -1721,6 +1776,8 @@
   <div class="help-box"><button id="helpClose" class="help-close" aria-label="Close">×</button><h4 id="helpTitle"></h4><div id="helpBody"></div></div>
 </div>
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed diagram"><img id="lightboxImg" src="" alt="Trading diagram" /></div>
+<script src="content.js"></script>
 <script src="app.js"></script>
+<script src="platform.js"></script>
 </body>
 </html>

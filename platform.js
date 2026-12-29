@@ -1,0 +1,338 @@
+/* Platform layer: study notes, dashboard, search, glossary, calculators,
+   quizzes, bookmarks. Runs after content.js and app.js. */
+(() => {
+  const { MODS, goTo, isDone } = window.NQ;
+  const { lessons, glossary, sources } = window.LAB;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---------- storage (safe if blocked or corrupted) ----------
+  const load = (k, d) => {
+    try {
+      const v = JSON.parse(localStorage.getItem(k));
+      return v && typeof v === typeof d && Array.isArray(v) === Array.isArray(d) ? v : d;
+    } catch (e) { return d; }
+  };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let marks = load('nq_lab_bookmarks', []);
+  let recent = load('nq_lab_recent', []);
+  const scores = load('nq_lab_quiz', {});
+  const days = load('nq_lab_days', []);
+  const idx = id => MODS.findIndex(m => m.id === id);
+  const link = (id, text, cls = 'link-row') => `<button type="button" class="${cls}" data-open="${id}">${text}</button>`;
+  const lessonRow = m => link(m.id, `<span class="nav-num">${m.num}</span><span>${esc(m.title)}</span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
+
+  // ---------- concepts list (read before study notes are added) ----------
+  const concepts = MODS.map(m => ({
+    m,
+    heads: $$('#page-' + m.id + ' h3, #page-' + m.id + ' h4').map(h => {
+      const c = h.cloneNode(true); $$('button', c).forEach(b => b.remove());
+      return { el: h, text: c.textContent.replace(/\s+/g, ' ').trim() };
+    }).filter(h => h.text.length > 3 && !h.el.closest('details'))
+  }));
+
+  // ---------- study notes, bookmarks and lesson quiz ----------
+  const list = a => '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>';
+  const block = (title, body, cls = '') => `<div class="study ${cls}"><h3>${title}</h3>${body}</div>`;
+
+  MODS.forEach((m, i) => {
+    const l = lessons[i], page = $('#page-' + m.id);
+    if (!l || !page) return;
+    const header = $('.page-header', page);
+    header.insertAdjacentHTML('beforeend',
+      `<div class="lesson-meta"><span class="badge pri">${l.level}</span><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>`);
+    header.insertAdjacentHTML('afterend', `<div class="card glance">
+      <h3>What is it?</h3><p>${esc(l.what)}</p>
+      <h3>Why does it matter?</h3><p>${esc(l.why)}</p>
+      <h3>How does it work?</h3><p>${esc(l.how)}</p></div>`);
+    const src = l.read.map(k => {
+      const [t, u] = sources[k];
+      return u ? `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`;
+    }).join('');
+    const quiz = l.quiz.map((x, n) => `<fieldset class="mq" data-a="${x.a}">
+      <legend>${n + 1}. ${esc(x.t)}</legend>
+      ${x.o.map((o, j) => `<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
+      <p class="why" hidden>${esc(x.e)}</p></fieldset>`).join('');
+    $('.step-footer', page).insertAdjacentHTML('beforebegin', `<div class="study-grid">
+      ${block('The maths', list(l.math))}
+      ${block('Practical example', `<p>${esc(l.eg)}</p>`)}
+      ${block('Link to Nasdaq futures', `<p>${esc(l.nq)}</p>`)}
+      ${block('How traders use it', `<p>${esc(l.use)}</p>`)}
+      ${block('Common misconception', `<p>${esc(l.myth)}</p>`, 'warn')}
+      ${block('When it fails', `<p>${esc(l.fails)}</p>`, 'bad')}
+      ${block('Practical exercise', `<p>${esc(l.ex)}</p><details><summary>Show answer</summary><p>${esc(l.ans)}</p></details>`)}
+      ${block('Further reading', `<ul>${src}</ul>`)}
+    </div>
+    <div class="card quiz" data-quiz="${m.id}"><h3>Lesson quiz</h3>${quiz}<div class="between"><strong class="mq-score" aria-live="polite"></strong><button type="button" class="btn mq-reset">Try again</button></div></div>`);
+  });
+
+  $$('[data-quiz]').forEach(box => {
+    const id = box.dataset.quiz, sets = $$('.mq', box), out = $('.mq-score', box);
+    const show = () => { out.textContent = scores[id] ? `Best: ${scores[id].best} / ${sets.length}` : ''; };
+    let right = 0, done = 0;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.opt');
+      if (b) {
+        const fs = b.closest('.mq'); if (fs.dataset.answered) return;
+        fs.dataset.answered = '1'; done++;
+        const a = +fs.dataset.a, ok = +b.dataset.j === a;
+        if (ok) right++;
+        b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', fs)[a].classList.add('right');
+        $('.why', fs).hidden = false;
+        if (done === sets.length) {
+          scores[id] = { last: right, best: Math.max(right, scores[id]?.best || 0), total: sets.length };
+          save('nq_lab_quiz', scores);
+          out.textContent = `Score: ${right} / ${sets.length} · Best: ${scores[id].best}`;
+          renderDynamic();
+        }
+      }
+      if (e.target.closest('.mq-reset')) {
+        right = done = 0;
+        sets.forEach(fs => { delete fs.dataset.answered; $$('.opt', fs).forEach(o => o.classList.remove('right', 'wrong')); $('.why', fs).hidden = true; });
+        show();
+      }
+    });
+    show();
+  });
+
+  const paintMarks = () => $$('[data-bm]').forEach(b => {
+    const on = marks.includes(b.dataset.bm);
+    b.setAttribute('aria-pressed', on);
+    b.textContent = on ? '★ Bookmarked' : '☆ Bookmark';
+  });
+
+  // ---------- dashboard, quizzes page, my learning ----------
+  const OBJECTIVES = lessons.map(l => l.ex);
+  const KEY_CONCEPTS = [['m0', 'Contract math'], ['m1', 'Expectancy'], ['m3', 'Duration'], ['m16', 'News to NQ'], ['m18', 'Expected move'], ['m24', 'Value area'], ['m28', 'Prop-firm risk']];
+  const CALCS = [['c-size', 'Position size'], ['c-move', 'Expected move'], ['c-exp', 'Expectancy'], ['c-bond', 'Bond price'], ['c-real', 'Real yield'], ['c-liq', 'Net liquidity']];
+  const card = (title, body, cls = '') => `<div class="card ${cls}"><h3>${title}</h3>${body}</div>`;
+  const empty = t => `<p class="small muted">${t}</p>`;
+
+  function renderDynamic() {
+    const doneN = MODS.filter(m => isDone(m.id)).length;
+    const pct = Math.round(doneN / MODS.length * 100);
+    const taken = Object.values(scores);
+    const avg = taken.length ? Math.round(taken.reduce((s, x) => s + x.best / x.total, 0) / taken.length * 100) + '%' : '–';
+    const next = MODS.find(m => m.id === recent[0] && !isDone(m.id)) || MODS.find(m => !isDone(m.id)) || MODS[0];
+    const day = Math.floor((Date.now() + 19800000) / 86400000); // IST day
+    const todo = MODS.filter(m => !isDone(m.id));
+    const obj = (todo.length ? todo : MODS)[day % (todo.length || MODS.length)];
+    const stat = (v, k) => `<div class="stat"><strong>${v}</strong><span>${k}</span></div>`;
+    const stats = `<div class="stats">${stat(doneN + '/' + MODS.length, 'Lessons done')}${stat(pct + '%', 'Progress')}${stat(taken.length, 'Quizzes taken')}${stat(avg, 'Average best score')}${stat(days.length, 'Days studied')}${stat(marks.length, 'Bookmarks')}</div>`;
+    const rows = (ids, none) => ids.map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
+
+    $('#dash').innerHTML = `
+      <div class="hero card">
+        <div><span class="eyebrow">NQ GDP LAB</span><h2>Welcome back</h2>
+        <p>Macro, volatility, options and orderflow for Nasdaq futures, in 30 short lessons.</p>
+        <button type="button" class="btn solid" data-open="${next.id}">Continue: ${next.num} · ${esc(next.title)} →</button></div>
+        <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
+      </div>
+      ${card('Learning statistics', stats)}
+      <div class="grid g-2">
+        ${card('Daily learning objective', `<p><strong>${esc(obj.title)}</strong></p><p class="small muted">${esc(OBJECTIVES[idx(obj.id)])}</p>${link(obj.id, 'Open lesson →', 'btn')}`)}
+        ${card('Quick calculators', `<div class="chips">${CALCS.map(c => `<button type="button" class="chip" data-calc="${c[0]}">${c[1]}</button>`).join('')}</div>`)}
+        ${card('Recently studied', rows(recent.slice(0, 4), 'Lessons you open will appear here.'))}
+        ${card('Bookmarked lessons', rows(marks, 'Tap ☆ Bookmark on any lesson.'))}
+        ${card('Important concepts', `<div class="chips">${KEY_CONCEPTS.map(c => link(c[0], c[1], 'chip')).join('')}</div>`)}
+        ${card('Recently added', `<p class="small muted">29 Dec 2026: study notes and a quiz on every lesson.</p>${rows(['m12', 'm13', 'm14', 'm15', 'm16'], '')}`)}
+      </div>`;
+
+    $('#quizList').innerHTML = MODS.map((m, i) => {
+      const s = scores[m.id];
+      return link(m.id, `<span class="nav-num">${m.num}</span><span>${esc(m.title)}</span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
+    }).join('');
+
+    $('#learnBody').innerHTML = card('Your statistics', stats) +
+      `<div class="grid g-2">${card('Bookmarks', rows(marks, 'No bookmarks yet.'))}${card('Recently studied', rows(recent, 'Nothing yet.'))}</div>` +
+      card('Completed lessons', rows(MODS.filter(m => isDone(m.id)).map(m => m.id), 'Tick “Mark Lesson Complete” at the end of a lesson.')) +
+      card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
+  }
+
+  // ---------- static pages ----------
+  const group = id => $(`.nav-item[data-go="${id}"]`)?.closest('details')?.dataset.group || 'Lessons';
+  const groups = [...new Set(MODS.map(m => group(m.id)))];
+  $('#conceptList').innerHTML = groups.map(g => card(g, concepts.filter(c => group(c.m.id) === g).map(c =>
+    `<div class="concept"><strong>${c.m.num} · ${esc(c.m.title)}</strong><div class="chips">${c.heads.slice(0, 10).map(h => link(c.m.id, esc(h.text), 'chip')).join('')}</div></div>`).join(''))).join('');
+
+  const gl = [...glossary].sort((a, b) => a[0].localeCompare(b[0]));
+  $('#glossList').innerHTML = gl.map(([t, d, i]) =>
+    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link('m' + i, 'Lesson ' + MODS[i].num, 'inline-link')}</dd></div>`).join('');
+  $('#glossFilter').oninput = e => {
+    const v = e.target.value.trim().toLowerCase();
+    $$('.gloss').forEach(x => { x.hidden = !x.dataset.t.includes(v); });
+  };
+
+  $('#resList').innerHTML = card('Primary and reference sources', '<ul>' + Object.values(sources).filter(s => s[1]).map(([t, u]) =>
+    `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>') +
+    card('Books', '<ul>' + Object.values(sources).filter(s => !s[1]).map(s => `<li>${esc(s[0].replace('Book: ', ''))}</li>`).join('') + '<li>Trading in the Zone, Mark Douglas</li></ul>');
+
+  // ---------- calculators ----------
+  const field = (id, label, val, step = 'any') => `<label class="field"><span>${label}</span><input type="number" id="${id}" value="${val}" step="${step}" inputmode="decimal"></label>`;
+  const calc = (id, title, note, inputs, lesson) => `<div class="card calc" id="${id}"><h3>${title}</h3><p class="small muted">${note}</p><div class="calc-in">${inputs}</div><output class="calc-out" aria-live="polite"></output>${link(lesson, 'Related lesson →', 'inline-link')}</div>`;
+  $('#calcList').innerHTML =
+    calc('c-size', 'Position size', 'Contracts = risk ÷ (stop × point value), rounded down. Fees and slippage not included.',
+      field('sRisk', 'Risk ($)', 200) + field('sStop', 'Stop (points)', 25), 'm28') +
+    calc('c-move', 'Expected move', 'One standard deviation from implied volatility. Not a limit.',
+      field('mPx', 'Price', 21000) + field('mIv', 'IV / VXN (%)', 20) + field('mD', 'Trading days', 1, 1), 'm18') +
+    calc('c-exp', 'Expectancy', 'Average result per trade in R, before costs.',
+      field('eW', 'Win rate (%)', 40) + field('eA', 'Average win (R)', 2) + field('eL', 'Average loss (R)', 1), 'm1') +
+    calc('c-bond', 'Bond price, duration and convexity', 'Half-yearly coupons, $1,000 face value. Hover or tap the chart to read a point.',
+      field('bC', 'Coupon (%)', 4.5) + field('bY', 'Yield (%)', 5) + field('bN', 'Years', 10, 1), 'm3') +
+    calc('c-real', 'Real yield and breakeven', 'Breakeven = nominal − real. It includes risk and liquidity premia.',
+      field('rN', 'Nominal yield (%)', 5.02) + field('rR', 'TIPS real yield (%)', 2.86), 'm7') +
+    calc('c-liq', 'Net liquidity proxy', 'Fed assets − TGA − ON RRP, in $ trillions. A popular proxy, not an official measure. Defaults are dated examples.',
+      field('lA', 'Fed assets', 6.75) + field('lT', 'TGA', 0.85) + field('lR', 'ON RRP', 0.001), 'm11');
+
+  const v = id => { const x = $('#' + id).value; return x === '' ? NaN : Number(x); };
+  const out = (id, html) => { $('#' + id + ' .calc-out').innerHTML = html; };
+  const bad = id => out(id, '<span class="muted">Enter valid positive values.</span>');
+  const bondPrice = (c, y, n) => {
+    let p = 0; const k = Math.round(n * 2);
+    for (let t = 1; t <= k; t++) p += (c * 5 + (t === k ? 1000 : 0)) / Math.pow(1 + y / 200, t);
+    return p;
+  };
+  const RUN = {
+    'c-size'() {
+      const r = v('sRisk'), s = v('sStop'); if (!(r > 0 && s > 0)) return bad('c-size');
+      const mnq = Math.floor(r / (s * 2)), nq = Math.floor(r / (s * 20));
+      out('c-size', `<b>${mnq} MNQ</b> ($${mnq * s * 2} at risk) or <b>${nq} NQ</b> ($${nq * s * 20})`);
+    },
+    'c-move'() {
+      const p = v('mPx'), iv = v('mIv'), d = v('mD'); if (!(p > 0 && iv > 0 && d > 0)) return bad('c-move');
+      const m = p * iv / 100 * Math.sqrt(d / 252);
+      out('c-move', `<b>±${m.toFixed(0)} points</b> (${(m / p * 100).toFixed(2)}%): about ${(p - m).toFixed(0)} to ${(p + m).toFixed(0)}`);
+    },
+    'c-exp'() {
+      const w = v('eW'), a = v('eA'), l = v('eL'); if (!(w >= 0 && w <= 100 && a > 0 && l > 0)) return bad('c-exp');
+      const e = w / 100 * a - (1 - w / 100) * l;
+      out('c-exp', `<b class="${e > 0 ? 'ok' : 'bad'}">${e >= 0 ? '+' : ''}${e.toFixed(2)}R per trade</b> · break-even win rate ${(l / (a + l) * 100).toFixed(1)}%`);
+    },
+    'c-bond'() {
+      const c = v('bC'), y = v('bY'), n = v('bN'); if (!(c >= 0 && y > 0 && y < 50 && n >= 0.5 && n <= 50)) return bad('c-bond');
+      const p = bondPrice(c, y, n), h = 0.01;
+      const up = bondPrice(c, y + h, n), dn = bondPrice(c, y - h, n);
+      const md = (dn - up) / (2 * p * h / 100), cx = (up + dn - 2 * p) / (p * (h / 100) ** 2);
+      const lo = Math.max(0.1, y - 3), hi = y + 3;
+      const pts = Array.from({ length: 31 }, (_, i) => { const yy = lo + (hi - lo) * i / 30; return [yy, bondPrice(c, yy, n)]; });
+      const max = pts[0][1], min = pts[30][1];
+      const X = yy => 30 + (yy - lo) / (hi - lo) * 560, Y = pp => 15 + (max - pp) / (max - min || 1) * 150;
+      out('c-bond', `<b>Price $${p.toFixed(2)}</b> · modified duration ${md.toFixed(2)} · convexity ${cx.toFixed(1)}
+        <svg viewBox="0 0 620 195" class="curve" role="img" aria-label="Bond price against yield">
+          <polyline points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="3"/>
+          ${pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="transparent" data-tip="Yield ${q[0].toFixed(2)}% → $${q[1].toFixed(2)}"><title>Yield ${q[0].toFixed(2)}% → $${q[1].toFixed(2)}</title></circle>`).join('')}
+          <circle cx="${X(y)}" cy="${Y(p)}" r="6" fill="var(--warning)" pointer-events="none"/>
+          <text x="30" y="190" fill="var(--muted)" font-size="12">${lo.toFixed(1)}%</text><text x="590" y="190" fill="var(--muted)" font-size="12" text-anchor="end">${hi.toFixed(1)}% yield</text>
+        </svg><span class="tip small muted"></span>`);
+    },
+    'c-real'() {
+      const n = v('rN'), r = v('rR'); if (!(Number.isFinite(n) && Number.isFinite(r))) return bad('c-real');
+      out('c-real', `<b>Breakeven ${(n - r).toFixed(2)}%</b>`);
+    },
+    'c-liq'() {
+      const a = v('lA'), t = v('lT'), r = v('lR'); if (!(a > 0 && t >= 0 && r >= 0)) return bad('c-liq');
+      out('c-liq', `<b>$${(a - t - r).toFixed(3)} trillion</b>`);
+    }
+  };
+  $$('.calc').forEach(c => { c.addEventListener('input', () => RUN[c.id]()); RUN[c.id](); });
+  const tip = e => { const t = e.target.dataset?.tip; if (t) $('#c-bond .tip').textContent = t; };
+  $('#c-bond').addEventListener('pointerover', tip);
+  $('#c-bond').addEventListener('click', tip);
+
+  // hover values on the existing lesson bar charts
+  $$('.mini-chart').forEach(svg => $$('rect', svg).forEach(r => r.classList.add('bar')));
+
+  // ---------- search ----------
+  const index = [];
+  MODS.forEach((m, i) => {
+    const l = lessons[i];
+    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'Lesson', text: `${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
+    concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.num, text: h.text.toLowerCase(), w: 2 }));
+    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
+  });
+  glossary.forEach(([t, d, i]) => index.push({ id: 'm' + i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
+
+  const input = $('#search'), results = $('#results');
+  const closeSearch = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+  function search() {
+    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length || words.join('').length < 2) return closeSearch();
+    const seen = new Set();
+    const hits = index.filter(x => words.every(w => x.text.includes(w)))
+      .sort((a, b) => b.w - a.w)
+      .filter(x => { const k = x.id + (x.w ? x.title : ''); if (seen.has(k) || (!x.w && [...seen].some(s => s.startsWith(x.id + '0')))) return false; seen.add(k); return true; })
+      .slice(0, 8);
+    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}</small>`, 'result')).join('') || '<p class="small muted">No matches.</p>';
+    results.hidden = false; input.setAttribute('aria-expanded', 'true');
+  }
+  input.addEventListener('input', search);
+  input.addEventListener('focus', search);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('.result', results)?.click();
+    if (e.key === 'ArrowDown') { e.preventDefault(); $('.result', results)?.focus(); }
+    if (e.key === 'Escape') closeSearch();
+  });
+  results.addEventListener('keydown', e => {
+    const all = $$('.result', results), i = all.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); all[Math.min(i + 1, all.length - 1)]?.focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (all[i - 1] || input).focus(); }
+    if (e.key === 'Escape') { input.focus(); closeSearch(); }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); input.focus(); }
+  });
+
+  // ---------- global clicks ----------
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search')) closeSearch();
+    const open = e.target.closest('[data-open]');
+    if (open) { closeSearch(); input.blur(); goTo(open.dataset.open); }
+    const bm = e.target.closest('[data-bm]');
+    if (bm) {
+      const id = bm.dataset.bm;
+      marks = marks.includes(id) ? marks.filter(x => x !== id) : [...marks, id];
+      save('nq_lab_bookmarks', marks); paintMarks(); renderDynamic();
+    }
+    const c = e.target.closest('[data-calc]');
+    if (c) { goTo('calculators'); setTimeout(() => $('#' + c.dataset.calc).scrollIntoView({ behavior: 'smooth' }), 350); }
+    if (e.target.id === 'resetAll' && confirm('Clear progress, bookmarks and quiz scores on this device?')) {
+      ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+      save('nq_cockpit_done_v3', {});
+      location.reload();
+    }
+    const nav = e.target.closest('[data-nav-to]');
+    if (nav) goTo(nav.dataset.navTo);
+  });
+
+  // ---------- sidebar ----------
+  const collapse = v => {
+    document.body.classList.toggle('side-collapsed', v);
+    $('#collapseBtn').setAttribute('aria-expanded', !v);
+    save('nq_lab_side', v ? [1] : []);
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 260);
+  };
+  collapse(load('nq_lab_side', []).length > 0);
+  $('#collapseBtn').onclick = () => collapse(!document.body.classList.contains('side-collapsed'));
+  $('#tabMenu').onclick = () => $('#menuBtn').click();
+  $('#tabSearch').onclick = e => { e.stopPropagation(); input.focus(); };
+
+  // ---------- page tracking ----------
+  function onPage(id) {
+    const i = idx(id);
+    if (i >= 0) {
+      recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); save('nq_lab_recent', recent);
+      const today = new Date().toLocaleDateString('en-CA');
+      if (!days.includes(today)) { days.push(today); save('nq_lab_days', days); }
+      const d = $(`.nav-item[data-go="${id}"]`)?.closest('details'); if (d) d.open = true;
+    }
+    $$('[data-nav-to]').forEach(b => b.toggleAttribute('data-on', b.dataset.navTo === id || (b.dataset.navTo === 'lessons' && i >= 0)));
+    renderDynamic();
+  }
+  document.addEventListener('nq:page', e => onPage(e.detail));
+  document.addEventListener('nq:progress', () => renderDynamic());
+  window.addEventListener('hashchange', () => goTo(location.hash.slice(1) || 'home'));
+
+  paintMarks();
+  onPage($('.page.active').id.slice(5));
+})();

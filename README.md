@@ -23,3 +23,15 @@ Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen 
 
 ## Disclaimer
 Educational content only — not financial advice. Always respect prop-firm rules and manage risk carefully.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `index.html` | Page shell and lesson content |
+| `content.js` | Study notes, quizzes, glossary and sources |
+| `app.js` | Navigation, progress and the interactive lesson tools |
+| `platform.js` | Home dashboard, search, bookmarks, calculators |
+| `style.css`, `redesign.css` | Base layout, then themes and visual design |
+
+No build step and no dependencies. Progress is stored in the browser (localStorage).
