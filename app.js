@@ -72,7 +72,7 @@
 
   const cssVar = (n, fb = '#888') => getComputedStyle(document.body).getPropertyValue(n).trim() || fb;
 
-  // ============ 4 THEMES (Ocean / Charcoal / Night Lab / Daylight) ============
+  // ============ 3 THEMES (Institutional Dark / Ocean / Daylight) ============
   function setTheme(t) {
     document.body.setAttribute('data-theme', t);
     document.querySelectorAll('.theme-btn').forEach(b => {
@@ -84,7 +84,7 @@
   let initTheme = 'institutional';
   try { initTheme = localStorage.getItem(K_THEME) || 'institutional'; } catch (e) {}
   document.querySelectorAll('.theme-btn').forEach(b => b.onclick = () => setTheme(b.dataset.setTheme));
-  setTheme(initTheme);
+  setTheme(['institutional', 'synex', 'light'].includes(initTheme) ? initTheme : 'institutional');
 
   // ============ MOBILE DRAWER ============
   const sidebar = document.getElementById('sidebar');
