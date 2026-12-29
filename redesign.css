@@ -13,7 +13,20 @@ body[data-theme="synex"] {
   --success: #2ee6c5; --danger: #f18b98; --info: #78c5ff;
 }
 body[data-theme="obsidian"] { --success: #3fe0bd; --danger: #e5878a; --dim: #8b93a3; }
-body[data-theme="violet"] { --success: #3fe0bd; --danger: #ea8595; --dim: #8b90ab; }
+/* Keep the original storage key for existing theme preferences. */
+body[data-theme="violet"] {
+  --bg: #100507; --sidebar: #1c060b; --surface: #2b0d14; --card: #240c12; --card-2: #19080d;
+  --border: #57212d; --border-strong: #a64051; --fg: #fff5f3; --muted: #e3bec3; --dim: #c4949d;
+  --primary: #ff6376; --primary-soft: rgba(220, 14, 46, .17); --primary-fg: #210208; --accent: #cb092b;
+  --success: #49dfb0; --warning: #ffc56b; --danger: #ff8f86; --info: #93cdff;
+  --shadow: 0 12px 30px rgba(15, 0, 3, .48);
+}
+body[data-theme="violet"] .macro-monitor { --macro-panel: #1e080e; --macro-tile: #2a0c13; }
+body[data-theme="violet"] .theme-btn[aria-pressed="true"] {
+  background: linear-gradient(110deg, #850019, #b50829);
+  border-color: #ff6376;
+  color: #fff;
+}
 body[data-theme="light"] { --success: #047857; --danger: #a8263c; --warning: #92580a; --dim: #55637a; }
 
 body {
