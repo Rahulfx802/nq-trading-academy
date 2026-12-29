@@ -15,17 +15,17 @@ quiz: [['Acceptance is shown by', ['Time and volume at new prices', 'One tick be
 read: ['dalton', 'mind'] });
 
 L('a-overnight', 5, 'Intermediate', ['f-sessions', 'm26'], 'Overnight Inventory', 'Overnight Inventory, Overnight High and Low', {
-what: 'Overnight inventory is an estimate of whether overnight traders are positioned net long or short, judged by where the session traded relative to the prior settlement. Overnight high and low are its extremes.',
+what: 'Overnight inventory is an auction-market heuristic describing trade above or below prior settlement; it does not measure net futures positions (every contract has a long and a short). Overnight high and low are its extremes.',
 how: ['If nearly all overnight trade sat above the prior settlement, inventory is described as net long.', 'At the open, one-sided inventory may be taken off, pushing price back, or it may be supported by new buyers.', 'The overnight extremes are obvious reference prices where orders gather.'],
 why: 'It frames the first minutes of the cash session.',
-math: ['Rough long share = (overnight high − settlement) ÷ (overnight high − overnight low), limited to 0–100%.'],
-eg: 'Settlement 21,000, overnight 20,990–21,150: share = 150 ÷ 160 = 94% above, strongly long.',
+math: ['Share of the overnight PRICE RANGE above settlement (not volume or position share) = (overnight high − settlement) ÷ (overnight high − overnight low), limited to 0–100%.'],
+eg: 'Settlement 21,000, overnight 20,990–21,150: share = 150 ÷ 160 = 94% of the range lies above settlement; actual volume and net trader positions are unknown.',
 nq: 'With wide overnight ranges, the NQ open often tests one extreme early.',
 use: 'Ask: does the open liquidate the inventory or build on it?',
 myth: 'Long inventory does not require a selloff.',
 limits: 'It is inferred from price, not from real positions.',
 fails: 'On strong news days, inventory never corrects.',
-ex: 'Settlement 100, range 95–105. Long share?', ans: '50%, neutral.',
+ex: 'Settlement 100, range 95–105. Share of price range above settlement?', ans: '50%, neutral.',
 quiz: [['Inventory is measured against', ['Prior settlement', 'Last year', 'VIX'], 0, 'Common reference.'], ['It is', ['An estimate', 'Exchange-reported positioning', 'A guarantee'], 0, 'Inferred.']],
 read: ['dalton'] });
 
@@ -33,7 +33,7 @@ L('a-developing', 5, 'Advanced', ['m25'], 'Composites & Naked POC', 'Composite P
 what: 'A composite profile combines several sessions. The developing POC and value area are today’s values as they change. A naked POC is an earlier session’s POC not traded at since.',
 how: ['Composites reveal larger balance areas that one day hides.', 'A migrating developing POC shows value following price; a static one while price moves suggests the move is not yet accepted.', 'Naked POCs are reference prices some traders expect to be revisited.'],
 why: 'Longer context prevents trading a one-day level into a much bigger one.',
-math: ['POC = price with maximum volume.', 'Value area: start at the POC and add the larger neighbouring prices until about 70% of volume is included.'],
+math: ['Volume POC = price with maximum volume; TPO POC = price with most TPOs.', 'Value area: start at the POC and add the larger neighbouring prices until about 70% of volume is included.'],
 eg: 'Price rallies 100 points but developing POC stays at the morning level until 1 PM, then jumps: that is when value moved.',
 nq: 'Roll adjustments change old NQ profile prices.',
 use: 'State the composite period before using it.',
@@ -62,10 +62,10 @@ fig: { type: 'profile', title: 'Illustrative profile: two HVNs, one LVN, a tail'
 
 L('a-avwap', 5, 'Intermediate', ['m4'], 'Anchored VWAP', 'Anchored VWAP', {
 what: 'Anchored VWAP is the volume-weighted average price starting from an event you choose: a swing, a release, the week’s open.',
-how: ['Same formula as VWAP, different start point.', 'It approximates the average price paid since the event.', 'Price above it means buyers since the anchor are on average in profit.'],
+how: ['Same formula as VWAP, different start point.', 'It approximates the average price paid since the event.', 'Price above it means the current price is above the volume-weighted transaction average; actual open buyers’ cost basis and profit are unknown.'],
 why: 'Events reset positioning, and a daily VWAP forgets them.',
 math: ['AVWAP = Σ(price × volume) ÷ Σ volume from the anchor.', '100×10, 102×30, 101×10: (1000+3060+1010) ÷ 50 = 101.4.'],
-eg: 'Anchored at a CPI release, price retests the line two hours later and holds: average post-CPI buyers are defending.',
+eg: 'Anchored at a CPI release, price retests the line two hours later and holds: the level held in this hypothetical example; it does not identify who defended it.',
 nq: 'Useful anchors: 8:30 data, FOMC 2:00, weekly open, earnings of heavyweights.',
 use: 'Choose anchors before seeing whether they “work”.',
 myth: 'It is not support by itself.',
@@ -91,11 +91,11 @@ quiz: [['Delta is', ['Ask volume − bid volume', 'Price change', 'Open interest
 read: ['cmeFaq'], demo: 'footprint' });
 
 L('a-absorb', 5, 'Advanced', ['a-footprint'], 'Absorption & Traps', 'Absorption, Exhaustion and Trapped Traders', {
-what: 'Absorption is aggressive volume met by passive orders without price progress. Exhaustion is aggression drying up. Trapped traders entered a break that failed and must exit.',
+what: 'Absorption is aggressive volume met by passive orders without price progress. Exhaustion is aggression drying up. Trapped traders may have entered a break that failed and may exit; identities and future actions are inferred.',
 how: ['Absorption: large delta, little movement.', 'Exhaustion: each new extreme comes with less volume and delta.', 'Trap: break of a level, heavy entry, quick return; stops fuel the reverse move.'],
 why: 'These describe the moment one side’s effort stops working.',
-math: ['Effort versus result: points moved ÷ delta. A sharp fall in this ratio flags absorption.'],
-eg: '1,500 net buy delta at the high adds 2 points, after 1,500 earlier moved 25. Then price drops below the break: longs are trapped.',
+math: ['Effort versus result: Absolute price move ÷ absolute nonzero delta can be a rough effort/result proxy; normalize by context and skip near-zero delta.'],
+eg: '1,500 net buy delta at the high adds 2 points, after 1,500 earlier moved 25. Then price drops below the break: some breakout buyers may be trapped.',
 nq: 'Most useful at overnight extremes and value edges.',
 use: 'Require the price response, not only the footprint.',
 myth: 'Big volume at a high is not always absorption; it can precede continuation.',
@@ -108,7 +108,7 @@ fig: { type: 'line', title: 'Illustrative absorption: delta climbs, price stalls
 
 L('a-dom', 5, 'Advanced', ['s-depth'], 'DOM & Heatmaps', 'DOM, Heatmaps and Reading Liquidity', {
 what: 'The DOM (depth of market) is a price ladder of resting bids and offers. A heatmap plots that depth through time.',
-how: ['Watch whether size is added, pulled or filled as price approaches.', 'Bright bands show persistent displayed orders.', 'Thin areas allow fast movement.'],
+how: ['Watch whether size is added, pulled or filled as price approaches.', 'Bright bands show persistent displayed orders.', 'Thin displayed areas can allow fast movement, but hidden or replenishing liquidity may intervene.'],
 why: 'It is the closest view of orders before they trade.',
 math: ['Stacking and pulling = change in resting size at a price, excluding fills.'],
 eg: '200 offered at a level: 180 trade and price breaks (real, consumed). Or 200 vanish untouched (pulled).',
