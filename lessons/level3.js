@@ -1,7 +1,7 @@
 /* Level 3: Institutional market structure */
 L('s-breadth', 3, 'Intermediate', ['f-family'], 'Breadth & A/D', 'Market Breadth and the Advance/Decline Line', {
 what: 'Breadth measures how many stocks take part in a move. The Advance/Decline (A/D) line is the running total of advancing minus declining stocks.',
-how: ['Each day or bar, count stocks above and below their prior close and add the difference to the line.', 'A rising index with a rising A/D line is broad participation. A rising index with a falling line is carried by a few large names.', 'Related measures: percentage of stocks above a moving average, new highs minus new lows.'],
+how: ['For the conventional daily A/D line, count stocks above and below their prior close once each day. Intraday net advances can be tracked separately; do not repeatedly add cumulative snapshots to the daily line.', 'A rising index with a rising A/D line is broad participation. A rising index with a falling line is carried by a few large names.', 'Related measures: percentage of stocks above a moving average, new highs minus new lows.'],
 why: 'Narrow advances depend on a handful of stocks and can be fragile.',
 math: ['Net advances = advancers − decliners.', 'A/D line_t = A/D line_t−1 + net advances_t.', 'Breadth ratio = advancers ÷ (advancers + decliners).'],
 eg: 'Index up 0.8% with 35 Nasdaq-100 advancers and 65 decliners: the gain is concentrated.',
@@ -16,7 +16,7 @@ read: ['nasdaqidx'], demo: 'internals' });
 
 L('s-tick', 3, 'Intermediate', ['s-breadth'], 'TICK, TRIN, Volume', 'NYSE and Nasdaq TICK, TRIN and Up/Down Volume', {
 what: 'TICK is the number of stocks whose last trade was higher minus those whose last trade was lower, right now. TRIN (Arms Index) compares the advance/decline ratio with the up/down volume ratio.',
-how: ['NYSE TICK and Nasdaq TICK are separate, with different typical ranges.', 'Extreme TICK readings show many stocks being hit in the same instant, often by basket programs.', 'Up volume minus down volume shows where the shares are actually trading.'],
+how: ['NYSE TICK and Nasdaq TICK are separate, with different typical ranges.', 'Extreme TICK readings show many stocks being hit in the same instant, often by basket programs.', 'Up/down volume usually sums volume in advancing versus declining issues, rather than identifying trade aggressors.'],
 why: 'They describe what the stocks underneath the future are doing this minute.',
 math: ['TICK = upticking issues − downticking issues.', 'TRIN = (advancers ÷ decliners) ÷ (up volume ÷ down volume).', 'TRIN above 1: declining stocks get more volume per stock than advancers.'],
 eg: 'Advancers 2,000, decliners 1,000, up volume 1.5bn, down volume 1.5bn: TRIN = 2.0 despite more advancers.',
@@ -47,14 +47,14 @@ fig: { type: 'bars', title: 'Example: one day, five stocks (% return)', data: [[
 
 L('s-accum', 3, 'Advanced', ['m24'], 'Accumulation', 'Institutional Accumulation and Distribution', {
 what: 'Accumulation is building a large position over time; distribution is reducing one. Large orders are usually split to limit market impact.',
-how: ['Execution algorithms slice orders by time, volume (VWAP) or participation rate.', 'Clues include repeated defence of a price area, high volume with little progress, and closes near the high or low of the range.', 'Ownership filings (Form 13F) confirm holdings only weeks after quarter end.'],
+how: ['Execution algorithms slice orders by time, volume (VWAP) or participation rate.', 'Clues include repeated defence of a price area, high volume with little progress, and closes near the high or low of the range.', 'Form 13F is a delayed snapshot of certain reportable long holdings, not the complete institutional book.'],
 why: 'Large persistent flow can shape a range or a trend.',
 math: ['Money flow multiplier = ((C − L) − (H − C)) ÷ (H − L).', 'Money flow volume = multiplier × volume; the A/D (accumulation) line is its running total.'],
-eg: 'High 110, low 100, close 108: multiplier +0.6, so 60% of the volume is counted as accumulation.',
+eg: 'High 110, low 100, close 108: multiplier +0.6, so the indicator assigns +0.6 × volume as money-flow volume; this is not actual institutional buying.',
 nq: 'Index futures flow mixes hedging, speculation and arbitrage, so intent is hard to read.',
 use: 'Treat it as a hypothesis: note the area, then require acceptance above or below.',
 myth: 'High volume does not reveal whether institutions bought or sold; every trade has both.',
-limits: 'No public feed labels trades as institutional.',
+limits: 'Public depth and prints do not reliably identify the beneficial owner or motivation.',
 fails: 'A range that looks like accumulation can resolve downward.',
 ex: 'High 50, low 40, close 41, volume 1,000. Money flow volume?', ans: 'Multiplier −0.8, so −800.',
 quiz: [['13F filings are', ['Real time', 'Delayed quarterly snapshots', 'Daily'], 1, 'Due 45 days after quarter end.'], ['A close near the low gives a multiplier that is', ['Positive', 'Negative', 'Zero'], 1, 'Distribution side.']],
@@ -65,7 +65,7 @@ what: 'Resting liquidity is unfilled limit orders waiting in the book. Depth is 
 how: ['The exchange book updates as orders are added, changed, cancelled and filled.', 'Orders at a price are usually filled in time priority for CME equity index futures.', 'When the displayed part of an iceberg fills, another slice appears, so traded volume exceeds what was shown.'],
 why: 'What you see is only part of what will trade.',
 math: ['Book imbalance = (bid size − ask size) ÷ (bid size + ask size).', 'Refill clue: volume traded at a price much larger than the maximum displayed there.'],
-eg: '5 lots displayed, 80 traded, price does not move: hidden or replenishing sellers are likely.',
+eg: '5 lots offered, 80 bought at the offer with no price progress: replenishing or hidden sellers are one possible explanation.',
 nq: 'NQ’s displayed depth per level is thin compared with ES, so it moves through levels faster.',
 use: 'Watch what happens when price arrives, not where large orders sit beforehand.',
 myth: 'A large resting order is not a guaranteed wall.',
@@ -77,7 +77,7 @@ read: ['cmeFaq'], demo: 'book' });
 
 L('s-auctions', 3, 'Advanced', ['f-sessions'], 'Open & MOC Imbalances', 'Opening Auction and Market-on-Close Imbalances', {
 what: 'An auction imbalance is the excess of buy or sell interest that cannot be paired at the current reference price before a stock exchange auction.',
-how: ['Exchanges publish paired shares, imbalance side and size and an indicative price, so others can offer the other side.', 'Nasdaq publishes from 9:25 for the open and 3:50 for the close; NYSE closing order entry cuts off at 3:50.', 'Index rebalances, expirations and month-end create very large closing flows.'],
+how: ['Exchanges publish paired shares, imbalance side and size and an indicative price, so others can offer the other side.', 'Nasdaq publishes from 9:25 for the open and 3:50 for the close; NYSE general MOC/LOC order-entry cutoff is 3:50 ET, with exceptions for offsetting significant imbalances.', 'Index rebalances, expirations and month-end create very large closing flows.'],
 why: 'Big imbalances can move index heavyweights, and so NQ, in minutes.',
 math: ['Imbalance = buy interest − sell interest at the reference price.', 'Relative size = imbalance value ÷ typical closing auction value.'],
 eg: 'A $2bn net buy imbalance when $0.5bn is typical is four times normal and worth noting.',

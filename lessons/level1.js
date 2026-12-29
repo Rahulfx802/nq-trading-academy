@@ -1,9 +1,9 @@
 /* Level 1: Market foundations */
 L('f-products', 1, 'Beginner', [], 'Futures, Stocks, ETFs', 'Futures vs Stocks vs ETFs', {
-what: 'A stock is part-ownership of one company. An ETF is a fund share that trades like a stock and holds a basket. A futures contract is an exchange-traded agreement whose value follows an underlying price and is settled in cash or delivery on a set date.',
-how: ['A stock or ETF buyer pays for the asset (or borrows part of it on margin) and can hold it indefinitely. Dividends go to the holder.', 'A futures trader posts a performance bond, not the price. Gains and losses move between accounts every day (mark-to-market). The contract expires, so a long-term holder has to roll it.', 'Every futures trade has a long and a short. Selling first is as simple as buying first, with no share borrowing.'],
+what: 'A stock is part-ownership of one company. An ETF is a fund share that trades like a stock and typically holds a basket of assets or tracks a strategy. A futures contract is an exchange-traded agreement whose value follows an underlying price and is settled in cash or delivery on a set date.',
+how: ['A stock or ETF buyer pays for the asset (or borrows part of it on margin) and can hold it indefinitely. Distributions, if any, go to eligible holders.', 'A futures trader posts a performance bond, not the price. Gains and losses move between accounts every day (mark-to-market). The contract expires, so a long-term holder has to roll it.', 'Every futures trade has a long and a short. Selling first is as simple as buying first, with no share borrowing.'],
 why: 'The product decides your capital need, leverage, trading hours, costs and what happens if you do nothing.',
-math: ['Stock or ETF profit = (exit − entry) × shares.', 'Futures profit = (exit − entry) × multiplier × contracts.', 'Notional value = price × multiplier. MNQ at 21,000 = 21,000 × $2 = $42,000.'],
+math: ['Long stock or ETF price P/L = (exit − entry) × shares, before distributions and costs.', 'Long futures P/L = (exit − entry) × multiplier × contracts; reverse the sign for shorts.', 'Notional value = price × multiplier. MNQ at 21,000 = 21,000 × $2 = $42,000.'],
 eg: 'To get about $42,000 of Nasdaq-100 exposure you could pay roughly $42,000 for a Nasdaq-100 ETF, or post margin for one MNQ. A 1% index move is about $420 either way, but the futures account is far smaller, so the percentage swing on it is far larger.',
 nq: 'NQ and MNQ are futures on the Nasdaq-100. QQQ is the best-known ETF on the same index, at a very different price scale.',
 use: 'Active traders use futures for long hours, easy shorting and capital efficiency. Longer-term investors usually use ETFs.',
@@ -47,12 +47,12 @@ quiz: [['Falling below maintenance margin causes', ['A margin call or liquidatio
 read: ['cmeSpec', 'cmeFaq'], demo: 'margin' });
 
 L('f-basis', 1, 'Intermediate', ['f-family'], 'Basis & Fair Value', 'Basis, Fair Value, Contango and Backwardation', {
-what: 'Basis is futures price minus spot index. Fair value is the basis justified by the cost of carrying the basket until expiry. A future above spot trades at a premium, below it at a discount.',
-how: ['Holding the stocks ties up cash that could earn interest, and pays dividends. Buying the future instead earns the interest but gives up the dividends.', 'If futures stray far from fair value, arbitrage desks sell the expensive side and buy the cheap side, pulling them back.', 'When later-dated futures are priced above nearer ones the curve is in contango. The reverse is backwardation. For equity indices, interest above dividend yield normally produces contango.'],
+what: 'Basis is futures price minus spot index. Fair value is the futures price justified by the cost of carrying the basket until expiry. A future above spot trades at a premium, below it at a discount.',
+how: ['Holding the stocks ties up cash that could earn interest, and pays dividends. Buying the future frees capital that may earn interest, but gives up the dividends; the future itself pays no interest.', 'If futures stray far from fair value, arbitrage desks sell the expensive side and buy the cheap side, pulling them back.', 'When later-dated futures are priced above nearer ones the curve is in contango. The reverse is backwardation. For equity indices, interest above dividend yield normally produces contango.'],
 why: 'It explains why NQ and the Nasdaq-100 show different numbers, and why levels must be converted before use.',
 math: ['F ≈ S × (1 + (r − q) × days ÷ 360), with r the financing rate and q the dividend yield.', 'S = 21,000, r = 4.2%, q = 0.6%, 80 days: F ≈ 21,000 × 1.008 = 21,168.', 'Premium above fair value = actual futures − F.'],
 eg: 'If NQ trades at 21,200 while fair value is 21,168, it is 32 points rich. Before 9:30, “futures up” in the news usually means relative to fair value and the prior close.',
-nq: 'The basis shrinks toward zero at expiry, so a converted options or index level drifts over the quarter.',
+nq: 'The basis converges toward zero against the contract’s final settlement index at expiry, so a converted options or index level drifts over the quarter.',
 use: 'Recalculate NQ-minus-NDX each morning and apply it to index-based levels.',
 myth: 'A futures premium is not a bullish forecast. It is mostly interest minus dividends.',
 limits: 'The simple formula ignores dividend timing, funding spreads and taxes.',
@@ -63,7 +63,7 @@ read: ['cmeSpec', 'sofr'], demo: 'fair' });
 
 L('f-sessions', 1, 'Beginner', ['f-family'], 'Sessions, Open & Close', 'Globex Sessions, Cash Open and Closing Auction', {
 what: 'Index futures trade on CME Globex almost around the clock from Sunday evening to Friday afternoon, with a daily one-hour break. Regular trading hours (RTH) are the 9:30 AM–4:00 PM ET stock market session; the rest is the overnight session.',
-how: ['Globex opens at 6:00 PM ET and halts 5:00–6:00 PM ET. Asia and Europe trade during the US night.', 'At 9:30 the stock exchanges run opening auctions: orders collected beforehand are matched at one price. Nasdaq publishes imbalance data from 9:25 and stops market-on-open entry at 9:28.', 'At the close, Nasdaq publishes imbalances from 3:50, stops market-on-close orders at 3:55 and limit-on-close at 3:58. NYSE stops market-on-close at 3:50.'],
+how: ['Globex opens at 6:00 PM ET and halts 5:00–6:00 PM ET. Asia and Europe trade during the US night.', 'At 9:30 the stock exchanges run opening auctions: orders collected beforehand are matched at one price. Nasdaq publishes imbalance data from 9:25 ; order-entry and cancellation deadlines vary by order type and exchange rule.', 'Nasdaq begins closing imbalance dissemination at 3:50 ET. NYSE’s general MOC/LOC cutoff is 3:50 ET with exceptions for offsetting significant imbalances. Consult current exchange rules.'],
 why: 'Participation and liquidity differ by hour, so the same pattern can mean different things.',
 math: ['IST = ET + 10 h 30 m in US winter, + 9 h 30 m in US summer.', 'Overnight range = overnight high − overnight low.'],
 eg: 'In winter the cash open is 8:00 PM IST and the close 2:30 AM IST. The daily halt is 3:30–4:30 AM IST.',
@@ -79,7 +79,7 @@ fig: { type: 'flow', title: 'One trading day (ET)', steps: ['6:00 PM Globex open
 
 L('f-roll', 1, 'Intermediate', ['f-basis'], 'Rollover & Settlement', 'Rollover, Continuous Contracts and Settlement', {
 what: 'Rollover is moving from the expiring contract to the next. A continuous contract is a charting series that stitches contracts together. Settlement is the official price used to mark or close positions.',
-how: ['Liquidity migrates to the next quarter in the days before expiry. Traders roll by trading the calendar spread or closing one and opening the other.', 'The new contract trades at a different price because it carries more time of basis. Unadjusted series show a jump; back-adjusted series shift old prices to remove it.', 'Expiring equity index futures settle in cash to a Special Opening Quotation on the third Friday, calculated from each stock’s opening price. CME also publishes a daily fixing price from the last 30 seconds before 3:00 PM CT, which anchors price limits.'],
+how: ['Liquidity migrates to the next quarter in the days before expiry. Traders roll by trading the calendar spread or closing one and opening the other.', 'The new contract trades at a different price because it carries more time of basis. Unadjusted series show a jump; back-adjusted series shift old prices to remove it.', 'Expiring equity index futures settle in cash to a Special Opening Quotation on the third Friday, calculated from each stock’s opening price. CME also calculates a lead-month fixing from the 30-second VWAP ending at 3:00 PM CT, which anchors price limits; daily settlement is a separate exchange procedure.'],
 why: 'Old levels, indicators and backtests can be wrong if the roll is handled badly.',
 math: ['Roll gap = new contract price − old contract price at the same moment.', 'Difference back-adjustment: adjusted old price = old price + roll gap.'],
 eg: 'March trades 21,000 and June 21,210: the gap is 210. A support level of 20,800 on March is about 21,010 in June terms.',
@@ -94,7 +94,7 @@ read: ['cmeSpec', 'settle'] });
 
 L('f-limits', 1, 'Intermediate', ['f-sessions'], 'Halts & Price Limits', 'Circuit Breakers and Price Limits', {
 what: 'Price limits are the furthest a futures contract may trade from a reference price. Circuit breakers are market-wide halts triggered by large index falls.',
-how: ['Overnight (5:00 PM to 8:30 AM CT), US equity index futures are limited to 7% up or down from the reference fixing.', 'During the day (8:30 AM to 2:25 PM CT) there are downside limits of 7%, 13% and 20%. From 2:25 to 3:00 PM CT only the 20% limit applies.', 'The stock market-wide breakers are based on the S&P 500: Level 1 (7%) and Level 2 (13%) pause trading for 15 minutes if hit before 3:25 PM ET; Level 3 (20%) ends the day.'],
+how: ['Overnight (5:00 PM to 8:30 AM CT), US equity index futures are limited to 7% up or down from the reference fixing.', 'During the day (8:30 AM to 2:25 PM CT) there are downside limits of 7%, 13% and 20%. From 2:25 to 3:00 PM CT only the 20% limit applies. From 3:00 to 4:00 PM CT the ±7% band resumes, subject to the 20% downside floor.', 'The stock market-wide breakers are based on the S&P 500: Level 1 (7%) and Level 2 (13%) pause trading for 15 minutes if hit before 3:25 PM ET; Level 3 (20%) ends the day.'],
 why: 'At a limit you may be unable to exit at any price you expect.',
 math: ['Limit down price = reference × (1 − limit %).', 'Reference 21,000: overnight band 19,530 to 22,470.'],
 eg: 'With a reference of 20,000 the day-session levels are 18,600, 17,400 and 16,000.',
@@ -109,15 +109,15 @@ read: ['limits'] });
 
 L('f-liquidity', 1, 'Beginner', ['f-family'], 'Liquidity & Orders', 'Liquidity, Spreads, Slippage and Order Types', {
 what: 'Liquidity is how much can trade without moving price much. The bid-ask spread is the gap between the best buy and sell quotes. Slippage is the difference between expected and actual fill.',
-how: ['A limit order states the worst price you accept and waits in the book. It may never fill.', 'A market order takes the best available prices until complete. It fills but the price is not guaranteed.', 'A stop order sleeps until a trigger price trades, then becomes a market order (or a limit order for a stop-limit, which can be skipped over). CME also applies price protection bands to some order types.'],
+how: ['A limit order states the worst price you accept and may execute immediately if marketable, or rest in the book. It may never fill.', 'A market order takes the best available prices until complete. Neither exact fill price nor complete execution is guaranteed, especially with exchange protections.', 'A stop order sleeps until a trigger price trades, then becomes a market-style order (CME stop-with-protection uses a price band) or a limit order for a stop-limit, which can remain unfilled.'],
 why: 'Costs you cannot see on a chart come from here, and they decide whether a small edge survives.',
-math: ['Spread cost ≈ spread × multiplier for a round trip that crosses it twice on average half each side.', 'Average fill = Σ(price × quantity) ÷ total quantity.', 'Slippage = average fill − expected price (for a buy).'],
-eg: 'Buy 10: book offers 4 at 100.25, 3 at 100.50, 5 at 100.75. Average = 100.475, which is 0.225 worse than the best offer.',
+math: ['Round-trip spread cost ≈ one full spread × multiplier × contracts, assuming unchanged midprice and crossing half the spread on each side.', 'Average fill = Σ(price × quantity) ÷ total quantity.', 'Slippage = average fill − expected price (for a buy).'],
+eg: 'Buy 10: book offers 4 at 100.25, 3 at 100.50, 5 at 100.75. Fill 4, 3 and only 3 of the remaining 5 lots: average = (4×100.25 + 3×100.50 + 3×100.75) ÷ 10 = 100.475, 0.225 worse than the best offer.',
 nq: 'Liquidity thins around major releases and overnight, so MNQ and NQ stops can slip several points.',
 use: 'Use limits when patient, stops for protection, and count slippage in every backtest.',
 myth: 'A stop price is not a fill price.',
 limits: 'Visible depth can be cancelled, and hidden orders are not shown.',
 fails: 'During gaps and news spikes, fills can be far from the trigger.',
 ex: 'Sell stop at 21,000 fills at 20,995.50 on 2 MNQ. Slippage in dollars?', ans: '4.5 points × $2 × 2 = $18.',
-quiz: [['Which guarantees price but not fill?', ['Market', 'Limit', 'Stop'], 1, 'Limit orders.'], ['A triggered stop-market', ['Can fill worse than the stop', 'Fills exactly at the stop', 'Is cancelled'], 0, 'It becomes a market order.']],
+quiz: [['Which guarantees price but not fill?', ['Market', 'Limit', 'Stop'], 1, 'Limit orders.'], ['A triggered stop-market', ['Can fill worse than the stop', 'Fills exactly at the stop', 'Is cancelled'], 0, 'A stop with protection may also leave unfilled quantity.']],
 read: ['cmeFaq'], demo: 'book' });

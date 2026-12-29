@@ -1,7 +1,7 @@
 /* Level 6: Professional trading and statistics */
 L('p-expectancy', 6, 'Intermediate', ['m27'], 'R & Expectancy', 'R-Multiples, Expectancy and Win Rate', {
 what: 'R is the money you planned to risk on a trade. An R-multiple is the result divided by R. Expectancy is the average result per trade. Win rate is the share of winners.',
-how: ['A trade risking $50 that makes $100 is +2R; a full stop is −1R.', 'Expectancy combines how often you win with how much you win and lose.', 'A high win rate with large losses can lose money; a low one with large winners can make it.'],
+how: ['A trade initially risking $50 that makes $100 is +2R; an exact stop fill before costs is −1R, but gaps or slippage can exceed it.', 'Expectancy combines how often you win with how much you win and lose.', 'A high win rate with large losses can lose money; a low one with large winners can make it.'],
 why: 'It makes trades of different sizes comparable.',
 math: ['R-multiple = profit ÷ planned risk.', 'Expectancy (R) = win% × average win R − loss% × average loss R.', 'Break-even win rate = 1 ÷ (1 + reward-to-risk).'],
 eg: '40% winners at +2R, 60% losers at −1R: 0.8 − 0.6 = +0.2R per trade, before costs.',
@@ -9,7 +9,7 @@ nq: 'With a fixed dollar R, vary MNQ contracts to fit the stop width.',
 use: 'Track expectancy per setup, not only overall.',
 myth: '“90% win rate” says nothing without the size of losses.',
 limits: 'It is a sample average, not a promise.',
-fails: 'Moving stops makes R meaningless.',
+fails: 'Keep initial planned risk as the denominator even if stops move; document changes and actual losses.',
 ex: 'Win 70% at +0.5R, lose 30% at −1R. Expectancy?', ans: '0.35 − 0.30 = +0.05R: thin; costs may erase it.',
 quiz: [['Break-even win rate at 2:1 reward is', ['33%', '50%', '67%'], 0, '1 ÷ 3.'], ['Risk $40, lose $40. R?', ['−1R', '+1R', '−40R'], 0, 'One unit.']],
 read: ['vtharp'], demo: 'stats' });
@@ -23,7 +23,7 @@ eg: 'Wins 3,000, losses 2,000: PF 1.5. Equity 10,000 → 11,500 → 9,775: drawd
 nq: 'Check whether your firm trails drawdown intraday or end of day; the rule changes outcomes.',
 use: 'Set a personal stop well inside the firm’s limit.',
 myth: 'A very high PF on a few trades is usually luck.',
-limits: 'Historical maximum drawdown understates what can happen next.',
+limits: 'Historical maximum drawdown is not an upper bound on future drawdown.',
 fails: 'One outlier can make PF look strong.',
 ex: 'Peak 5,000, trough 4,200. Drawdown?', ans: '16%.',
 quiz: [['PF of 0.8 means', ['Losing', 'Winning', 'Break-even'], 0, 'Losses exceed profits.'], ['After −50% you need', ['+50%', '+100%', '+25%'], 1, 'Double.']],
@@ -31,9 +31,9 @@ read: ['vtharp'], demo: 'stats' });
 
 L('p-ratios', 6, 'Advanced', ['p-pf'], 'Sharpe & Sortino', 'Sharpe and Sortino Ratios', {
 what: 'Sharpe measures excess return per unit of total volatility. Sortino counts only downside deviation.',
-how: ['Compute on returns over equal periods, such as daily.', 'Annualise daily ratios by √252.', 'Sortino uses returns below a target, often zero.'],
+how: ['Compute on returns over equal periods, such as daily.', 'Under independent, identically distributed daily returns, √252 is a common annualization convention; autocorrelation changes the scaling.', 'Sortino uses returns below a target, often zero.'],
 why: 'The same profit with less variation is easier to scale and survive.',
-math: ['Sharpe = (mean return − risk-free) ÷ standard deviation × √252.', 'Sortino = (mean − target) ÷ √(mean of min(0, r − target)²) × √252.'],
+math: ['Sharpe = (mean return − risk-free) ÷ standard deviation of period excess returns × √252 (assuming independent daily returns).', 'Sortino = (mean − target) ÷ √(mean of min(0, r − target)²) × √252.'],
 eg: 'Daily mean 0.10%, stdev 1.0%, risk-free ignored: Sharpe = 0.1 × 15.87 = 1.59.',
 nq: 'Use daily account returns, including no-trade days if part of the plan.',
 use: 'Compare versions of one system over the same period.',
@@ -45,16 +45,16 @@ quiz: [['Daily Sharpe is annualised by', ['√252', '252', '12'], 0, 'Square-roo
 read: ['sharpe'], demo: 'stats' });
 
 L('p-ruin', 6, 'Advanced', ['p-expectancy'], 'Risk of Ruin', 'Risk of Ruin and Position Risk', {
-what: 'Risk of ruin is the chance of losing a set amount of capital before recovering, given your edge and risk per trade.',
-how: ['It falls with a larger edge and more risk units; it rises fast with bigger bets.', 'With no edge and enough trades, ruin becomes near certain.', 'For a prop account, “ruin” is hitting the maximum loss limit, not zero.'],
+what: 'Risk of ruin is the probability of reaching a specified loss boundary over a stated horizon under a stated model.',
+how: ['It falls with a larger edge and more risk units; it rises fast with bigger bets.', 'For an unlimited-horizon symmetric fixed-stake random walk with a finite starting bankroll and no upper stopping boundary, ruin is certain when p ≤ 0.5.', 'For a prop account, “ruin” is hitting the maximum loss limit, not zero.'],
 why: 'Position size, not entries, usually decides survival.',
-math: ['Even-money bets with win probability p > 0.5 and N units of capital: ruin ≈ (q ÷ p)^N, q = 1 − p.', 'p = 0.55: 10 units → 13%; 20 units → 1.8%.', 'Losing streak of k has probability q^k at any given start.'],
+math: ['Unlimited-horizon independent fixed-size even-money bets, no upper boundary, p > 0.5, N whole units above a fixed loss floor: ruin = (q ÷ p)^N, q = 1 − p.', 'p = 0.55: 10 units → 13%; 20 units → 1.8%.', 'Losing streak of k has probability q^k at any given start.'],
 eg: '$2,000 loss limit: risking $400 gives 5 units (ruin ≈ 37% at p = 0.55); $100 gives 20 units (≈ 1.8%).',
 nq: 'MNQ allows small units; use them.',
 use: 'Choose risk per trade so a normal losing streak is survivable.',
 myth: 'A winning strategy can still be ruined by size.',
 limits: 'The formula assumes independent, equal bets and a constant edge.',
-fails: 'Losses cluster and edges decay, so real risk is higher.',
+fails: 'Loss clustering, fees, trailing floors and edge changes can make actual risk higher or lower than this model.',
 ex: 'p = 0.6, 5 units. Ruin?', ans: '(0.4/0.6)^5 ≈ 13%.',
 quiz: [['Doubling risk per trade does what to units?', ['Halves them', 'Doubles them', 'Nothing'], 0, 'Fewer units.'], ['With no edge, long-run ruin is', ['Very likely', 'Impossible', 'Zero'], 0, 'Random walk.']],
 read: ['ruin'], demo: 'ruin' });
@@ -63,7 +63,7 @@ L('p-excursion', 6, 'Intermediate', ['p-expectancy'], 'MAE & MFE', 'Maximum Adve
 what: 'MAE is the worst move against you during a trade. MFE is the best move in your favour.',
 how: ['Log both for every trade in points or R.', 'Compare winners’ MAE with your stop: if winners rarely go past 0.6R against, the stop may be wider than needed.', 'Compare MFE with exits to see what is left behind.'],
 why: 'It improves stops and targets with evidence.',
-math: ['Long: MAE = entry − lowest price; MFE = highest price − entry.', 'Capture ratio = realized profit ÷ MFE.'],
+math: ['Long: MAE = max(0, entry − lowest price while open); MFE = max(0, highest price while open − entry). Reverse direction for shorts.', 'Capture ratio = realized profit ÷ MFE, using matching units; undefined when MFE = 0.'],
 eg: 'Entry 21,000, low 20,985, high 21,060, exit 21,030: MAE 15, MFE 60, captured 50%.',
 nq: 'Record in points and also relative to that day’s range.',
 use: 'Test any change on new data before adopting it.',
@@ -79,7 +79,7 @@ what: 'Monte Carlo repeats your results in many random orders or samples to show
 how: ['Take your list of R results.', 'Draw trades at random with replacement to make thousands of sequences.', 'Record ending result and maximum drawdown of each, then read percentiles.'],
 why: 'Your one historical order is only one of many possible.',
 math: ['95th percentile drawdown = the value only 5% of simulated paths exceed.'],
-eg: 'Historical drawdown 6R, simulation median 7R and 95th percentile 13R: plan for 13R.',
+eg: 'Historical drawdown 6R, simulation median 7R and 95th percentile 13R: 13R is the model’s estimated 95th-percentile drawdown, not a guaranteed bound.',
 nq: 'Convert R to dollars and compare with your prop limit.',
 use: 'Size so the bad percentile still survives.',
 myth: 'More simulations do not create more information than your sample holds.',
@@ -105,10 +105,10 @@ quiz: [['Out-of-sample data is', ['Not used to design rules', 'The best trades',
 read: ['overfit'] });
 
 L('p-sample', 6, 'Advanced', ['p-testing'], 'Sample & Significance', 'Sample Size and Statistical Significance', {
-what: 'Sample size is the number of independent observations. Significance asks whether a result is larger than chance could plausibly produce.',
+what: 'Sample size is the number of observations; dependence reduces effective information relative to an independent sample. Significance asks whether a result is larger than chance could plausibly produce.',
 how: ['Uncertainty shrinks with the square root of the number of trades.', 'Compute a standard error and a confidence interval.', 'Testing many ideas makes some look significant by luck.'],
 why: 'Twenty good trades prove very little.',
-math: ['SE of mean = s ÷ √n.', 't = mean ÷ SE.', 'Win-rate 95% interval ≈ p ± 1.96·√(p(1−p)/n). p = 0.55, n = 50: 41% to 69%. n = 1,000: 52% to 58%.'],
+math: ['SE of mean = s ÷ √n.', 't = (sample mean − hypothesized mean) ÷ SE.', 'Approximate normal win-rate 95% interval (independent observations, adequate successes and failures; prefer Wilson for small/extreme samples) ≈ p ± 1.96·√(p(1−p)/n). p = 0.55, n = 50: 41% to 69%. n = 1,000: 52% to 58%.'],
 eg: 'Mean +0.2R, s 1.5R, n 100: SE 0.15, t = 1.33: not convincing.',
 nq: 'Trades in the same day or move are not independent.',
 use: 'Report the interval, not only the point estimate.',
@@ -116,7 +116,7 @@ myth: 'Statistically significant does not mean large or durable.',
 limits: 'Trading returns are fat-tailed and regimes shift, weakening textbook tests.',
 fails: 'Choosing the test after seeing results.',
 ex: 'How many times more trades to halve uncertainty?', ans: 'Four times.',
-quiz: [['SE falls with', ['√n', 'n²', 'Win size'], 0, 'Square root.'], ['An interval including 50% means', ['An edge in win rate is not shown', 'Proven edge', 'No trades'], 0, 'Chance fits.']],
+quiz: [['SE falls with', ['√n', 'n²', 'Win size'], 0, 'Square root.'], ['An interval including 50% means', ['A departure from 50% is not established by this interval', 'Proven edge', 'No trades'], 0, 'An interval including 50% does not establish a win-rate difference from 50%; profitability also depends on payoff and costs.']],
 read: ['nist'] });
 
 L('p-overfit', 6, 'Advanced', ['p-sample'], 'Overfitting', 'Overfitting and Curve Fitting', {
@@ -166,7 +166,7 @@ read: ['vtharp'] });
 
 L('p-biases', 6, 'Beginner', ['m27'], 'Psychology & Biases', 'Trading Psychology, Biases, Revenge and Overtrading', {
 what: 'Cognitive biases are predictable errors in judgment. Revenge trading is trading to win back a loss. Overtrading is taking trades outside the plan or beyond capacity.',
-how: ['Loss aversion: holding losers, cutting winners.', 'Confirmation, recency and hindsight bias distort what you see and remember.', 'A loss creates urgency, urgency lowers standards, standards cause more losses.'],
+how: ['Loss aversion: losses loom larger than equivalent gains; selling winners early and holding losers is the related disposition effect.', 'Confirmation, recency and hindsight bias distort what you see and remember.', 'A loss creates urgency, urgency lowers standards, standards cause more losses.'],
 why: 'A tested edge is useless if it is not followed.',
 math: ['Track rule-following: trades that met all rules ÷ all trades.', 'Compare expectancy of planned versus unplanned trades.'],
 eg: 'Planned trades +0.2R, unplanned −0.6R: the leak is discipline, not the setup.',
