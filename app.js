@@ -591,44 +591,12 @@
   }
   document.getElementById('quizReset').onclick = () => { qAns = {}; renderQuiz(); }; renderQuiz();
 
-  function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); renderQuotes(); }
+  function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); }
 
-  // ============ LIVE QUOTES (TradingView widget) ============
-  function renderQuotes() {
-    const box = document.getElementById('liveQuotes');
-    if (!box || !box.offsetParent) return; // only while the roadmap is visible
-    const tone = document.body.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-    if (box.dataset.tone === tone) return;
-    box.dataset.tone = tone;
-    box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>' +
-      '<div class="xs muted"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Quotes by TradingView</a></div></div>';
-    const sym = (name, displayName) => ({ name, displayName });
-    const s = document.createElement('script');
-    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
-    s.async = true;
-    s.textContent = JSON.stringify({
-      width: '100%', height: 340, colorTheme: tone, isTransparent: true, locale: 'en', showSymbolLogo: true,
-      symbolsGroups: [
-        { name: 'Macro & Rates', symbols: [
-          sym('TVC:US02Y', 'US 2Y Treasury Yield'),
-          sym('TVC:US10Y', 'US 10Y Treasury Yield'),
-          sym('TVC:DXY', 'US Dollar Index (DXY)'),
-          sym('FX:USDJPY', 'USD / JPY'),
-          sym('CBOE:VIX', 'VIX · S&P 500 Volatility'),
-          sym('CBOE:VXN', 'VXN · Nasdaq 100 Volatility'),
-          sym('FRED:DFF', 'Effective Fed Funds Rate')
-        ] }
-      ]
-    });
-    s.onerror = () => { delete box.dataset.tone; box.style.minHeight = '0'; box.innerHTML = '<p class="small muted">Live prices could not load. Check your connection or ad blocker, then tap Refresh.</p>'; };
-    box.firstChild.appendChild(s);
-  }
-  document.getElementById('refreshBtn').onclick = () => location.reload();
   window.addEventListener('resize', redrawAll);
 
   const hash = (location.hash || '').replace('#', '');
   if (hash) goTo(hash);
-  renderQuotes();
 })();
 
 // ============ "How to use" file icon on every concept ============
