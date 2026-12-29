@@ -11,11 +11,14 @@
     glossary: ['When you encounter a term you cannot explain in your own words.', 'Definition and linked lesson.', 'Use the definition as a starting point; follow the link for mechanics and examples.', 'Find basis, then explain the futures–cash difference.'],
     resources: ['When you want to verify a statistic or study a topic in more depth.', 'Primary-source links, reference books and release dates.', 'Prefer official methodology and dated observations; distinguish a source from an interpretation.', 'Check the Treasury source for the latest published yield.'],
     mylearning: ['At the end of each study session or at the start of a weekly review.', 'Completion, quiz performance, notes, bookmarks, goals and backups.', 'Focus on weak topics, not just completion percentages. Progress is stored on this browser; export a backup periodically.', 'Revisit a low-scoring quiz, then export your progress.'],
-    flashcards: ['For short daily active-recall practice after studying a lesson.', 'Question, due count, category filters and answer reveal.', 'Think of an answer first, then Show answer. Again/Hard schedule earlier review; Good/Easy schedule later. Ratings appear after reveal. Reset flashcards clears only card scheduling/history; undo restores the last reset.', 'Try explaining 1 basis point before revealing the answer. Rate honestly, not by guessing.'],
+    flashcards: ['For short daily active-recall practice after studying a lesson.', 'Question, due count, category filters and answer reveal.', 'Think of an answer first, then Show answer. Again/Hard schedule earlier review; Good/Easy schedule later. Ratings become available after reveal. Reset review history clears the log only. Reset card clears the mistaken card’s rating; Reset flashcard progress clears all flashcard ratings and history. Undo restores the most recent reset.', 'Try explaining 1 basis point before revealing the answer. Rate honestly, not by guessing.'],
     visuallab: ['When a graph or mechanism in a lesson is difficult to picture.', 'Sliders, axes, simulated paths and chart legends.', 'Change one variable at a time. Simulated data illustrates mechanics, not current market conditions or guaranteed outcomes.', 'Raise the yield slider and observe what happens to bond price.'],
     formulas: ['When solving a numerical exercise or checking a calculator.', 'Formula, variable definitions, units, worked example and source.', 'Use matching units and reproduce the worked example before substituting new inputs.', 'Convert 0.25 percentage points into 25 basis points before using a spread formula.']
   };
   const macro = {
+    'Index futures':['Before US equity sessions and macro events.','NQ and ES prices, daily and selected-period moves.','Compare percentage moves, not point changes; contracts roll and quotes can be delayed.','Compare NQ and ES weekly percentage changes.'],
+    'Index leaders · top five by weight':['When studying index concentration.','Latest prices and dated weight ranks for the top five names in each index.','Overlapping companies appear once; the ranks are dated, not real-time holdings.','Compare the weekly moves of the shared four names.'],
+    'China large caps':['When reviewing China equity conditions.','FXI price, observation date and return.','FXI is a listed equity proxy, not a PBOC policy rate or a direct measure of GDP.','Compare the weekly FXI move with EUR/USD and DXY.'],
     'Rates & funding': ['Before studying Fed decisions, inflation releases or rate-sensitive NQ sessions.', '2Y vs 10Y, curve slope, real 10Y, EFFR and SOFR.', 'Compare 1D and selected-period changes in basis points. Rising yields can reflect growth, inflation or policy repricing; context matters.', 'A move from 4.10% to 4.35% is +25 bp, not +25%.'],
     'Currencies & volatility': ['Before reviewing a dollar move, volatility shock or major macro event.', 'DXY, EUR/USD, USD/JPY, VIX, VXN and MOVE.', 'Currency pairs have a direction; rising VIX/VXN/MOVE suggests greater implied volatility, not necessarily a down market.', 'USD/JPY falling means yen strengthening against the dollar.'],
     'Commodities & global growth': ['During inflation, supply-shock or global-growth research.', 'WTI, gold, copper and FXI together with FX and yields.', 'Oil can respond to supply as well as demand; gold and copper can diverge. Futures rolls can create discontinuities; FXI is an equity proxy.', 'Compare oil and real yields around an energy-driven inflation surprise.'],
@@ -24,6 +27,8 @@
     'Upcoming policy decisions': ['When planning your study and event-watch calendar.', 'Next official meeting dates, days remaining and source links.', 'Meeting dates can change; verify the official calendar and convert to your timezone. A decision date is not a predicted outcome.', 'Open the Fed calendar to confirm the release date and time.']
   };
   const instruments = {
+    NQ:['Nasdaq futures study','Price and chosen-period return','A front-month futures proxy can differ from the cash index.','Compare NQ’s daily percentage move with ES.'],
+    ES:['S&P futures study','Price and chosen-period return','A front-month proxy can differ from cash SPX; expiry/roll matters.','Compare ES and NQ percentage changes.'],
     US02Y:['Fed expectation shifts','Change in 2Y yield','Higher 2Y can reflect a tighter expected policy path.','4.00% to 4.25% = +25 bp.'],
     US10Y:['Long-term rate moves','Nominal yield and direction','Higher yields can increase equity discount rates; growth and inflation effects can differ.','5.00% to 4.80% = −20 bp.'],
     '2s10s':['Yield-curve study','10Y minus 2Y in bp','Negative is inverted; an increasing spread is steepening.','10Y 4.5%, 2Y 4.8% = −30 bp.'],
@@ -82,13 +87,13 @@
     'Revision Mode':['Before a review session','Filters and lesson status','Focus on unfinished or weak lessons.','Filter weak topics and choose one lesson.'],
     'Quiz Score History':['After quiz attempts','Scores over time','Compare your attempts, including missed concepts.','Check whether the second attempt improved.'],
     'Export & Import Learning Data (JSON Backup)':['Before changing browser/device or clearing storage','Exported JSON backup','Keep a private backup; importing may replace current records.','Export after a weekly review.'],
-    'Recent Review History':['After reviewing flashcards','Ratings and dates','Use it to identify recall patterns. Reset flashcards clears this history only.','Find cards repeatedly rated Again.'],
+    'Recent Review History':['After reviewing flashcards','Ratings and dates','Use it to identify recall patterns. Reset review history clears the log; reset a specific card to remove its rating and review entries.','Find cards repeatedly rated Again.'],
     'Interactive Quiz System (Tiered, Scenario & Numerical)':['After studying a topic','Tier, prompts and explanations','Answer without notes and compare your reasoning.','Attempt a scenario question, then inspect the explanation.']
   };
   const make = (target, data, key, after) => {
     if (!target || !data || target.querySelector(':scope > .usage-guide')) return;
     const d = document.createElement('details'); d.className = 'usage-guide'; d.open = open.has(key);
-    const s = document.createElement('summary'); s.textContent = 'How to use this'; d.append(s);
+    const s = document.createElement('summary'); s.title = 'How to use this'; s.setAttribute('aria-label','How to use this: '+key); const sr=document.createElement('span'); sr.className='usage-label'; sr.textContent='How to use this'; s.append(sr); d.append(s); target.classList.add('usage-anchor');
     const dl = document.createElement('dl');
     data.forEach((v,i) => {const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=labels[i];dd.textContent=v;dl.append(dt,dd);});
     d.append(dl); d.addEventListener('toggle',()=>{if(d.open)open.add(key);else open.delete(key);});
@@ -96,12 +101,12 @@
   };
   function heading(el) {return el.querySelector('h2,h3,h4')?.textContent.trim() || '';}
   function enhance() {
-    for(const [id,data] of Object.entries(page)) {const el=document.getElementById('page-'+id);if(el)make(el,data,id,el.querySelector(':scope > .page-header'));}
-    const monitor=document.querySelector('.macro-monitor');
-    if(monitor) make(monitor,['At the start of your market-study session and before macro releases.','Current prices, observation dates, 1D change, selected 1W/1M/3M/1Y change and historical ranges.','Compare the same horizon across related series. A 30-second check reads the latest published snapshot; it does not make daily or delayed data live.','Select 1W and compare 2Y yields, DXY and VXN.'],'monitor',monitor.querySelector('.macro-header'));
+    for(const [id,data] of Object.entries(page)) {const el=document.getElementById('page-'+id);if(el)make(el.querySelector(':scope > .page-header')||el,data,id);}
+    const monitor=document.querySelector('.macro-header > div:first-child');
+    if(monitor) make(monitor,['At the start of your market-study session and before macro releases.','Current prices, observation dates, 1D change, selected 1W/1M/3M/1Y change and historical ranges.','Compare the same horizon across related series. A 30-second check reads the latest published snapshot; it does not make daily or delayed data live.','Select 1W and compare 2Y yields, DXY and VXN.'],'monitor');
     document.querySelectorAll('.macro-section,.macro-global').forEach(el=>{const h=heading(el);make(el,macro[h],h,el.querySelector(':scope > h3'));});
     document.querySelectorAll('.macro-policy-card').forEach(el=>{const h=heading(el);make(el,macro[h],h);});
-    document.querySelectorAll('.macro-card').forEach(el=>{const code=el.querySelector('.macro-card-code')?.textContent;make(el,instruments[code],code);});
+    document.querySelectorAll('.macro-card').forEach(el=>{const code=el.querySelector('.macro-card-code')?.textContent;if(!el.classList.contains('macro-stock-card'))make(el,instruments[code],code);});
     for(const [id,data] of Object.entries(basic))make(document.getElementById(id),data,id);
     document.querySelectorAll('.p3-calc').forEach(el=>{const d=el.querySelector('.p3-calc-meta');const n=parseInt(heading(el),10);if(!d||!calcWhen[n-1]||d.querySelector('.usage-when'))return;const p=document.createElement('p');p.className='usage-when';const b=document.createElement('strong');b.textContent='When to use: ';p.append(b,calcWhen[n-1]);d.querySelector('summary').textContent='How to use · Formula, example & limitations';d.querySelector('summary').after(p);});
     document.querySelectorAll('.p3-lab-card').forEach(el=>{const n=parseInt(heading(el),10);make(el,labs[n],'lab'+n);});

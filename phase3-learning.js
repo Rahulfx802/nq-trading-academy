@@ -307,11 +307,12 @@
         </div>` : `<div class="card"><p class="muted">No cards match this filter — great job finishing due reviews!</p></div>`}
 
         <div class="card">
-          <h3>Recent Review History</h3>
+          <div class="between fc-history-head"><h3>Recent Review History</h3><button type="button" class="btn flash-reset" id="fcResetHistory" ${fcHist.length ? '' : 'disabled'}>Reset review history</button></div>
+          <p class="xs muted">Reset history clears the review log only. To correct an accidental rating and make that flashcard due again, use Reset card.</p>
           ${fcHist.length ? `<div class="chips">${fcHist.slice(0, 12).map(h => {
             const fc = FLASHCARDS.find(x => x.id === h.id);
             const lbl = ['Again', 'Hard', 'Good', 'Easy'][h.rating];
-            return `<span class="badge ${h.rating >= 2 ? 'ok' : h.rating === 1 ? 'warn' : 'bad'}">${esc(fc ? fc.q : h.id)} · ${lbl}</span>`;
+            return `<span class="fc-history-entry"><span class="badge ${h.rating >= 2 ? 'ok' : h.rating === 1 ? 'warn' : 'bad'}">${esc(fc ? fc.q : h.id)} · ${lbl}</span><button type="button" class="btn fc-revert" data-reset-card="${esc(h.id)}" aria-label="Reset card: ${esc(fc ? fc.q : h.id)}">Reset card</button></span>`;
           }).join('')}</div>` : '<p class="small muted">Rate cards above to log spaced-repetition history.</p>'}
         </div>`;
 
@@ -319,11 +320,25 @@
       document.getElementById('fcClearFilters').onclick = () => { clearFilters(); render(); };
       resetButton.onclick = () => {
         if (!window.confirm('Reset all flashcard review ratings, due dates and recent review history? Lessons, notes, quizzes and bookmarks will stay untouched. You can undo this reset.')) return;
-        resetBackup = { state: fcState, history: fcHist };
+        resetBackup = { state: JSON.parse(JSON.stringify(fcState)), history: JSON.parse(JSON.stringify(fcHist)) };
         save(resetBackupKey, resetBackup);
         fcState = {}; fcHist = []; save(K_FC,fcState); save(K_FCHIST,fcHist);
         clearFilters(); render(); renderLearningExtras();
       };
+      const saveFlashBackup = () => {
+        resetBackup = {state:JSON.parse(JSON.stringify(fcState)),history:JSON.parse(JSON.stringify(fcHist))};
+        save(resetBackupKey,resetBackup);
+      };
+      document.getElementById('fcResetHistory').onclick = () => {
+        if (!fcHist.length||!window.confirm('Clear the review history and today’s review count? Card ratings and due dates are unchanged. You can undo this reset.')) return;
+        saveFlashBackup();fcHist=[];save(K_FCHIST,fcHist);render();renderLearningExtras();
+      };
+      host.querySelectorAll('[data-reset-card]').forEach(b=>b.onclick=()=>{
+        const id=b.dataset.resetCard,fc=FLASHCARDS.find(x=>x.id===id);
+        if(!fc||!window.confirm('Reset this card’s rating and review history so it is due again? All other cards and lessons will remain untouched. You can undo this reset.'))return;
+        saveFlashBackup();delete fcState[id];fcHist=fcHist.filter(h=>h.id!==id);save(K_FC,fcState);save(K_FCHIST,fcHist);
+        clearFilters();currentIdx=getPool().findIndex(c=>c.id===id);if(currentIdx<0)currentIdx=0;render();renderLearningExtras();
+      });
       const undoButton = document.getElementById('fcUndoReset');
       if (undoButton) undoButton.onclick = () => {
         if (!window.confirm('Restore your flashcard progress from before the most recent reset? Any ratings since that reset will be replaced.')) return;

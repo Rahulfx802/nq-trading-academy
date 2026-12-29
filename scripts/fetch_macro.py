@@ -27,8 +27,9 @@ NOW = dt.datetime.now(UTC)
 TODAY = NOW.date()
 START = TODAY - dt.timedelta(days=380)
 CODES = ("us2y", "us10y", "spread", "effr", "real10y", "sofr", "dxy", "usdjpy",
-         "eurusd", "vix", "vxn", "move", "wti", "gold", "copper", "fxi",
-         "fed_lo", "fed_hi", "boj_call", "jgb10", "ecb_dep", "ecb10", "nq")
+         "eurusd", "vix", "vxn", "move", "fxi",
+         "fed_lo", "fed_hi", "boj_call", "jgb10", "ecb_dep", "ecb10", "nq", "es",
+         "aapl", "msft", "nvda", "amzn", "mu", "avgo")
 
 
 def utcstamp(date=None):
@@ -129,6 +130,9 @@ def nyfed_rates(name, market):
     url = f"https://markets.newyorkfed.org/api/rates/{market}/{name.lower()}/search.json?" + q
     return [r for r in json.loads(get_text(url))["refRates"] if r.get("type") == name]
 
+
+def fred_fed():
+    return {key: fred(symbol) for key, symbol in (("effr", "EFFR"), ("fed_lo", "DFEDTARL"), ("fed_hi", "DFEDTARU"))}
 
 def fed_rates():
     data = nyfed_rates("EFFR", "unsecured")
@@ -255,7 +259,7 @@ def yahoo(symbol):
         try:
             result = json.loads(get_text("https://" + host + path))["chart"]["result"][0]
             meta = result["meta"]
-            if meta.get("symbol") != symbol:
+            if meta.get("symbol") != symbol and not ({meta.get("symbol"), symbol} <= {"JPY=X", "USDJPY=X"}):
                 raise ValueError("unexpected Yahoo symbol")
             try:
                 zone = ZoneInfo(meta.get("exchangeTimezoneName", "UTC"))
@@ -317,26 +321,40 @@ def collect(path):
     old = read_old(path)
     jobs = {
         "rates": rates,
-        "fed": lambda: fallback(fed_rates, lambda: {"effr": fred("EFFR")}),
+        "fed": lambda: fallback(fed_rates, fred_fed),
         "real10y": lambda: fallback(real_yield, lambda: fred("DFII10")),
         "sofr": lambda: fallback(sofr, lambda: fred("SOFR")),
         "jgb10": lambda: japan_yield(old.get("jgb10")),
         "boj_call": lambda: boj_call(old.get("boj_call")),
-        "ecb_dep": lambda: ecb("FM/B.U2.EUR.4F.KR.DFR.LEV", "Deposit facility"),
+        "ecb_dep": lambda: fallback(lambda: ecb("FM/B.U2.EUR.4F.KR.DFR.LEV", "Deposit facility"), lambda: fred("ECBDFR")),
         "ecb10": lambda: ecb("IRS/M.I9.L.L40.CI.0000.EUR.N.Z", "Euro area 10Y", True),
-        "eurusd": lambda: yahoo("EURUSD=X"),
+        "eurusd": lambda: fallback(lambda: yahoo("EURUSD=X"), lambda: fred("DEXUSEU")),
         "move": lambda: yahoo("^MOVE"),
-        "wti": lambda: yahoo("CL=F"),
-        "gold": lambda: yahoo("GC=F"),
-        "copper": lambda: yahoo("HG=F"),
         "fxi": lambda: yahoo("FXI"),
         "nq": lambda: yahoo("NQ=F"),
+        "es": lambda: yahoo("ES=F"),
+        **{symbol.lower(): (lambda sym=symbol: yahoo(sym)) for symbol in ("AAPL", "MSFT", "NVDA", "AMZN", "MU", "AVGO")},
         "dxy": lambda: yahoo("DX-Y.NYB"),
-        "usdjpy": lambda: fallback(lambda: yahoo("JPY=X"), lambda: fred("DEXJPUS")),
+        "usdjpy": lambda: fallback(lambda: yahoo("USDJPY=X"), lambda: fallback(lambda: yahoo("JPY=X"), lambda: fred("DEXJPUS"))),
         "vix": lambda: fallback(lambda: yahoo("^VIX"), lambda: fred("VIXCLS")),
         "vxn": lambda: fallback(lambda: yahoo("^VXN"), lambda: fred("VXNCLS"))
     }
+    # Central-bank and Treasury data is published much less often than market
+    # quotes. Reuse a successful official poll for one hour to limit provider load.
+    official = {"rates": ("us2y", "us10y", "spread"), "fed": ("effr", "fed_lo", "fed_hi"),
+                **{k: (k,) for k in ("real10y", "sofr", "jgb10", "boj_call", "ecb_dep", "ecb10")}}
     data = {}
+    def fresh_official(key):
+        row = old.get(key, {})
+        try:
+            stamp = dt.datetime.fromisoformat(row["fetched_at"].replace("Z", "+00:00"))
+            return row.get("status") == "ok" and 0 <= (NOW - stamp).total_seconds() < 3600
+        except (KeyError, TypeError, ValueError):
+            return False
+    for job, keys in official.items():
+        if all(fresh_official(k) for k in keys):
+            data.update({k: old[k] for k in keys})
+            jobs.pop(job, None)
     with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
         futures = {pool.submit(fn): key for key, fn in jobs.items()}
         for future in concurrent.futures.as_completed(futures):
