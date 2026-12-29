@@ -1,26 +1,53 @@
 (() => {
   const MODS = [
-    { id: 'm0',  num: '00', title: 'Commerce & Market Basics', desc: 'Discount rate, NQ/MNQ ticks, inflation, GDP, monetary vs fiscal policy, P/E, order types, expectancy.' },
-    { id: 'm1',  num: '01', title: 'Bonds, Treasuries & All Types', desc: 'What bonds/Treasuries/yields are, T-Bills to TIPS/Junk/JGB, inflation impact, Dec 28 curve table.' },
-    { id: 'm2',  num: '02', title: 'Fed Funds, Repo & Rate Cycles', desc: 'EFFR 4.14%, SOFR/Repo, ON RRP $1B, 5 rate cycles, Real Yield Curve, 4 yield curve movers.' },
-    { id: 'm3',  num: '03', title: 'Treasury Auctions & MOVE', desc: 'MOVE bond vol (82.7), Indirects/Directs/Dealers, Tail vs Stop-Through, Dec 10 30Y worked example.' },
-    { id: 'm4',  num: '04', title: 'Central Banks & Yen Carry', desc: 'Fed, BOJ, ECB, PBOC, DXY (106.42), Yen value & worked margin-call carry unwind math.' },
-    { id: 'm5',  num: '05', title: 'Balance Sheet & Credit Spreads', desc: 'How QE/QT pumps liquidity, H.4.1 Net Liq sandbox, HY OAS (355bp), correlation breaks & COT.' },
-    { id: 'm6',  num: '06', title: 'Fed, CPI, Jobs & News', desc: 'Monetary policy, fed funds, FOMC, CPI, m/m vs y/y, core, PPI, ADP, NFP and how each moves NQ.' },
-    { id: 'm7',  num: '07', title: 'VIX, VXN, VVIX & VRP', desc: 'Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.' },
-    { id: 'm8',  num: '08', title: 'IV, GEX, Walls & Greeks', desc: 'IV, skew, open interest, gamma, walls, zero gamma, vanna, squeeze, Delta vs Gamma Exposure, 1st/2nd/3rd-order Greeks (Vanna, Charm, Color, Speed, Zomma), GEX ladder.' },
-    { id: 'm9',  num: '09', title: 'Market Profile & Orderflow', desc: 'TPO, IB, single prints, 9:30 playbook, delta & footprint, profile shapes, 4 opening types, universal ICT↔AMT↔CVD↔GEX translator & setup grader.' },
-    { id: 'm10', num: '10', title: 'Routine, Traps & Prop Firms', desc: 'ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, auto-saved checklist, books & journal.' },
-    { id: 'm11', num: '11', title: 'Screenshots & 22-Q Quiz', desc: 'All 7 uploaded terminal pages decoded + 22-scenario mastery quiz with saved best score.' }
+    { id: 'm0', num: '00', old: 'm0', title: "Stocks, Futures & Why Rates Matter", desc: "Stocks, indexes, futures, contract math, discount rate." },
+    { id: 'm1', num: '01', old: 'm0', title: "Economy, Valuation & Risk/Reward", desc: "Inflation, GDP, policy, P/E, order types, expectancy." },
+    { id: 'm2', num: '02', old: 'm1', title: "Bonds, Treasuries & Yield", desc: "Bonds, Treasuries, the three kinds of yield." },
+    { id: 'm3', num: '03', old: 'm1', title: "Bond Price vs Yield & Bond Types", desc: "Price/yield seesaw and all bond types." },
+    { id: 'm4', num: '04', old: 'm1', title: "Inflation and the Treasury Curve", desc: "Inflation effect on bonds, curve snapshot, real examples." },
+    { id: 'm5', num: '05', old: 'm2', title: "Interest Rates, Fed Funds & Repo", desc: "Interest rates, EFFR, repo and reverse repo." },
+    { id: 'm6', num: '06', old: 'm2', title: "The Rate Cycle", desc: "The 5 rate cycle phases with real examples." },
+    { id: 'm7', num: '07', old: 'm2', title: "Yield Curve & Real Yields", desc: "Real yields, curve shapes, the 4 curve movers." },
+    { id: 'm8', num: '08', old: 'm3', title: "Treasury Auctions & MOVE", desc: "MOVE index, auction buyers, tails, auction lab." },
+    { id: 'm9', num: '09', old: 'm4', title: "Central Banks", desc: "Fed, BOJ, ECB, PBOC." },
+    { id: 'm10', num: '10', old: 'm4', title: "Yen Carry Trade & the Dollar", desc: "Yen carry trade, DXY and VIX." },
+    { id: 'm11', num: '11', old: 'm5', title: "Liquidity & Credit Spreads", desc: "QE/QT, net liquidity, credit spreads." },
+    { id: 'm12', num: '12', old: 'm6', title: "Monetary Policy", desc: "Monetary policy and the current stance." },
+    { id: 'm13', num: '13', old: 'm6', title: "Federal Funds Rate & FOMC", desc: "Fed funds rate, FOMC and its statement." },
+    { id: 'm14', num: '14', old: 'm6', title: "CPI Inflation", desc: "CPI, m/m and y/y, core vs headline." },
+    { id: 'm15', num: '15', old: 'm6', title: "PPI, ADP & NFP", desc: "PPI, ADP employment, Non-Farm Payrolls." },
+    { id: 'm16', num: '16', old: 'm6', title: "How News Reaches NQ", desc: "News chain, ripple simulator, calendar." },
+    { id: 'm17', num: '17', old: 'm7', title: "VIX, VXN & Risk Premium", desc: "VIX, VXN, volatility risk premium." },
+    { id: 'm18', num: '18', old: 'm7', title: "Term Structure & Expected Move", desc: "VIX term structure and Rule of 16." },
+    { id: 'm19', num: '19', old: 'm8', title: "IV, Skew & Open Interest", desc: "Implied volatility, skew, open interest." },
+    { id: 'm20', num: '20', old: 'm8', title: "Gamma & Dealer Positioning", desc: "Gamma, dealer positioning, DEX." },
+    { id: 'm21', num: '21', old: 'm8', title: "GEX, Gamma Flip & Walls", desc: "GEX, zero gamma, call wall, put wall." },
+    { id: 'm22', num: '22', old: 'm8', title: "Vanna & Gamma Squeeze", desc: "Vanna exposure and gamma squeeze." },
+    { id: 'm23', num: '23', old: 'm8', title: "Using Options Levels", desc: "Morning checklist, Greeks reference, NQ converter." },
+    { id: 'm24', num: '24', old: 'm9', title: "Volume Profile & VWAP", desc: "POC, VAH, VAL, VWAP, profile shapes." },
+    { id: 'm25', num: '25', old: 'm9', title: "Market Profile & Day Types", desc: "TPO, day types, 4 opening types." },
+    { id: 'm26', num: '26', old: 'm9', title: "Orderflow & the 9:30 Playbook", desc: "Delta, footprint, playbook, setup grader." },
+    { id: 'm27', num: '27', old: 'm10', title: "Routine & Checklist", desc: "Daily and weekly routine, checklist, tools, books." },
+    { id: 'm28', num: '28', old: 'm10', title: "Prop Firm Risk", desc: "Position sizer and prop-firm rules." },
+    { id: 'm29', num: '29', old: 'm11', title: "Decoder & Quiz", desc: "Dashboard decoder and 22-question quiz." }
   ];
 
-  const K_DONE = 'nq_cockpit_done_v2';
+  const K_DONE = 'nq_cockpit_done_v3';
   const K_CHK  = 'nq_cockpit_chk_v2';
   const K_BEST = 'nq_cockpit_best_v2';
   const K_THEME = 'nq_cockpit_theme_v2';
 
   let done = {};
-  try { done = JSON.parse(localStorage.getItem(K_DONE) || '{}'); } catch (e) {}
+  try {
+    const saved = localStorage.getItem(K_DONE);
+    if (saved) done = JSON.parse(saved);
+    else {
+      // carry progress over from the old 12-module layout
+      const old = JSON.parse(localStorage.getItem('nq_cockpit_done_v2') || '{}');
+      MODS.forEach(m => { if (old[m.old]) done[m.id] = true; });
+      localStorage.setItem(K_DONE, JSON.stringify(done));
+    }
+  } catch (e) {}
 
   const cssVar = (n, fb = '#888') => getComputedStyle(document.body).getPropertyValue(n).trim() || fb;
 
@@ -75,7 +102,7 @@
       const ok = !!done[m.id]; if (ok) count++;
       const b = document.createElement('button');
       b.className = 'road-card' + (ok ? ' done' : '');
-      b.innerHTML = `<div class="road-top"><span>MODULE ${m.num}</span><span>${ok ? '✓ DONE' : 'OPEN →'}</span></div><div style="font-weight:700;font-size:14px;">${m.title}</div><div class="xs muted">${m.desc}</div>`;
+      b.innerHTML = `<div class="road-top"><span>LESSON ${m.num}</span><span>${ok ? '✓ DONE' : 'OPEN →'}</span></div><div style="font-weight:700;font-size:14px;">${m.title}</div><div class="xs muted">${m.desc}</div>`;
       b.onclick = () => goTo(m.id);
       grid.appendChild(b);
     });
@@ -92,9 +119,9 @@
       const prev = i === 0 ? 'home' : MODS[i - 1].id;
       const next = i < MODS.length - 1 ? MODS[i + 1].id : 'home';
       el.innerHTML = `
-        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'Roadmap' : 'Module ' + MODS[i - 1].num}</button>
-        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Module ${m.num} Complete</label>
-        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next: Module ' + MODS[i + 1].num + ' →' : 'Back to Roadmap →'}</button>`;
+        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'Roadmap' : 'Lesson ' + MODS[i - 1].num}</button>
+        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.num} Complete</label>
+        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next: Lesson ' + MODS[i + 1].num + ' →' : 'Back to Roadmap →'}</button>`;
       el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => goTo(b.dataset.nav));
       el.querySelector('[data-done]').onchange = e => {
         done[m.id] = e.target.checked;
@@ -535,11 +562,37 @@
   }
   document.getElementById('quizReset').onclick = () => { qAns = {}; renderQuiz(); }; renderQuiz();
 
-  function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); }
+  function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); renderQuotes(); }
+
+  // ============ LIVE QUOTES (TradingView widget) ============
+  function renderQuotes() {
+    const box = document.getElementById('liveQuotes');
+    if (!box || !box.offsetParent) return; // only while the roadmap is visible
+    const tone = document.body.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    if (box.dataset.tone === tone) return;
+    box.dataset.tone = tone;
+    box.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div>' +
+      '<div class="xs muted"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Quotes by TradingView</a></div></div>';
+    const sym = (name, displayName) => ({ name, displayName });
+    const s = document.createElement('script');
+    s.src = 'https://s3.tradingview.com/external-embedding/embed-widget-market-quotes.js';
+    s.async = true;
+    s.textContent = JSON.stringify({
+      width: '100%', height: 540, colorTheme: tone, isTransparent: true, locale: 'en', showSymbolLogo: true,
+      symbolsGroups: [
+        { name: 'NQ and ES (index proxies)', symbols: [sym('FOREXCOM:NSXUSD', 'Nasdaq 100 (NQ proxy)'), sym('FOREXCOM:SPXUSD', 'S&P 500 (ES proxy)')] },
+        { name: 'Top stocks', symbols: [['NVDA', 'Nvidia'], ['AAPL', 'Apple'], ['MSFT', 'Microsoft'], ['AMZN', 'Amazon'], ['GOOGL', 'Alphabet'], ['META', 'Meta'], ['AVGO', 'Broadcom'], ['TSLA', 'Tesla']].map(x => sym('NASDAQ:' + x[0], x[1])) }
+      ]
+    });
+    s.onerror = () => { delete box.dataset.tone; box.style.minHeight = '0'; box.innerHTML = '<p class="small muted">Live prices could not load. Check your connection or ad blocker, then tap Refresh.</p>'; };
+    box.firstChild.appendChild(s);
+  }
+  document.getElementById('refreshBtn').onclick = () => location.reload();
   window.addEventListener('resize', redrawAll);
 
   const hash = (location.hash || '').replace('#', '');
   if (hash) goTo(hash);
+  renderQuotes();
 })();
 
 // ============ "How to use" file icon on every concept ============
