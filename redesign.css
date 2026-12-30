@@ -252,3 +252,68 @@ body[data-theme="institutional"] .card, body[data-theme="institutional"] .study 
   #roadmapGrid .road-card { padding: 12px; }
   #resList > .card > ul { columns: 1; }
 }
+
+/* Liquid Glass — neutral surfaces with semantic status colors. */
+body[data-theme="glass"] {
+  color-scheme:dark;
+  --bg:#090909; --sidebar:#111; --surface:#171717; --card:#1b1b1b; --card-2:#111;
+  --fg:#fafafa; --muted:#d2d2d2; --dim:#b0b0b0; --primary:#fff; --accent:#bbb;
+  --border:#ffffff29; --border-strong:#ffffff63; --primary-soft:#ffffff17; --primary-fg:#101010;
+  --success:#94e2c3; --danger:#ffa9a9; --warning:#eed095; --info:#ddd;
+  --shadow:0 10px 32px #0005;
+  --glass-edge:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #ffffff08;
+  --glass-pane:linear-gradient(140deg,#ffffff10,transparent 38%,#ffffff04 76%,#ffffff0c),#151515a8;
+  background:
+    radial-gradient(ellipse 95% 88% at 93% -32%,transparent 58%,#ffffff10 65%,#ffffff45 70%,#ffffff09 70.6%,transparent 81%),
+    radial-gradient(ellipse 80% 107% at -8% 113%,transparent 48%,#ffffff25 62%,#ffffff08 63%,transparent 74%),
+    linear-gradient(124deg,#080808 20%,#292929 58%,#090909 88%);
+  background-attachment:fixed;
+}
+body[data-theme="glass"] :is(.sidebar,.topbar,.tabbar) {
+  background:linear-gradient(125deg,#ffffff0b,transparent 70%),#0b0b0bcf;
+  -webkit-backdrop-filter:blur(24px);
+  backdrop-filter:blur(24px);
+  box-shadow:var(--glass-edge),0 5px 24px #0003;
+}
+body[data-theme="glass"] .macro-monitor {
+  --macro-panel:#09090947; --macro-tile:#181818bd;
+  box-shadow:var(--glass-edge);
+  border-radius:20px;
+}
+body[data-theme="glass"] :is(.card,.study,.macro-card,.macro-policy-card,.road-card) {
+  background:var(--glass-pane);
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:var(--glass-edge),var(--shadow);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+body[data-theme="glass"] .macro-monitor .macro-chart-card:is(:hover,:focus-within,:active) {
+  border-color:#ffffffac;
+  box-shadow:var(--glass-edge),0 0 16px #ffffff1f;
+}
+body[data-theme="glass"] .macro-interactive-canvas {filter:grayscale(1) brightness(1.35)}
+body[data-theme="glass"] .macro-card-code {color:var(--muted)}
+body[data-theme="glass"] :is(.search input,.macro-period,.ny-clock,.macro-chart-tip) {
+  border:1px solid var(--border);
+  background:var(--glass-pane);
+  border-radius:12px;
+  box-shadow:var(--glass-edge);
+}
+body[data-theme="glass"] .ny-clock {padding:8px 10px}
+body[data-theme="glass"] .macro-chart-tip {background:#141414f5;color:white}
+body[data-theme="glass"] :is(.nav-item[aria-current="page"],.theme-btn[aria-pressed="true"],.macro-period button[aria-pressed="true"]) {
+  background:linear-gradient(165deg,#ffffff40,#ffffff14 65%,#ffffff23);
+  border-color:#ffffff69;
+  color:#fff;
+  box-shadow:var(--glass-edge),0 3px 12px #0004;
+}
+.theme-btn[data-set-theme="glass"]::before {
+  content:"";display:inline-block;width:10px;height:10px;margin-right:6px;
+  border-radius:50%;vertical-align:-1px;border:1px solid #999;
+  background:linear-gradient(135deg,#fff 20%,#666 50%,#111 55%,#888);
+}
+@media(max-width:760px){
+  body[data-theme="glass"] .ny-clock {padding:6px}
+  body[data-theme="glass"] .sidebar {background:#101010f5}
+}
