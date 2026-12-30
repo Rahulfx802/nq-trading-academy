@@ -345,8 +345,9 @@
     const c = e.target.closest('[data-calc]');
     if (c) { goTo('calculators'); setTimeout(() => $('#' + c.dataset.calc).scrollIntoView({ behavior: 'smooth' }), 350); }
     if (e.target.id === 'resetAll' && confirm('Clear written chapter answers, progress, bookmarks and quiz scores on this device?')) {
-      [...MODS.map(m=>'nq_explain_v1_'+m.id), 'nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+      ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
       save('nq_cockpit_done_v3', {});
+      MODS.forEach(m => { try { localStorage.removeItem('nq_explain_v1_'+m.id); } catch {} });
       location.reload();
     }
     const nav = e.target.closest('[data-nav-to]');
