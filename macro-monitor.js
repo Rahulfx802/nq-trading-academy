@@ -311,7 +311,7 @@
   function renderNotes(){
     const notes=document.getElementById('macroDataNotesBody');if(!notes)return;
     notes.replaceChildren();
-    add(notes,'p','','Market quotes are delayed or last available session observations; futures are Yahoo continuous front-month proxies. Collector targets 5-minute weekday checks, but GitHub scheduling and providers may lag. Browser checks every 30 seconds. Official rates are daily / monthly, not tick data. Charts use dated daily observations; newest market quote may be intraday.');
+    add(notes,'p','','Market quotes are delayed or last available session observations; futures are Yahoo continuous front-month proxies. Cloudflare checks futures each minute and rotates other market quotes over five minutes. The independent collector targets 5-minute weekday checks; providers and scheduled runs may lag. Browser checks every 30 seconds. Official rates are daily / monthly, not tick data. Charts use dated daily observations; newest market quote may be intraday.');
     add(notes,'p','','The verified deployment snapshot starts the dashboard immediately; subsequent updates prefer the newest observation per instrument. Missing feeds retain their last dated value or are omitted. The China proxy is FXI, not a PBOC policy rate. BOJ is the actual overnight call rate; euro-area 10Y is monthly. Policy dates are tentative and were checked 29 Dec 2026.');
     const list=add(notes,'ul','macro-source-list');
     const links=new Map();
@@ -373,12 +373,18 @@
     const carried=allIds.filter(id=>getSeries(id)?.status==='carried').length;
     freshness.textContent='Macro snapshot '+niceTime(snapshot.generated_at)+' · '+ available+'/'+allIds.length+' feeds'+(carried?' · '+carried+' retained':'')+(age>60||cached?' · Last available snapshot':'');
   }
+  const marketSymbols={nq:'NQ=F',es:'ES=F',dxy:'DX-Y.NYB',usdjpy:'USDJPY=X',eurusd:'EURUSD=X',
+    vix:'^VIX',vxn:'^VXN',move:'^MOVE',aapl:'AAPL',msft:'MSFT',nvda:'NVDA',amzn:'AMZN',mu:'MU',avgo:'AVGO',fxi:'FXI'};
+  const marketIds=Object.keys(marketSymbols);
+  const marketZone=id=>['nq','es'].includes(id)?'America/Chicago':
+    ['usdjpy','eurusd'].includes(id)?'Europe/London':'America/New_York';
   const ist = ms => new Date(ms).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST';
   function applyQuote(row){
-    if(!['nq','es'].includes(row.id)||!Number.isFinite(row.value)||!row.observed)return false;
+    if(!Object.hasOwn(marketSymbols,row.id)||!Number.isFinite(row.value)||row.value<=0||!Number.isSafeInteger(row.observed)||row.observed>Date.now()+60000)return false;
     const s=getSeries(row.id);
-    if(!s||Date.parse(s.as_of)>=row.observed)return false;
-    const date=new Date(row.observed).toLocaleDateString('sv-SE',{timeZone:'America/Chicago'});
+    if(!s||s.source!=='Yahoo Finance'||(s.symbol!==marketSymbols[row.id]&&!(row.id==='usdjpy'&&s.symbol==='JPY=X'))||Date.parse(s.as_of)>=row.observed)return false;
+    const date=new Date(row.observed).toLocaleDateString('sv-SE',{timeZone:marketZone(row.id)});
+    if(date<s.points.at(-1)[0])return false;
     const points=s.points.filter(p=>p[0]<date);
     points.push([date,row.value]);
     snapshot.series[row.id]={...s,points:points.slice(-500),as_of:new Date(row.observed).toISOString(),
@@ -388,7 +394,7 @@
   async function sync(manual=false){
     if(!visible()||busy)return;
     busy=true;lastChecked=Date.now();refresh.disabled=true;
-    if(manual||!snapshot)status.textContent='Checking futures and macro feeds…';
+    if(manual||!snapshot)status.textContent='Checking market and macro feeds…';
     const read=async(url,method='GET')=>{
       const r=await fetch(url,{method,cache:'no-store',signal:AbortSignal.timeout(12000)});
       if(!r.ok)throw Error('HTTP '+r.status);
@@ -402,19 +408,21 @@
       }
       const apply=rows=>{
         if(!Array.isArray(rows))return;
-        for(const row of rows)applyQuote(row);
-        if(snapshot){persist();render();}
+        let changed=false;
+        for(const row of rows)changed=applyQuote(row)||changed;
+        if(snapshot&&changed){persist();render();}
       };
       const rows=await quotes;
       apply(rows);
       const next=await macro;
-      if(next)combine(next);
+      const macroChanged=next&&combine(next);
       if(!snapshot)throw Error('No history');
-      if(!Array.isArray(rows)){persist();render();}else if(next)apply(rows);
+      if(macroChanged){persist();render();}
+      if(Array.isArray(rows)&&next)apply(rows);
       cached=!next;
       const stale=['nq','es'].filter(id=>!(Date.parse(getSeries(id)?.as_of)>Date.now()-1200000));
-      const failed=!Array.isArray(rows)||rows.length!==2||rows.some(r=>r.error);
-      status.textContent=[stale.length?'⚠ '+stale.join(' / ').toUpperCase()+' stale or market closed':'Futures checked · delayed quotes',
+      const failed=!Array.isArray(rows)||rows.length!==marketIds.length||rows.some(r=>r.error);
+      status.textContent=[stale.length?'⚠ '+stale.join(' / ').toUpperCase()+' stale or market closed':'Market quotes checked · delayed quotes',
         failed?'Direct feed unavailable · using last available quotes':'',next?'':'Macro snapshot unavailable',ist(Date.now())].filter(Boolean).join(' · ');
     }catch(_){cached=!!snapshot;status.textContent='Refresh unavailable · check quote timestamps';}
     finally{busy=false;refresh.disabled=false;showFreshness();}
