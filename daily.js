@@ -6,12 +6,12 @@ const units=['% m/m','% m/m','% m/m','% m/m','% m/m','k jobs','k jobs','k openin
 const chapters=window.courseNumbers;
 const sections=[
  ['Rates & Fed','16 17 27 28','fed FedWatch outcome / probability %|u3 3M %|us2y 2Y %|us10y 10Y %|u30 30Y %|real10y TIPS 10Y %|sofr SOFR %|repo Repo / funding note','s2 2s10s bp|s3 3m10y bp|be 10Y breakeven %'],
- ['Dollar & risk','21 23 25 46 54','dxy DXY|vix VIX spot|vxn VXN spot|vx1 VX front|vx2 VX second|term VXN term / expiries|hy HY spread bp|ig IG spread bp|global Global indices / FX','curve VX curve'],
+ ['Dollar & risk','21 23 25 46 54','dxy DXY|vix VIX spot|vxn VXN spot|vx1 VIX futures · front|vx2 VIX futures · second|term VXN term / expiries|hy HY spread bp|ig IG spread bp|global Global indices / FX','curve VX curve'],
  ['NQ futures mechanics','4 7 8 6 69','nq NQ price|cash NDX cash|rate Funding %|div Dividend %|days Days to expiry|symbol Contract / roll|oh Overnight high|ol Overnight low|cashopen Cash open / prior close|globex Globex notes','basis Actual basis|fair Fair NQ · ACT/365|gap NQ vs fair'],
- ['Options & dealer estimates','47 48 52 55 56 57 58 59','wall Gamma walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Daily scale · points|vrp IV − RV · vol pts'],
- ['Order flow & execution','62 63 64 67 68 69 70 71 72','poc POC|vah VAH|val VAL|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
+ ['Options & dealer estimates','47 48 52 55 56 57 58 59 60','wall GEX walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Expected move · NQ pts|vrp IV − RV · vol pts'],
+ ['Volume Profile, VWAP & CVD','42 43 62 63 64 67 68 69 70 71 72','poc POC|vah VAH|val VAL|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
  ['Red-folder playbook & risk','36 37 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Remaining floor room $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
- ['Five-minute routine & review','73 86 87 88','plan Base case / opposite case|invalid What disproves it?|reaction +5 / +15 min notes|after Post-market · What changed?|review Rule followed / next test|week Weekly event vs normal review','']
+ ['Five-minute routine & journal','73 86 87 88','plan Base case / opposite case|invalid What disproves it?|reaction +5 / +15 min notes|after Post-market · What changed?|review Rule followed / next test|week Weekly event vs normal review','']
 ];
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -20,7 +20,7 @@ const input=(id,label,type='text')=>`<input aria-label="${esc(label)}" data-key=
 function guide(s){
  const lessons=s.split(' ').map(n=>window.NQ.MODS.find(m=>m.id===chapters[n]));
  const refs=[...new Map(lessons.flatMap(m=>LAB.byId[m.id].refs).map(r=>[r[0],r])).values()];
- return `<details class="reading"><summary>Chapters · Books and primary sources</summary><div>${lessons.map(m=>`<button type="button" class="inline-link" data-open="${m.id}">${m.num} · ${esc(m.short)}</button>`).join('')}</div>${window.courseSources({refs})}</details>`;
+ return `<details class="reading"><summary>Chapters · Books and primary sources</summary><div>${lessons.map(m=>`<button type="button" class="inline-link" data-open="${m.id}">${m.label} · ${esc(m.short)}</button>`).join('')}</div>${window.courseSources({refs})}</details>`;
 }
 const lists=['Lock the forecast, units, prior revisions and release time. Mark the pre-print range and risk limit.','At +5 min record 2Y, 10Y, DXY, VIX and NQ direction. Check spread and CVD coverage.','At +15 min compare two five-minute closes and volume beyond the level. Test acceptance with both closes and over half of volume beyond the level. A return inside suggests a failed break.','If evidence conflicts, record no decision. Apply the daily cap and check the account floor.'];
 const field=(id,title)=>{return `<label>${esc(title)}${input(id,title,numKeys.has(id)?'number':'text')}<small data-time="${id}"></small></label>`;};

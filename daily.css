@@ -65,3 +65,17 @@
 .dayTable input[type=number]{appearance:textfield}
 .dayTable input::-webkit-inner-spin-button{appearance:none}
 #page-daily .dayfields input:focus{border-color:var(--primary)}
+
+/* Lesson steps follow study order. Ref Ch remains stable across course changes. */
+.ref-ch {display:inline-block;font:500 10px/1.4 var(--mono);text-transform:none;letter-spacing:0;white-space:nowrap;color:var(--muted);border:1px solid var(--border);border-radius:6px;padding:2px 5px;vertical-align:middle}
+.step-tag {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;font:700 13px/1.4 var(--mono);text-transform:none;color:var(--fg)}
+.course-phase {align-self:flex-start;color:var(--primary);font-size:11px;font-weight:600;margin-top:auto}
+#roadmapGrid .reading {margin-top:0}
+#roadmapGrid .road-card {gap:7px}
+#navLevels .nav-left {width:100%;gap:5px}
+#navLevels .nav-label {flex:1}
+#navLevels .ref-ch {font-size:9px;padding:1px 3px}
+#navLevels .nav-num {color:var(--fg)}
+.page-header .eyebrow .ref-ch {margin:0 4px}
+@media(min-width:901px){.side-collapsed #navLevels .ref-ch{display:none}}
+@media(max-width:670px){.step-footer .btn{white-space:normal;overflow-wrap:anywhere;font-size:12px}}

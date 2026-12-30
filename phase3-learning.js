@@ -111,7 +111,7 @@
         const pct = Math.round((s.best / s.total) * 100);
         if (pct < 75) {
           const mod = MODS.find(x => x.id === id);
-          if (mod) weak.push({ id, title: `${mod.num} · ${mod.title}`, pct });
+          if (mod) weak.push({ id, title: `${mod.label} · ${mod.title}`, pct });
         }
       }
     });
@@ -174,7 +174,7 @@
       if (mode === 'bm') list = bookmarks.map(id => MODS.find(m => m.id === id)).filter(Boolean);
       if (mode === 'notes') list = Object.keys(notes).map(id => MODS.find(m => m.id === id)).filter(Boolean);
       if (mode === 'todo') list = MODS.filter(m => !isDone(m.id)).slice(0, 12);
-      box.innerHTML = list.length ? list.map(m => `<button type="button" class="link-row" data-open="${m.id}" style="border:1px solid var(--border);background:var(--card-2);"><span class="nav-num">${m.num}</span><span>${esc(m.title)}</span><span class="row-end">→</span></button>`).join('') : '<p class="small muted">Nothing in this filter yet.</p>';
+      box.innerHTML = list.length ? list.map(m => `<button type="button" class="link-row" data-open="${m.id}" style="border:1px solid var(--border);background:var(--card-2);"><span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">→</span></button>`).join('') : '<p class="small muted">Nothing in this filter yet.</p>';
     };
     showRev('weak');
     document.getElementById('p3RevTabs').onclick = e => {

@@ -22,7 +22,7 @@
   const days = load('nq_lab_days', []);
   const idx = id => MODS.findIndex(m => m.id === id);
   const link = (id, text, cls = 'link-row') => `<button type="button" class="${cls}" data-open="${id}">${text}</button>`;
-  const lessonRow = m => link(m.id, `<span class="nav-num">${m.num}</span><span>${esc(m.title)}</span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
+  const lessonRow = m => link(m.id, `<span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
 
   // ---------- concepts list (read before study notes are added) ----------
   const concepts = MODS.map(m => ({
@@ -42,8 +42,8 @@
     if (!l || !page) return;
     const lessonCase = l.chapter;
     const previous = l.required;
-    const related = l.pre.filter(id=>idx(id)>=i);
-    const chapterLink = id => link(id, 'Ch. ' + MODS[idx(id)].num + ' · ' + esc(MODS[idx(id)].short), 'inline-link');
+    const related = l.related;
+    const chapterLink = id => link(id, MODS[idx(id)].label + ' · ' + esc(MODS[idx(id)].short), 'inline-link');
     const header = $('.page-header', page);
     header.insertAdjacentHTML('beforeend',
       `<div class="lesson-meta"><button type="button" class="btn" data-open="lessons">Chapter guide</button><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>
@@ -156,7 +156,7 @@
       <div class="hero card">
         <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning</h2>
         <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} chapters in Phase 0 and six study phases.</p>
-        <button type="button" class="btn solid" data-open="${next.id}">Continue: ${next.num} · ${esc(next.title)} →</button></div>
+        <button type="button" class="btn solid" data-open="${next.id}">Continue · ${next.label} · ${esc(next.title)} →</button></div>
         <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
       </div>
       <div class="grid g-2">
@@ -170,12 +170,12 @@
 
     $('#quizList').innerHTML = MODS.map((m, i) => {
       const s = scores[m.id];
-      return link(m.id, `<span class="nav-num">${m.num}</span><span>${esc(m.title)}</span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
+      return link(m.id, `<span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
     }).join('');
 
     $('#learnBody').innerHTML = card('Your statistics', stats) +
       `<div class="grid g-2">${card('Bookmarks', rows(marks, 'No bookmarks yet.'))}${card('Recently studied', rows(recent, 'Nothing yet.'))}</div>` +
-      card('Completed lessons', rows(MODS.filter(m => isDone(m.id)).map(m => m.id), 'Tick “Mark Lesson Complete” at the end of a lesson.')) +
+      card('Completed lessons', rows(MODS.filter(m => isDone(m.id)).map(m => m.id), 'Use the completion checkbox at the end of each lesson.')) +
       card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
   }
 
@@ -194,11 +194,11 @@
   const group = id => $(`.nav-item[data-go="${id}"]`)?.closest('details')?.dataset.group || 'Lessons';
   const groups = [...new Set(MODS.map(m => group(m.id)))];
   $('#conceptList').innerHTML = groups.map(g => card(g, concepts.filter(c => group(c.m.id) === g).map(c =>
-    `<div class="concept"><strong>${c.m.num} · ${esc(c.m.title)}</strong><div class="chips">${c.heads.slice(0, 10).map(h => link(c.m.id, esc(h.text), 'chip')).join('')}</div></div>`).join(''))).join('');
+    `<div class="concept"><strong>${c.m.label} · ${esc(c.m.title)}</strong><div class="chips">${c.heads.slice(0, 10).map(h => link(c.m.id, esc(h.text), 'chip')).join('')}</div></div>`).join(''))).join('');
 
   const gl = [...glossary].sort((a, b) => a[0].localeCompare(b[0]));
   $('#glossList').innerHTML = gl.map(([t, d, i]) =>
-    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link(i, 'Lesson ' + MODS[idx(i)].num, 'inline-link')}</dd></div>`).join('');
+    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link(i, MODS[idx(i)].label, 'inline-link')}</dd></div>`).join('');
   $('#glossFilter').oninput = e => {
     const v = e.target.value.trim().toLowerCase();
     $$('.gloss').forEach(x => { x.hidden = !x.dataset.t.includes(v); });
@@ -287,9 +287,9 @@
   const index = [];
   MODS.forEach((m, i) => {
     const l = lessons[i];
-    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'Chapter', text: `Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
-    concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.num, text: h.text.toLowerCase(), w: 2 }));
-    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
+    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'Chapter', text: `Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
+    concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.step, text: h.text.toLowerCase(), w: 2 }));
+    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
   });
   glossary.forEach(([t, d, i]) => index.push({ id: i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
 
@@ -298,10 +298,10 @@
   function search() {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length || words.join('').length < 2) return closeSearch();
-    const direct = input.value.trim().match(/^(?:ch(?:apter)?\.?|lesson)\s*0*(\d+)$/i);
-    const target = direct && MODS.find(m=>Number(m.num)===Number(direct[1]));
+    const direct = input.value.trim().match(/^(lesson|step|(?:ref\s*)?ch(?:apter)?\.?)\s*0*(\d+)$/i);
+    const target = direct && MODS.find(m=>Number(/^(step|lesson)$/i.test(direct[1])?m.step:m.num)===Number(direct[2]));
     if(target){
-      results.innerHTML = link(target.id, 'Chapter ' + target.num + ' · ' + esc(target.title), 'result');
+      results.innerHTML = link(target.id, target.label + ' · ' + esc(target.title), 'result');
       results.hidden = false;
       input.setAttribute('aria-expanded','true');
       return;

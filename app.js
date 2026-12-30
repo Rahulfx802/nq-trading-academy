@@ -38,6 +38,8 @@
   MODS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   MODS.forEach((m, i) => {
     m.num = window.LAB.byId[m.id].number;
+    m.step = window.LAB.byId[m.id].step;
+    m.label = 'Lesson ' + m.step + ' · Ref Ch ' + m.num;
     m.lv = window.CURRICULUM.find(c => c.ids.includes(m.id));
     m.short = window.OLD_LABELS[m.id] || window.LAB.byId[m.id].short;
   });
@@ -45,13 +47,13 @@
   document.getElementById('navLevels').innerHTML = window.CURRICULUM.map(c => {
     const name = `Phase ${c.n} · ${c.title}`;
     return `<details class="nav-sec" data-group="${esc(name)}"><summary>${esc(name)}</summary>` + MODS.filter(m => m.lv === c).map(m =>
-      `<button class="nav-item" type="button" data-go="${m.id}"><span class="nav-left"><span class="nav-num">${m.num}</span><span class="nav-label">${esc(m.short)}</span></span></button>`).join('') + '</details>';
+      `<button class="nav-item" type="button" data-go="${m.id}"><span class="nav-left"><span class="nav-num">${m.step}</span><span class="nav-label" title="${esc(m.label)}">${esc(m.short)}</span><small class="ref-ch">Ref Ch ${m.num}</small></span></button>`).join('') + '</details>';
   }).join('');
   MODS.forEach(m => {
     const e = document.querySelector(`#page-${m.id} .eyebrow`);
-    if (e) e.textContent = `Chapter ${m.num} · Phase ${m.lv.n} · ${m.lv.title}`;
+    if (e) e.innerHTML = `Lesson ${m.step} <span class="ref-ch">Ref Ch ${m.num}</span> · Phase ${m.lv.n} · ${esc(m.lv.title)}`;
   });
-  document.querySelectorAll('[data-lref]').forEach(x => { x.textContent = 'Chapter ' + MODS.find(m => m.id === x.dataset.lref).num; });
+  document.querySelectorAll('[data-lref]').forEach(x => { x.textContent = MODS.find(m => m.id === x.dataset.lref).label; });
 
   const K_DONE = 'nq_cockpit_done_v3';
   const K_CHK  = 'nq_cockpit_chk_v2';
@@ -120,8 +122,8 @@
     grid.innerHTML = '';
     const nav = document.getElementById('partNav');
     const resume = MODS.find(m => !done[m.id]) || MODS[0];
-    nav.innerHTML = '<button class="btn solid" data-open="m0">Start Chapter 1</button>' +
-      (resume.id === 'm0' ? '' : '<button class="btn" data-open="' + resume.id + '">Continue at Chapter ' + resume.num + '</button>') +
+    nav.innerHTML = '<button class="btn solid" data-open="m0">Start Lesson 01</button>' +
+      (resume.id === 'm0' ? '' : '<button class="btn" data-open="' + resume.id + '">Continue at ' + resume.label + '</button>') +
       window.CURRICULUM.map(c => '<button class="btn" data-part="' + c.n + '">Phase ' + c.n + '</button>').join('');
     nav.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
       const heading = document.getElementById('part-' + b.dataset.part);
@@ -139,12 +141,13 @@
       const b = document.createElement('article');
       b.className = 'road-card' + (ok ? ' done' : '');
       const lesson = window.LAB.byId[m.id];
-      b.innerHTML = `<button type="button" class="chapter-open" data-open="${m.id}"><span class="road-top"><span>PHASE ${level.n} · CHAPTER ${m.num}</span><span>${ok?'✓ DONE':'OPEN →'}</span></span><strong>${esc(m.title)}</strong><span class="muted">${esc(lesson.chapter.question)}</span></button>
-        <span class="pretag">Prerequisites · ${lesson.required.map(id=>'Ch. '+window.LAB.byId[id].number).join(', ')||'None'}</span>
+      b.innerHTML = `<button type="button" class="chapter-open" data-open="${m.id}"><span class="road-top"><span class="step-tag">Lesson ${m.step} <small class="ref-ch">Ref Ch ${m.num}</small></span><span>${ok?'✓ DONE':'OPEN →'}</span></span><strong>${esc(m.title)}</strong><span class="muted">${esc(lesson.chapter.question)}</span></button>
+        <span class="course-phase">Phase ${level.n}</span><span class="pretag">Prerequisites · ${lesson.required.map(id=>'Ch. '+window.LAB.byId[id].number).join(', ')||'None'}</span>
         ${window.courseSources(lesson)}`;
       grid.appendChild(b);
     });
     const pct = Math.round((count / MODS.length) * 100);
+    document.getElementById('courseTotal').textContent = count + '/' + MODS.length + ' complete';
     document.getElementById('sidePct').textContent = `${count}/${MODS.length}`;
     document.getElementById('sideBar').style.width = pct + '%';
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('done', !!done[b.dataset.go]));
@@ -158,9 +161,9 @@
       const prev = i === 0 ? 'lessons' : MODS[i - 1].id;
       const next = i < MODS.length - 1 ? MODS[i + 1].id : 'lessons';
       el.innerHTML = `
-        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All chapters' : 'Chapter ' + MODS[i - 1].num}</button>
-        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Chapter ${m.num} Complete</label>
-        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next chapter ' + MODS[i + 1].num + ' →' : 'All chapters →'}</button>`;
+        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All chapters' : MODS[i - 1].label}</button>
+        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.step} Complete</label>
+        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next · ' + MODS[i + 1].label + ' →' : 'All chapters →'}</button>`;
       el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => goTo(b.dataset.nav));
       el.querySelector('[data-done]').onchange = e => {
         done[m.id] = e.target.checked;
@@ -467,10 +470,10 @@
   };
   function renderOpen(k) {
     const o = openMap[k];
-    document.querySelectorAll('#openBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.open === k ? 'true' : 'false'));
+    document.querySelectorAll('#openBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.openingType === k ? 'true' : 'false'));
     document.getElementById('openOut').innerHTML = `<div class="subcard"><svg viewBox="0 0 165 108" style="width:100%;height:auto;"><line x1="10" y1="62" x2="155" y2="62" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="12" y="57" font-size="11" fill="var(--muted)">Open</text><path d="${o.p}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="subcard"><h4>${o.n}</h4><p class="muted"><strong>CVD:</strong> ${o.c}</p></div><div class="subcard"><div class="example" style="margin:0;"><strong>Action:</strong> ${o.a}</div></div>`;
   }
-  document.querySelectorAll('#openBtns button').forEach(b => b.onclick = () => renderOpen(b.dataset.open)); renderOpen('od');
+  document.querySelectorAll('#openBtns button').forEach(b => b.onclick = () => renderOpen(b.dataset.openingType)); renderOpen('od');
 
   function grade() {
     const g = document.getElementById('sgGex').value, l = document.getElementById('sgLoc').value, c = document.getElementById('sgCvd').value, v = document.getElementById('sgVix').value;

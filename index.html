@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="redesign.css?v=glass1" />
   <link rel="stylesheet" href="phase3.css?v=guide7" />
   <link rel="stylesheet" href="chapters.css?v=1" />
-  <link rel="stylesheet" href="daily.css?v=1" />
+  <link rel="stylesheet" href="daily.css?v=steps2" />
   <meta name="theme-color" content="#050a14" />
 </head>
 <body data-theme="institutional">
@@ -125,14 +125,14 @@
 
       <section id="page-daily" class="page"></section>
       <section id="page-lessons" class="page">
-        <div class="page-header"><h2>Lessons</h2><p>Phase 0 + six phases · 88 chapters · Practice with simulated prices and historical examples.</p></div>
+        <div class="page-header"><h2>Lessons</h2><p>7 phases · 88 lessons · Practice with simulated prices and historical examples.</p></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
-            <h3>Your chapter guide</h3>
-            <span class="badge pri">Select a chapter</span>
+            <h3>Your learning path</h3>
+            <span id="courseTotal" class="badge pri"></span>
           </div>
-          <p class="muted">Follow the displayed order. Chapter numbers stay fixed so your old references still work. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
-          <div id="partNav" aria-label="Choose a part"></div>
+          <p class="muted">Follow Lessons 01–88 in order. Ref Ch keeps your original chapter numbers. Search “Lesson 10” or “Ch 43” to open the same lesson. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
+          <div id="partNav" aria-label="Choose a phase"></div>
           <div id="roadmapGrid" class="grid g-3"></div>
         </div>
       </section>
@@ -1546,10 +1546,10 @@
         <div class="card">
           <h3>The 4 AMT Opening Types at 9:30 AM ET</h3>
           <div class="pills" id="openBtns">
-            <button class="btn" data-open="od" aria-pressed="true">1. Open-Drive</button>
-            <button class="btn" data-open="otd" aria-pressed="false">2. Open-Test-Drive</button>
-            <button class="btn" data-open="orr" aria-pressed="false">3. Open-Rejection-Reverse</button>
-            <button class="btn" data-open="oa" aria-pressed="false">4. Open-Auction</button>
+            <button class="btn" data-opening-type="od" aria-pressed="true">1. Open-Drive</button>
+            <button class="btn" data-opening-type="otd" aria-pressed="false">2. Open-Test-Drive</button>
+            <button class="btn" data-opening-type="orr" aria-pressed="false">3. Open-Rejection-Reverse</button>
+            <button class="btn" data-opening-type="oa" aria-pressed="false">4. Open-Auction</button>
           </div>
           <div id="openOut" class="grid g-3 small" style="align-items:center;"></div>
         </div>
@@ -1823,16 +1823,16 @@
   <script src="lessons/_data.js?v=audit8"></script>
   <script src="lessons/_build.js"></script>
   <script src="chapters.js?v=1"></script>
-  <script src="phases.js?v=1"></script>
-  <script src="app.js?v=phases1"></script>
+  <script src="phases.js?v=steps2"></script>
+  <script src="app.js?v=steps2"></script>
 <script src="lessons/_demos.js"></script>
-  <script src="platform.js?v=phases1"></script>
-  <script src="daily.js?v=1"></script>
+  <script src="platform.js?v=steps2"></script>
+  <script src="daily.js?v=steps2"></script>
   <script src="macro-monitor.js"></script>
   <script src="phase3-data.js?v=audit8"></script>
   <script src="phase3-calcs.js"></script>
   <script src="phase3-lab.js"></script>
-  <script src="phase3-learning.js?v=phases1"></script>
-  <script src="usage-guides.js?v=phases1"></script>
+  <script src="phase3-learning.js?v=steps2"></script>
+  <script src="usage-guides.js?v=steps2"></script>
 </body>
 </html>
