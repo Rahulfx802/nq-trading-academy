@@ -134,7 +134,7 @@
         <div class="card">
           <h3>Weak-Topic Identification</h3>
           <p class="xs muted" style="margin-bottom:8px;">Automatically flags lessons where your best quiz score is below 75%.</p>
-          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take lesson quizzes or the part quizzes to track mastery.</p>'}
+          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take lesson quizzes or the phase quizzes to track mastery.</p>'}
         </div>
       </div>
 
@@ -442,8 +442,8 @@
     hub.style.marginBottom = '14px';
     page.insertBefore(hub, page.querySelector('.card'));
 
-    const coursePart = q => 'Part ' + window.CURRICULUM.find(c=>c.ids.includes(q.lesson)).n;
-    const tiers = ['All', ...window.CURRICULUM.map(c=>'Part '+c.n)];
+    const coursePart = q => 'Phase ' + window.CURRICULUM.find(c=>c.ids.includes(q.lesson)).n;
+    const tiers = ['All', ...window.CURRICULUM.map(c=>'Phase '+c.n)];
     let tier = 'All', answers = {}, savedThisRun = false;
 
     function render() {
@@ -461,7 +461,7 @@
       hub.innerHTML = `
         <div class="between">
           <div>
-            <h3>Practice by course part</h3>
+            <h3>Practice by phase</h3>
             <p class="small muted">Every option explains why it is right or wrong, with a direct link back to the lesson.</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">

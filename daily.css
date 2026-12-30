@@ -1,0 +1,67 @@
+.nav-item[data-go="daily"] .nav-label{white-space:normal;line-height:1.4;text-align:left}
+#roadmapGrid .road-card {cursor:default;gap:8px}
+.chapter-open {display:grid;gap:7px;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;background:none;border:0}
+.chapter-open strong{font-size:15px;line-height:1.35}
+.chapter-open .muted{font-size:13px;line-height:1.5}
+.pretag{display:block;font-size:11px;background:var(--primary-soft);border-radius:6px;padding:5px 8px;align-self:flex-start}
+.reading{font-size:12px;line-height:1.55;padding:4px 9px;overflow-wrap:anywhere;margin-top:auto}
+.reading summary{font-weight:600;color:var(--primary);cursor:pointer}
+.reading a{display:block;margin-block:8px;text-decoration:underline;text-underline-offset:3px}
+.modules,.daily-screen,.dailygrid{display:grid;gap:14px;min-width:0}
+.modules{margin-bottom:14px}
+.two-readings,.dailygrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.two-readings{grid-template-columns:minmax(0, .9fr) minmax(0,1.25fr);margin-block:14px}
+.two-readings>div:first-child{background:var(--primary-soft);padding:15px;border-radius:12px}
+.two-readings h4{font-size:15px;margin:0 0 7px}
+.two-readings h4 span{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.two-readings p{line-height:1.72;font-size:15px;max-width:75ch;overflow-wrap:anywhere;margin:7px 0}
+#page-daily .card{padding:16px;min-width:0;margin:0}
+#page-daily .dayhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.dayhead div{margin-right:auto}
+#page-daily :is(h2,h3,p){margin:0}
+#page-daily h3{font-size:16px;margin-bottom:10px}
+#page-daily h3 span{font:600 12px var(--mono);color:var(--primary);margin-right:8px}
+#page-daily label,.dayTable th,.dayTable td{font-size:12px;font-weight:500;color:var(--muted)}
+#page-daily :is(input:not([type=checkbox]),select){width:100%;min-width:0;font-size:13px;font-weight:500;font-family:inherit;background:var(--card-2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:9px 7px;display:block;margin-top:4px}
+#page-daily input:focus{outline:1px solid var(--primary)}
+#page-daily input[type=checkbox]{accent-color:var(--primary)}
+#page-daily .dayTable{overflow:auto;margin:12px 0}
+.dayTable table{width:100%;min-width:900px;table-layout:fixed}
+.dayTable th:first-child{width:17%}
+.dayTable th:nth-child(2){width:13%}
+.dayTable th:last-child{width:4%}
+.dayTable :is(td,th){padding:4px;text-align:left;overflow-wrap:anywhere}
+.dayTable :is(.diff,.z){color:var(--fg);font:600 12px var(--mono)}
+.dayfields,.metrics,.checks{display:grid;gap:10px;margin:12px 0;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+.dayfields label {display:flex;flex-direction:column;justify-content:end}
+.dayfields small{overflow-wrap:anywhere}
+.dailygrid .strip{display:flex;flex-direction:column}
+#page-daily .reading{width:100%;padding:7px 10px}
+.dailygrid .strip:last-child{grid-column:1/-1}
+.dailygrid .strip:last-child .dayfields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metrics:empty{display:none}
+.metrics span{border-left:2px solid var(--primary);padding:8px 12px;background:var(--primary-soft);border-radius:5px;font-size:11px;color:var(--muted)}
+.metrics b{display:block;font:600 15px var(--mono);color:var(--fg);margin-top:4px}
+.cal-links{font-size:12px;margin:10px 0}
+.checks{grid-template-columns:1fr 1fr}
+.checks label{line-height:1.5}
+#printDay{display:none}
+@media(max-width:1120px){.two-readings,.dailygrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.dailygrid .strip:last-child .dayfields,.checks{grid-template-columns:1fr}.dayfields,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#page-daily .card{padding:12px}.dayTable table{min-width:890px}}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ body:has(#page-daily.active) :is(.sidebar,.topbar,.tabbar,footer,.daily-screen,.overlay,.help-modal,.lightbox,.page:not(#page-daily),#sync-status){display:none!important}
+ body:has(#page-daily.active),body:has(#page-daily.active) :is(.app,.main-area,#main,#page-daily){display:block!important;margin:0!important;padding:0!important;min-height:0!important;max-width:none!important;width:100%!important;background:white!important;color:black!important;animation:none!important}
+ #page-daily.active #printDay{display:block;font:8.5pt/1.24 sans-serif;color:black;overflow-wrap:anywhere}
+ #page-daily #printDay h2{font-size:14pt}
+ #page-daily #printDay h3{font-size:10pt;margin-block:3pt;border-bottom:1px solid #777}
+ .printBoxes,.printEvents,.printBoxes section>div{display:grid;grid-template-columns:1fr 1fr;gap:3pt 8pt}
+ .printBoxes section:last-child{grid-column:1/-1}
+ .printBoxes section{break-inside:avoid}
+ .printBoxes span{min-width:0}
+ #page-daily #printDay p{font-size:8pt;margin-block:4pt}
+}
+.dayTable th {font-size:10px;letter-spacing:0}
+.dayTable input[type=number]{appearance:textfield}
+.dayTable input::-webkit-inner-spin-button{appearance:none}
+#page-daily .dayfields input:focus{border-color:var(--primary)}

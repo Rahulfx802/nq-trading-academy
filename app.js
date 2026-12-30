@@ -37,19 +37,19 @@
   const order = window.CURRICULUM.flatMap(c => c.ids);
   MODS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   MODS.forEach((m, i) => {
-    m.num = String(i + 1);
+    m.num = window.LAB.byId[m.id].number;
     m.lv = window.CURRICULUM.find(c => c.ids.includes(m.id));
     m.short = window.OLD_LABELS[m.id] || window.LAB.byId[m.id].short;
   });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('navLevels').innerHTML = window.CURRICULUM.map(c => {
-    const name = `Part ${c.n} · ${c.title}`;
+    const name = `Phase ${c.n} · ${c.title}`;
     return `<details class="nav-sec" data-group="${esc(name)}"><summary>${esc(name)}</summary>` + MODS.filter(m => m.lv === c).map(m =>
       `<button class="nav-item" type="button" data-go="${m.id}"><span class="nav-left"><span class="nav-num">${m.num}</span><span class="nav-label">${esc(m.short)}</span></span></button>`).join('') + '</details>';
   }).join('');
   MODS.forEach(m => {
     const e = document.querySelector(`#page-${m.id} .eyebrow`);
-    if (e) e.textContent = `Chapter ${m.num} · Part ${m.lv.n} · ${m.lv.title}`;
+    if (e) e.textContent = `Chapter ${m.num} · Phase ${m.lv.n} · ${m.lv.title}`;
   });
   document.querySelectorAll('[data-lref]').forEach(x => { x.textContent = 'Chapter ' + MODS.find(m => m.id === x.dataset.lref).num; });
 
@@ -122,7 +122,7 @@
     const resume = MODS.find(m => !done[m.id]) || MODS[0];
     nav.innerHTML = '<button class="btn solid" data-open="m0">Start Chapter 1</button>' +
       (resume.id === 'm0' ? '' : '<button class="btn" data-open="' + resume.id + '">Continue at Chapter ' + resume.num + '</button>') +
-      window.CURRICULUM.map(c => '<button class="btn" data-part="' + c.n + '">Part ' + c.n + '</button>').join('');
+      window.CURRICULUM.map(c => '<button class="btn" data-part="' + c.n + '">Phase ' + c.n + '</button>').join('');
     nav.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
       const heading = document.getElementById('part-' + b.dataset.part);
       heading.focus({preventScroll:true});
@@ -134,12 +134,14 @@
       const ok = !!done[m.id]; if (ok) count++;
       if (m.lv !== level) {
         level = m.lv;
-        grid.insertAdjacentHTML('beforeend', `<div class="level-head" id="part-${level.n}" tabindex="-1"><span class="eyebrow">Part ${level.n} · Chapters ${m.num}–${Number(m.num)+level.ids.length-1} · ${level.ids.filter(id=>done[id]).length}/${level.ids.length} complete</span><h3>${esc(level.title)}</h3><p class="muted">${esc(level.label)}</p><details><summary>Books and primary sources</summary><ul>${level.reading.map(([name,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(name)}</a></li>`).join('')}</ul></details></div>`);
+        grid.insertAdjacentHTML('beforeend', `<div class="level-head" id="part-${level.n}" tabindex="-1"><span class="eyebrow">Phase ${level.n} · ${level.ids.filter(id=>done[id]).length}/${level.ids.length} complete</span><h3>${esc(level.title)}</h3><p class="muted">${esc(level.label)}</p><details><summary>Books and primary sources</summary><ul>${level.reading.map(([name,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(name)}</a></li>`).join('')}</ul></details></div>`);
       }
-      const b = document.createElement('button');
+      const b = document.createElement('article');
       b.className = 'road-card' + (ok ? ' done' : '');
-      b.innerHTML = `<div class="road-top"><span>CHAPTER ${m.num}</span><span>${ok ? '✓ DONE' : 'OPEN →'}</span></div><div style="font-weight:700;font-size:14px;">${m.title}</div><div class="xs muted">${esc(window.LAB.byId[m.id].chapter.question)}</div>`;
-      b.onclick = () => goTo(m.id);
+      const lesson = window.LAB.byId[m.id];
+      b.innerHTML = `<button type="button" class="chapter-open" data-open="${m.id}"><span class="road-top"><span>PHASE ${level.n} · CHAPTER ${m.num}</span><span>${ok?'✓ DONE':'OPEN →'}</span></span><strong>${esc(m.title)}</strong><span class="muted">${esc(lesson.chapter.question)}</span></button>
+        <span class="pretag">Prerequisites · ${lesson.required.map(id=>'Ch. '+window.LAB.byId[id].number).join(', ')||'None'}</span>
+        ${window.courseSources(lesson)}`;
       grid.appendChild(b);
     });
     const pct = Math.round((count / MODS.length) * 100);
@@ -473,11 +475,12 @@
   function grade() {
     const g = document.getElementById('sgGex').value, l = document.getElementById('sgLoc').value, c = document.getElementById('sgCvd').value, v = document.getElementById('sgVix').value;
     const o = document.getElementById('sgOut');
-    if (v === 'news') o.innerHTML = '<span class="badge bad">NO TRADE</span> Event window! Respect ±2m prop rules & wait for 15–20m acceptance.';
-    else if (l === 'poc' || c === 'flat') o.innerHTML = '<span class="badge warn">C-GRADE · CHOP</span> Inside POC or flat CVD bleeds prop buffers. Wait for an edge!';
-    else if (g === 'pos' && l === 'edge' && c === 'abs') o.innerHTML = `<span class="badge ok">A+ REVERSAL</span> +GEX Wall + AMT edge + CVD absorption! ${v === 'back' ? '0.4× size (backwardation).' : 'Target POC.'}`;
-    else if (g === 'neg' && l === 'break' && c === 'init') o.innerHTML = `<span class="badge ok">A+ MOMENTUM</span> −GEX trend breakout! Trail behind the LVN (${v === 'back' ? 'MNQ reduced size' : 'normal risk'}).`;
-    else o.innerHTML = '<span class="badge pri">B-GRADE · HALF SIZE</span> Mixed alignment — cut risk in half or wait for cleaner trigger.';
+    if (v === 'news') o.textContent = 'Event window. Check actual account rules, spread and post-release acceptance before classifying a replay.';
+    else if (l === 'poc' || c === 'flat') o.textContent = 'Weak directional evidence. Compare the next rotation with a matched normal session.';
+    else if (g === 'pos' && l === 'edge' && c === 'abs') o.textContent = 'Possible rejection. Sustained acceptance beyond the edge would contradict it. Check the opposite dealer sign.';
+    else if (g === 'neg' && l === 'break' && c === 'init') o.textContent = 'Possible continuation. A return inside value and failed retest would contradict it. Verify actual trade volume.';
+    else o.textContent = 'Mixed evidence. Record which observation would separate the competing explanations.';
+    if (v === 'back') o.textContent += ' Backwardation indicates near-term stress in the selected curve. Check contract dates.';
   }
   ['sgGex', 'sgLoc', 'sgCvd', 'sgVix'].forEach(id => document.getElementById(id).addEventListener('change', grade)); grade();
 

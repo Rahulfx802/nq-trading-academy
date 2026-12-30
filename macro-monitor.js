@@ -384,6 +384,7 @@
   function render(){
     if(resizeObserver)resizeObserver.disconnect();drawJobs=[];root.replaceChildren();
     if(!snapshot){add(root,'p','macro-loading','Loading available observations…');renderNotes();return;}
+    document.dispatchEvent(new CustomEvent('nq:observations',{detail:snapshot}));
     groups.forEach(group=>{
       const cards=group.cards.filter(item=>getSeries(item.id));
       if(!cards.length)return;

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="redesign.css?v=glass1" />
   <link rel="stylesheet" href="phase3.css?v=guide7" />
   <link rel="stylesheet" href="chapters.css?v=1" />
+  <link rel="stylesheet" href="daily.css?v=1" />
   <meta name="theme-color" content="#050a14" />
 </head>
 <body data-theme="institutional">
@@ -37,6 +38,7 @@
 
     <nav class="sidebar-nav" aria-label="Main">
       <button class="nav-item" type="button" data-go="home" title="Home"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌂</span><span class="nav-label">Home</span></span></button>
+      <button class="nav-item" type="button" data-go="daily" title="Daily Macro + NQ Dashboard"><span class="nav-left"><span class="nav-num" aria-hidden="true">◫</span><span class="nav-label">Daily Macro + NQ Dashboard</span></span></button>
       <button class="nav-item" type="button" data-go="lessons" title="Lessons"><span class="nav-left"><span class="nav-num" aria-hidden="true">▤</span><span class="nav-label">Lessons</span></span></button>
       <button class="nav-item" type="button" data-go="concepts" title="Market Concepts"><span class="nav-left"><span class="nav-num" aria-hidden="true">◈</span><span class="nav-label">Market Concepts</span></span></button>
       <button class="nav-item" type="button" data-go="calculators" title="Calculators"><span class="nav-left"><span class="nav-num" aria-hidden="true">∑</span><span class="nav-label">Calculators</span></span></button>
@@ -121,14 +123,15 @@
         <details class="macro-data-notes" id="macroDataNotes"><summary>Data notes</summary><div id="macroDataNotesBody"></div></details>
       </section>
 
+      <section id="page-daily" class="page"></section>
       <section id="page-lessons" class="page">
-        <div class="page-header"><h2>Lessons</h2><p>Five parts · 88 chapters · Practice with simulated prices and historical examples.</p></div>
+        <div class="page-header"><h2>Lessons</h2><p>Phase 0 + six phases · 88 chapters · Practice with simulated prices and historical examples.</p></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
             <h3>Your chapter guide</h3>
             <span class="badge pri">Select a chapter</span>
           </div>
-          <p class="muted">Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
+          <p class="muted">Follow the displayed order. Chapter numbers stay fixed so your old references still work. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
           <div id="partNav" aria-label="Choose a part"></div>
           <div id="roadmapGrid" class="grid g-3"></div>
         </div>
@@ -1225,7 +1228,7 @@
 
         <div class="card opt-step">
           <h3>Step 7. Gamma Exposure (GEX)</h3>
-          <p class="small"><strong>GEX</strong> adds up gamma × open interest across strikes to estimate how much dealers must trade for a 1% move. Positive acts like brakes, negative like ice.</p>
+          <p class="small"><strong>GEX</strong> estimates how the delta of an assumed position changes for a specified move. The sign of dealer inventory, multiplier and hedge convention matter. Actual hedge trades are unobserved.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Net GEX by strike, $ millions per 1% move"><line x1="10" x2="630" y1="123" y2="123" style="stroke:var(--muted)"/><rect x="26" y="123" width="57" height="34" rx="3" style="fill:var(--danger)"/><text x="54" y="171" text-anchor="middle" style="fill:var(--fg);font-size:13px">-30</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="123" width="57" height="79" rx="3" style="fill:var(--danger)"/><text x="143" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-70</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="123" width="57" height="28" rx="3" style="fill:var(--danger)"/><text x="231" y="165" text-anchor="middle" style="fill:var(--fg);font-size:13px">-25</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="111" width="57" height="11" rx="3" style="fill:var(--success)"/><text x="320" y="105" text-anchor="middle" style="fill:var(--fg);font-size:13px">10</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="77" width="57" height="45" rx="3" style="fill:var(--success)"/><text x="409" y="71" text-anchor="middle" style="fill:var(--fg);font-size:13px">40</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="26" width="57" height="97" rx="3" style="fill:var(--success)"/><text x="497" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">85</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="88" width="57" height="34" rx="3" style="fill:var(--success)"/><text x="586" y="82" text-anchor="middle" style="fill:var(--fg);font-size:13px">30</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Net GEX by strike, $ millions per 1% move. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
           <ul class="clean small">
@@ -1570,7 +1573,7 @@
               <thead><tr><th>Signal</th><th>What you see</th><th>What it suggests</th></tr></thead>
               <tbody>
               <tr><td><strong>Delta</strong></td><td>Market buys minus market sells in a bar</td><td>Which side is being aggressive</td></tr>
-              <tr><td><strong>CVD</strong></td><td>Running total of delta</td><td>Should agree with a healthy trend</td></tr>
+              <tr><td><strong>CVD</strong></td><td>Running total of delta</td><td>Compare aggressive volume with actual price progress</td></tr>
               <tr><td><strong>Absorption</strong></td><td>Heavy aggression, little price progress</td><td>Passive limit orders are taking the other side</td></tr>
               <tr><td><strong>Exhaustion</strong></td><td>Volume dries up at a new extreme</td><td>The push is running out</td></tr>
               <tr><td><strong>Imbalance / stacked</strong></td><td>One side far larger diagonally (e.g. 3:1), 3+ levels in a row</td><td>Initiative zone to watch on a retest</td></tr>
@@ -1582,6 +1585,7 @@
           <p class="small muted"><strong>Order of reading:</strong> 1) Location (TPO / VP level) → 2) Reaction (absorption or initiative) → 3) Trigger (CVD shift, reclaim) → 4) Risk (stop and size). Orderflow in the middle of value is mostly noise. MNQ traders often read NQ flow and execute on MNQ.</p>
         </div>
 
+        <details class="deep"><summary>Phase 4 practice · Revisit after Chapters 62–72</summary>
         <div class="card">
           <h3>9:30 ET NQ Playbook (TPO + CVD Confluence)</h3>
           <p class="small muted"><strong>Before the bell:</strong> mark prior day VAH / POC / VAL, overnight high and low, prior poor highs/lows and single prints. <strong>9:30–9:35:</strong> watch, name the open type, note where price opened versus prior value.</p>
@@ -1590,7 +1594,7 @@
               <thead><tr><th>Setup</th><th>Price / TPO trigger</th><th>CVD / footprint confirmation</th><th>Stop</th><th>First target</th></tr></thead>
               <tbody>
               <tr><td><strong>Failed auction at value edge</strong></td><td>Trades beyond VAH or VAL, closes back inside</td><td>Delta keeps pushing but price stalls (absorption) or divergence</td><td>Beyond the failed extreme</td><td>POC</td></tr>
-              <tr><td><strong>Back into value (80% rule)</strong></td><td>Opens outside prior VA, re-enters, holds inside two 30-min periods (earliest 10:30)</td><td>CVD turns in the direction of the rotation</td><td>Back outside VA</td><td>POC, then far VA edge</td></tr>
+              <tr><td><strong>Back into value (test the rotation hypothesis)</strong></td><td>Opens outside prior VA, re-enters, holds inside two 30-min periods (earliest 10:30)</td><td>CVD turns in the direction of the rotation</td><td>Back outside VA</td><td>POC, then far VA edge</td></tr>
               <tr><td><strong>Open-drive continuation</strong></td><td>Opens outside value and drives away; first pullback holds</td><td>CVD makes new extreme with price; stacked imbalances</td><td>Back through the pullback low/high</td><td>Next HTF level</td></tr>
               <tr><td><strong>IB breakout</strong></td><td>Break of IB with acceptance (not one wick)</td><td>Initiative delta on the break, no quick reversal</td><td>Back inside IB</td><td>0.5× to 1× IB range</td></tr>
               <tr><td><strong>Poor high / low repair</strong></td><td>Price approaches an unfinished extreme</td><td>Aggression continues into the level</td><td>Behind the last local swing</td><td>Just beyond the poor extreme</td></tr>
@@ -1600,6 +1604,9 @@
           <p class="xs muted">The "80% rule" is a traditional nickname, not a proven win rate. Backtest every setup on replay before using it on an evaluation account. No confirmation = no trade.</p>
         </div>
 
+        </details>
+        <details class="deep"><summary>Phase 5 practice · Revisit after dealer positioning</summary>
+        <p class="small muted">These are hypothetical associations. A public options chain cannot establish the sign of a dealer book. Record competing explanations before using the scenarios.</p>
         <div class="card">
           <h3>Reading Map: AMT/VP ↔ CVD ↔ DEX/GEX</h3>
           <div class="table-wrap">
@@ -1617,9 +1624,9 @@
         </div>
 
         <div class="card">
-          <h3>Interactive 9:30 AM ET Setup Grader</h3>
+          <h3>9:30 ET · Test a positioning hypothesis</h3>
           <div class="grid g-4 small" style="margin-bottom:10px;">
-            <label class="field"><span>GEX Regime</span><select id="sgGex"><option value="pos">+GEX (Above Flip)</option><option value="neg">−GEX (Below Flip)</option></select></label>
+            <label class="field"><span>GEX Regime</span><select id="sgGex"><option value="pos">Estimated positive GEX</option><option value="neg">Estimated negative GEX</option></select></label>
             <label class="field"><span>Location</span><select id="sgLoc"><option value="edge">VAH/VAL or Wall</option><option value="poc">Middle / POC Chop</option><option value="break">Breaking VA + IB</option></select></label>
             <label class="field"><span>CVD Flow</span><select id="sgCvd"><option value="abs">Absorption / Div</option><option value="init">Strong Initiative</option><option value="flat">Flat / Conflicting</option></select></label>
             <label class="field"><span>VIX / News</span><select id="sgVix"><option value="calm">Contango / Clear</option><option value="news">Red News / Auction</option><option value="back">Backwardation</option></select></label>
@@ -1639,6 +1646,7 @@
           </div>
         </details>
 
+        </details>
         <div class="step-footer" data-footer="m26"></div>
       </section>
 
@@ -1815,14 +1823,16 @@
   <script src="lessons/_data.js?v=audit8"></script>
   <script src="lessons/_build.js"></script>
   <script src="chapters.js?v=1"></script>
-  <script src="app.js?v=chapters1"></script>
+  <script src="phases.js?v=1"></script>
+  <script src="app.js?v=phases1"></script>
 <script src="lessons/_demos.js"></script>
-  <script src="platform.js?v=chapters1"></script>
+  <script src="platform.js?v=phases1"></script>
+  <script src="daily.js?v=1"></script>
   <script src="macro-monitor.js"></script>
   <script src="phase3-data.js?v=audit8"></script>
   <script src="phase3-calcs.js"></script>
   <script src="phase3-lab.js"></script>
-  <script src="phase3-learning.js?v=chapters1"></script>
-  <script src="usage-guides.js?v=chapters1"></script>
+  <script src="phase3-learning.js?v=phases1"></script>
+  <script src="usage-guides.js?v=phases1"></script>
 </body>
 </html>

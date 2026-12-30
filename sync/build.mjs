@@ -15,11 +15,11 @@ function transform(name,changes) {
   writeFileSync('dist/'+name,text)
 }
 transform('index.html',[
-  ['src="macro-monitor.js"','src="macro-monitor.js?v=market2"'],
+  ['src="macro-monitor.js"','src="macro-monitor.js?v=market3"'],
   ['Progress saved locally.','<span id="sync-status" role="status">Loading account…</span>'],
   ['Progress saved on this device.','Progress follows your signed-in account.'],
   ['<script src="app.js','<!--ACADEMY_STATE--><script src="/account.js"></script>\n<script src="app.js'],
-  [/(src="(?:app|platform|phase3-learning)\.js)[^"]*"/g,'$1?v=account3"']
+  [/(src="(?:app|platform|phase3-learning)\.js)[^"]*"/g,'$1?v=phase4"']
 ])
 const storage=[/localStorage\./g,'window.academyStore.']
 transform('app.js',[storage,['window.academyStore.setItem(K_DONE, JSON.stringify(done));','if (Object.keys(done).length) window.academyStore.setItem(K_DONE, JSON.stringify(done));']])
