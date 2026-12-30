@@ -134,7 +134,7 @@
         <div class="card">
           <h3>Weak-Topic Identification</h3>
           <p class="xs muted" style="margin-bottom:8px;">Automatically flags lessons where your best quiz score is below 75%.</p>
-          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take lesson quizzes or the Phase 3 tiered quizzes to track mastery.</p>'}
+          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take lesson quizzes or the part quizzes to track mastery.</p>'}
         </div>
       </div>
 
@@ -442,11 +442,12 @@
     hub.style.marginBottom = '14px';
     page.insertBefore(hub, page.querySelector('.card'));
 
-    const tiers = ['All', 'Beginner', 'Intermediate', 'Advanced', 'Mastery'];
+    const coursePart = q => 'Part ' + window.CURRICULUM.find(c=>c.ids.includes(q.lesson)).n;
+    const tiers = ['All', ...window.CURRICULUM.map(c=>'Part '+c.n)];
     let tier = 'All', answers = {}, savedThisRun = false;
 
     function render() {
-      const pool = QUIZ_BANK.filter(q => tier === 'All' || q.tier === tier);
+      const pool = QUIZ_BANK.filter(q => tier === 'All' || coursePart(q) === tier);
       let answered = 0, right = 0;
       pool.forEach(q => { if (answers[q.id] !== undefined) { answered++; if (answers[q.id] === q.a) right++; } });
       if (answered === pool.length && pool.length > 0 && !savedThisRun) {
@@ -460,7 +461,7 @@
       hub.innerHTML = `
         <div class="between">
           <div>
-            <h3>Interactive Quiz System (Tiered, Scenario &amp; Numerical)</h3>
+            <h3>Practice by course part</h3>
             <p class="small muted">Every option explains why it is right or wrong, with a direct link back to the lesson.</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
@@ -475,7 +476,7 @@
           ${pool.map((q, idx) => {
             const picked = answers[q.id];
             return `<div class="subcard">
-              <div class="between" style="margin-bottom:6px;"><span class="badge">${esc(q.tier)} · ${esc(q.topic)}</span><button type="button" class="inline-link" data-open="${q.lesson}">Lesson →</button></div>
+              <div class="between" style="margin-bottom:6px;"><span class="badge">${coursePart(q)} · ${esc(q.topic.replace(/^Level [0-9]+: /,''))}</span><button type="button" class="inline-link" data-open="${q.lesson}">Lesson →</button></div>
               <div style="font-weight:700;font-size:13.2px;margin-bottom:6px;">${idx + 1}. ${esc(q.q)}</div>
               ${q.o.map((opt, oi) => {
                 const cls = picked !== undefined ? (oi === q.a ? 'correct' : oi === picked ? 'wrong' : '') : '';

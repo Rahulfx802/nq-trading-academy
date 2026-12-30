@@ -40,14 +40,39 @@
   MODS.forEach((m, i) => {
     const l = lessons[i], page = $('#page-' + m.id);
     if (!l || !page) return;
+    const lessonCase = l.chapter;
+    const previous = l.pre.filter(id=>idx(id)<i);
+    const related = l.pre.filter(id=>idx(id)>=i);
+    const chapterLink = id => link(id, 'Ch. ' + MODS[idx(id)].num + ' · ' + esc(MODS[idx(id)].short), 'inline-link');
     const header = $('.page-header', page);
     header.insertAdjacentHTML('beforeend',
-      `<div class="lesson-meta"><span class="badge pri">${l.level}</span><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>` +
-      `<p class="prereq muted">Prerequisites: ${l.pre.length ? l.pre.map(id => link(id, 'Lesson ' + MODS[idx(id)].num + ' · ' + esc(MODS[idx(id)].short), 'inline-link')).join(', ') : 'none'}</p>`);
-    header.insertAdjacentHTML('afterend', `<div class="card glance">
+      `<div class="lesson-meta"><button type="button" class="btn" data-open="lessons">Chapter guide</button><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>
+      ${previous.length ? '<p class="prereq muted">Review first · '+previous.map(chapterLink).join(', ')+'</p>' : ''}
+      ${related.length ? '<p class="prereq muted">Explore later · '+related.map(chapterLink).join(', ')+'</p>' : ''}`);
+    header.insertAdjacentHTML('afterend', `<article class="card chapter-reader">
+      <div><h3>${esc(lessonCase.question)}</h3><p>${esc(lessonCase.idea)}</p>
+      <h4>Worked example</h4><p>${esc(lessonCase.example)}</p></div>
+      <div class="explain"><span class="eyebrow">Explain it to a friend</span>
+      <p><label for="explain-${m.id}">${esc(lessonCase.prompt)}</label></p>
+      <textarea id="explain-${m.id}" rows="3" placeholder="Try a short explanation in your own words."></textarea>
+      <small class="muted">Notes stay in this browser</small>
+      <details><summary>Compare your answer</summary><p>${esc(lessonCase.answer)}</p></details></div>
+      </article>
+      ${lessonCase.background ? `<section class="card chapter-project"><span class="eyebrow">A closer look</span><h3>${esc(lessonCase.background[0])}</h3>${lessonCase.background.slice(1).map(t=>'<p>'+esc(t)+'</p>').join('')}</section>` : ''}
+      <div class="card glance">
       <h3>What is it?</h3><p>${esc(l.what)}</p>
       <h3>Why does it matter?</h3><p>${esc(l.why)}</p>
       <h3>How does it work?</h3>${Array.isArray(l.how) ? list(l.how) : `<p>${esc(l.how)}</p>`}</div>`);
+    const note = $('.chapter-reader textarea',page);
+    const noteKey = 'nq_explain_v1_' + m.id;
+    try {note.value = localStorage.getItem(noteKey) || '';} catch {note.nextElementSibling.textContent='Saving unavailable';}
+    note.oninput = () => {
+      try {
+        if(note.value) localStorage.setItem(noteKey,note.value);
+        else localStorage.removeItem(noteKey);
+        note.nextElementSibling.textContent = note.value ? 'Saved in this browser' : 'Note cleared';
+      } catch {note.nextElementSibling.textContent='Unable to save in this browser';}
+    };
     const src = l.read.map(k => {
       const [t, u] = sources[k];
       return u ? `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`;
@@ -65,9 +90,10 @@
       ${l.limits ? block('Limitations', `<p>${esc(l.limits)}</p>`, 'warn') : ''}
       ${block('When it fails', `<p>${esc(l.fails)}</p>`, 'bad')}
       ${block('Practical exercise', `<p>${esc(l.ex)}</p><details><summary>Show answer</summary><p>${esc(l.ans)}</p></details>`)}
-      ${block('Further reading', `<ul>${src}</ul>`)}
+      ${block('Further reading', `<ul>${src}</ul><details><summary>Part ${m.lv.n} reading list</summary><ul>${m.lv.reading.map(([title,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(title)}</a></li>`).join('')}</ul></details>`)}
     </div>
-    <div class="card quiz" data-quiz="${m.id}"><h3>Lesson quiz</h3>${quiz}<div class="between"><strong class="mq-score" aria-live="polite"></strong><button type="button" class="btn mq-reset">Try again</button></div></div>`);
+    <div class="card quiz" data-quiz="${m.id}"><h3>Chapter quiz</h3>${quiz}<div class="between"><strong class="mq-score" aria-live="polite"></strong><button type="button" class="btn mq-reset">Try again</button></div></div>
+    ${m.id===m.lv.ids.at(-1) ? `<section class="card chapter-project"><span class="eyebrow">Part ${m.lv.n} · Case study</span><h3>${esc(m.lv.title)}</h3><p>${esc(m.lv.project)}</p><details><summary>Check your reasoning</summary><p>${esc(m.lv.solution)}</p></details></section>` : ''}`);
   });
 
   $$('[data-quiz]').forEach(box => {
@@ -129,7 +155,7 @@
       ${card('Learning statistics', stats)}
       <div class="hero card">
         <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning</h2>
-        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} lessons across six levels.</p>
+        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} chapters across five parts.</p>
         <button type="button" class="btn solid" data-open="${next.id}">Continue: ${next.num} · ${esc(next.title)} →</button></div>
         <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
       </div>
@@ -139,7 +165,7 @@
         ${card('Recently studied', rows(recent.slice(0, 4), 'Lessons you open will appear here.'))}
         ${card('Bookmarked lessons', rows(marks, 'Tap ☆ Bookmark on any lesson.'))}
         ${card('Important concepts', `<div class="chips">${KEY_CONCEPTS.map(c => link(c[0], c[1], 'chip')).join('')}</div>`)}
-        ${card('Recently added', `<p class="small muted">29 Dec 2026: six learning levels and new lessons, starting with these.</p>${rows(['f-products', 's-breadth', 'o-bs', 'a-amt', 'p-expectancy'], '')}`)}
+        ${card('Five starting points', `<p class="small muted">Open the first chapter of any part.</p>${rows(window.CURRICULUM.map(c => c.ids[0]), '')}`)}
       </div>`;
 
     $('#quizList').innerHTML = MODS.map((m, i) => {
@@ -261,7 +287,7 @@
   const index = [];
   MODS.forEach((m, i) => {
     const l = lessons[i];
-    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'Lesson', text: `${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
+    index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'Chapter', text: `Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
     concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.num, text: h.text.toLowerCase(), w: 2 }));
     index.push({ id: m.id, title: `${m.num} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
   });
@@ -272,6 +298,14 @@
   function search() {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (!words.length || words.join('').length < 2) return closeSearch();
+    const direct = input.value.trim().match(/^(?:ch(?:apter)?\.?|lesson)\s*0*(\d+)$/i);
+    const target = direct && MODS[Number(direct[1])-1];
+    if(target){
+      results.innerHTML = link(target.id, 'Chapter ' + target.num + ' · ' + esc(target.title), 'result');
+      results.hidden = false;
+      input.setAttribute('aria-expanded','true');
+      return;
+    }
     const seen = new Set();
     const hits = index.filter(x => words.every(w => x.text.includes(w)))
       .sort((a, b) => b.w - a.w)
@@ -310,8 +344,8 @@
     }
     const c = e.target.closest('[data-calc]');
     if (c) { goTo('calculators'); setTimeout(() => $('#' + c.dataset.calc).scrollIntoView({ behavior: 'smooth' }), 350); }
-    if (e.target.id === 'resetAll' && confirm('Clear progress, bookmarks and quiz scores on this device?')) {
-      ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+    if (e.target.id === 'resetAll' && confirm('Clear written chapter answers, progress, bookmarks and quiz scores on this device?')) {
+      [...MODS.map(m=>'nq_explain_v1_'+m.id), 'nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
       save('nq_cockpit_done_v3', {});
       location.reload();
     }

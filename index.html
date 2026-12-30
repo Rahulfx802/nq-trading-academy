@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="style.css?v=three11" />
   <link rel="stylesheet" href="redesign.css?v=glass1" />
   <link rel="stylesheet" href="phase3.css?v=guide7" />
+  <link rel="stylesheet" href="chapters.css?v=1" />
   <meta name="theme-color" content="#050a14" />
 </head>
 <body data-theme="institutional">
@@ -47,7 +48,7 @@
       <button class="nav-item" type="button" data-go="flashcards" title="Flashcards"><span class="nav-left"><span class="nav-num" aria-hidden="true">▭</span><span class="nav-label">Flashcards</span></span></button>
       <button class="nav-item" type="button" data-go="visuallab" title="Visual Lab"><span class="nav-left"><span class="nav-num" aria-hidden="true">∿</span><span class="nav-label">Visual Lab</span></span></button>
       <button class="nav-item" type="button" data-go="formulas" title="Formula Library"><span class="nav-left"><span class="nav-num" aria-hidden="true">ƒ</span><span class="nav-label">Formula Library</span></span></button>
-      <div class="nav-group">All lessons</div>
+      <div class="nav-group">All chapters</div>
       <div id="navLevels"></div>
     </nav>
 
@@ -121,12 +122,14 @@
       </section>
 
       <section id="page-lessons" class="page">
-        <div class="page-header"><h2>Lessons</h2><p>Six levels, in a suggested order.</p></div>
+        <div class="page-header"><h2>Lessons</h2><p>Five parts · 88 chapters · Practice with simulated prices and historical examples.</p></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
-            <h3>Ordered Learning Path (First → Last)</h3>
-            <span class="badge pri">Click any card to open</span>
+            <h3>Your chapter guide</h3>
+            <span class="badge pri">Select a chapter</span>
           </div>
+          <p class="muted">Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
+          <div id="partNav" aria-label="Choose a part"></div>
           <div id="roadmapGrid" class="grid g-3"></div>
         </div>
       </section>
@@ -188,10 +191,10 @@
         <div class="card">
             <h3>Stocks, Indexes & Futures (What You Trade)</h3>
             <ul class="clean">
-              <li><strong>Stock (Equity):</strong> Partial ownership in a company (Apple, Nvidia). Stockholders profit from rising earnings and share prices.</li>
+              <li><strong>Stock (Equity):</strong> Partial ownership in a company (Apple, Nvidia). Your return comes from the change in share price and any dividends. Higher earnings alone do not guarantee a gain.</li>
               <li><strong>Index:</strong> A basket of companies tracked together: <code>NDX/NQ</code> (Nasdaq-100: 100 of the largest non-financial companies listed on Nasdaq), <code>SPX/ES</code> (S&P 500 — broad US), <code>RTY</code> (small caps), <code>YM</code> (Dow 30).</li>
-              <li><strong>Futures Contract:</strong> Leveraged contract expiring quarterly: <strong>H</strong>=Mar, <strong>M</strong>=Jun, <strong>U</strong>=Sep, <strong>Z</strong>=Dec. Prices track the index plus interest-rate “basis.”</li>
-              <li><strong>Exact Point/Tick Math:</strong><br/>• <strong>NQ:</strong> 1 pt = 4 ticks = <strong>$20</strong> ($5/tick). A 25-pt stop = <strong>$500 risk</strong>.<br/>• <strong>MNQ:</strong> 1 pt = 4 ticks = <strong>$2</strong> ($0.50/tick). A 25-pt stop = <strong>$50 risk</strong> (before costs and slippage).</li>
+              <li><strong>Futures Contract:</strong> NQ uses quarterly contract months. The month codes are <strong>H</strong>=Mar, <strong>M</strong>=Jun, <strong>U</strong>=Sep, <strong>Z</strong>=Dec. The difference from the cash index is the basis. Financing and expected dividends both matter.</li>
+              <li><strong>Exact Point/Tick Math:</strong><br/>• <strong>NQ:</strong> 1 pt = 4 ticks = <strong>$20</strong> ($5/tick). A 25-point move is <strong>$500 per contract</strong> before costs. An exit order can fill at a worse price.<br/>• <strong>MNQ:</strong> 1 pt = 4 ticks = <strong>$2</strong> ($0.50/tick). A 25-pt stop = <strong>$50 risk</strong> (before costs and slippage).</li>
             </ul>
           </div>
 
@@ -243,11 +246,11 @@
           <div class="card">
             <h3>Inflation, GDP & Monetary vs Fiscal Policy</h3>
             <ul class="clean">
-              <li><strong>Inflation:</strong> General rise in prices = <em>less purchasing power</em>. Example: coffee jumps ₹100 → ₹105 = <strong>5% inflation</strong>.</li>
-              <li><strong>Disinflation vs Deflation:</strong> Disinflation = inflation slowing (5% → 2%, healthy). Deflation = prices falling (often recession/layoffs).</li>
+              <li><strong>Inflation:</strong> General rise in prices = <em>less purchasing power</em>. Example: a rise from ₹100 to ₹105 is 5% for coffee. Measuring economy-wide inflation requires a basket of goods and services.</li>
+              <li><strong>Disinflation vs Deflation:</strong> Disinflation = inflation slowing (5% → 2%). Deflation = prices falling (often recession/layoffs).</li>
               <li><strong>GDP:</strong> Value of final goods & services produced in a country. Tracks overall economic expansion or contraction.</li>
               <li><strong>Monetary Policy (Fed):</strong> Interest rates + balance sheet (QE/QT). Goal: <strong>2% inflation + maximum employment</strong>.</li>
-              <li><strong>Fiscal Policy (Government):</strong> Taxes + spending. Big deficits mean the Treasury sells <em>more bonds</em> → pressures 10Y/30Y yields!</li>
+              <li><strong>Fiscal Policy (Government):</strong> Taxes + spending. Larger deficits typically raise financing needs. The effect on longer yields depends on maturities, expectations and investor demand.</li>
               <li><strong>Basis Point (bp):</strong> <code>100 bp = 1.00%</code> · <code>25 bp = 0.25%</code> · <code>1 bp = 0.01%</code>.</li>
             </ul>
           </div>
@@ -266,7 +269,7 @@
             <h3>Risk/Reward & Expectancy Math</h3>
             <p class="small muted">Formula: <code>Expectancy = (Win% × Avg Win) − (Loss% × Avg Loss)</code></p>
             <div class="example">
-              <strong>Simple Example:</strong> You risk $100 per trade (<code>1R</code>) aiming for $250 (<code>2.5R</code>). Lose <strong>6 times (−$600)</strong>, win <strong>4 times (+$1,000)</strong> → Net profit = <strong>+$400</strong> with just a 40% win rate! Stop obsessing over win rate; protect downside and let winners reach logical targets.
+              <strong>Simple Example:</strong> You risk $100 per trade (<code>1R</code>) aiming for $250 (<code>2.5R</code>). Lose <strong>6 times (−$600)</strong>, win <strong>4 times (+$1,000)</strong> → Gross profit is <strong>$400</strong> at a 40% win rate. At $5 in total costs per trade, ten trades cost $50, leaving $350.
             </div>
           </div>
 
@@ -290,7 +293,7 @@
               <li><strong>Face Value (Par):</strong> Amount paid back at the end (e.g., <code>$1,000</code>).</li>
               <li><strong>Coupon:</strong> Fixed yearly interest paid to the lender (e.g., <code>$45/year</code> = 4.5% coupon).</li>
               <li><strong>Maturity:</strong> When the loan expires (e.g., 2 years, 10 years, 30 years).</li>
-              <li><strong>Market Price:</strong> Bonds trade every second like stocks — their price moves up/down based on demand and inflation!</li>
+              <li><strong>Market Price:</strong> Some bonds trade infrequently. Their value reflects prevailing rates, credit risk and liquidity.</li>
             </ul>
           </div>
           <div class="card left-ok">
@@ -315,7 +318,7 @@
 
         <figure class="figure">
           <img loading="lazy" decoding="async" src="assets/images/bond-yield-seesaw.jpg" alt="Bond price vs yield seesaw" class="zoomable" />
-          <figcaption><strong>Picture Example:</strong> Bond prices and yields are ALWAYS opposite. Selling bonds pushes prices down and yields UP — increasing gravity on NQ.</figcaption>
+          <figcaption><strong>Picture Example:</strong> For unchanged fixed payments, a lower price implies a higher yield. Higher yields can weigh on valuations, but earnings expectations can offset the effect.</figcaption>
         </figure>
 
         <div class="step-footer" data-footer="m2"></div>
@@ -769,12 +772,12 @@
             <h3>What is a Credit Spread (HY OAS: 355 bp)?</h3>
             <p class="small">A <strong>credit spread</strong> is the <em>extra interest</em> a risky company must pay above a safe US Treasury bond of the same maturity! (OAS = Option-Adjusted Spread.)</p>
             <div class="example">
-              <strong>Simple Friend Example:</strong> Lending to a billionaire (US Gov) costs <strong>5.00%</strong>. Lending to a shaky small startup (High-Yield “Junk” company) costs <strong>8.55%</strong>. The gap — <code>8.55% − 5.00% = 3.55% (355 bp)</code> — is the <strong>HY Credit Spread!</strong>
+              <strong>Simple Friend Example:</strong> A Treasury yields <strong>5.00%</strong>. A lower-rated corporate bond with similar maturity yields <strong>8.55%</strong>. The gap — <code>8.55% − 5.00% = 3.55% (355 bp)</code> — is a simple credit spread. An index spread combines many issuers and can adjust for embedded options.
             </div>
             <ul class="clean small" style="margin-top:8px;">
-              <li><strong>&lt; 380 bp (Tight / Normal):</strong> Dec 28 = <strong>355 bp</strong> — companies can borrow fine, not a guarantee of no systemic stress.</li>
-              <li><strong>400–450 bp (Caution):</strong> Credit tightening — watch for failed NQ rallies!</li>
-              <li><strong>500+ bp (Crisis):</strong> Default fear exploding → stocks usually bleed hard!</li>
+              <li><strong>Level.</strong> Compare a spread such as 355 basis points with its own history and rating group. One number cannot establish whether every company has access to credit.</li>
+              <li><strong>Change.</strong> A rise from 355 to 425 basis points is a 70 basis point widening. Check whether it was sudden or gradual.</li>
+              <li><strong>Context.</strong> Even a 500 basis point spread needs context. Check default expectations, liquidity and Treasury yields before interpreting equity performance.</li>
             </ul>
           </div>
           <div class="card">
@@ -1811,14 +1814,15 @@
   <script src="lessons/level6.js?v=audit8"></script>
   <script src="lessons/_data.js?v=audit8"></script>
   <script src="lessons/_build.js"></script>
-  <script src="app.js?v=glass1"></script>
+  <script src="chapters.js?v=1"></script>
+  <script src="app.js?v=chapters1"></script>
 <script src="lessons/_demos.js"></script>
-  <script src="platform.js"></script>
+  <script src="platform.js?v=chapters1"></script>
   <script src="macro-monitor.js"></script>
   <script src="phase3-data.js?v=audit8"></script>
   <script src="phase3-calcs.js"></script>
   <script src="phase3-lab.js"></script>
-  <script src="phase3-learning.js"></script>
-  <script src="usage-guides.js?v=guide7"></script>
+  <script src="phase3-learning.js?v=chapters1"></script>
+  <script src="usage-guides.js?v=chapters1"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   const labels = ['When to use it', 'What to look at', 'How to read / interpret', 'Practice example'];
 
   const page = {
-    lessons: ['Start here for a structured study session.', 'Six levels, prerequisites and completion status.', 'Study in sequence, explain the concept without notes, then attempt the quiz. Mark complete only when you can explain it.', 'Read the bond-yield lesson before studying curve inversion.'],
+    lessons: ['Start here for a structured study session.', 'Five parts, 88 chapters and a case study at the end of each part.', 'Study in sequence, explain the concept without notes, then attempt the quiz. Mark complete only when you can explain it.', 'Read the bond-yield lesson before studying curve inversion.'],
     calculators: ['While working through numerical examples or testing assumptions.', 'Units, editable inputs, result, formula and limitations.', 'Change one input at a time; compare the result against manual arithmetic. Defaults are examples, not live market inputs.', 'Try a 25-point stop in both NQ and MNQ and compare dollar exposure.'],
     quizzes: ['After completing a lesson, then again during revision.', 'Question type, explanations, best scores and weaknesses.', 'Answer before looking at the explanation; record why an incorrect answer was wrong.', 'Retake a bonds quiz after reviewing the price–yield relationship.'],
     mylearning: ['At the end of each study session or at the start of a weekly review.', 'Completion, quiz performance, notes, bookmarks, goals and backups.', 'Focus on weak topics, not just completion percentages. Progress is stored on this browser; export a backup periodically.', 'Revisit a low-scoring quiz, then export your progress.'],

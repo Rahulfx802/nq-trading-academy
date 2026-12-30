@@ -37,21 +37,21 @@
   const order = window.CURRICULUM.flatMap(c => c.ids);
   MODS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   MODS.forEach((m, i) => {
-    m.num = String(i).padStart(2, '0');
+    m.num = String(i + 1);
     m.lv = window.CURRICULUM.find(c => c.ids.includes(m.id));
     m.short = window.OLD_LABELS[m.id] || window.LAB.byId[m.id].short;
   });
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   document.getElementById('navLevels').innerHTML = window.CURRICULUM.map(c => {
-    const name = `Level ${c.n}: ${c.title}`;
+    const name = `Part ${c.n} · ${c.title}`;
     return `<details class="nav-sec" data-group="${esc(name)}"><summary>${esc(name)}</summary>` + MODS.filter(m => m.lv === c).map(m =>
       `<button class="nav-item" type="button" data-go="${m.id}"><span class="nav-left"><span class="nav-num">${m.num}</span><span class="nav-label">${esc(m.short)}</span></span></button>`).join('') + '</details>';
   }).join('');
   MODS.forEach(m => {
     const e = document.querySelector(`#page-${m.id} .eyebrow`);
-    if (e) e.textContent = `Lesson ${m.num} · Level ${m.lv.n}: ${m.lv.title}`;
+    if (e) e.textContent = `Chapter ${m.num} · Part ${m.lv.n} · ${m.lv.title}`;
   });
-  document.querySelectorAll('[data-lref]').forEach(x => { x.textContent = 'Lesson ' + MODS.find(m => m.id === x.dataset.lref).num; });
+  document.querySelectorAll('[data-lref]').forEach(x => { x.textContent = 'Chapter ' + MODS.find(m => m.id === x.dataset.lref).num; });
 
   const K_DONE = 'nq_cockpit_done_v3';
   const K_CHK  = 'nq_cockpit_chk_v2';
@@ -118,17 +118,27 @@
   function renderRoadmap() {
     const grid = document.getElementById('roadmapGrid');
     grid.innerHTML = '';
+    const nav = document.getElementById('partNav');
+    const resume = MODS.find(m => !done[m.id]) || MODS[0];
+    nav.innerHTML = '<button class="btn solid" data-open="m0">Start Chapter 1</button>' +
+      (resume.id === 'm0' ? '' : '<button class="btn" data-open="' + resume.id + '">Continue at Chapter ' + resume.num + '</button>') +
+      window.CURRICULUM.map(c => '<button class="btn" data-part="' + c.n + '">Part ' + c.n + '</button>').join('');
+    nav.querySelectorAll('[data-part]').forEach(b => b.onclick = () => {
+      const heading = document.getElementById('part-' + b.dataset.part);
+      heading.focus({preventScroll:true});
+      heading.scrollIntoView({block:'start'});
+    });
     let count = 0;
     let level = null;
     MODS.forEach(m => {
       const ok = !!done[m.id]; if (ok) count++;
       if (m.lv !== level) {
         level = m.lv;
-        grid.insertAdjacentHTML('beforeend', `<div class="level-head"><h3>Level ${level.n}: ${level.title}</h3><p class="xs muted">${level.label} · Prerequisite: ${level.pre}</p></div>`);
+        grid.insertAdjacentHTML('beforeend', `<div class="level-head" id="part-${level.n}" tabindex="-1"><span class="eyebrow">Part ${level.n} · Chapters ${m.num}–${Number(m.num)+level.ids.length-1} · ${level.ids.filter(id=>done[id]).length}/${level.ids.length} complete</span><h3>${esc(level.title)}</h3><p class="muted">${esc(level.label)}</p><details><summary>Books and primary sources</summary><ul>${level.reading.map(([name,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(name)}</a></li>`).join('')}</ul></details></div>`);
       }
       const b = document.createElement('button');
       b.className = 'road-card' + (ok ? ' done' : '');
-      b.innerHTML = `<div class="road-top"><span>LESSON ${m.num} · ${window.LAB.byId[m.id].level}</span><span>${ok ? '✓ DONE' : 'OPEN →'}</span></div><div style="font-weight:700;font-size:14px;">${m.title}</div><div class="xs muted">${m.desc}</div>`;
+      b.innerHTML = `<div class="road-top"><span>CHAPTER ${m.num}</span><span>${ok ? '✓ DONE' : 'OPEN →'}</span></div><div style="font-weight:700;font-size:14px;">${m.title}</div><div class="xs muted">${esc(window.LAB.byId[m.id].chapter.question)}</div>`;
       b.onclick = () => goTo(m.id);
       grid.appendChild(b);
     });
@@ -146,9 +156,9 @@
       const prev = i === 0 ? 'lessons' : MODS[i - 1].id;
       const next = i < MODS.length - 1 ? MODS[i + 1].id : 'lessons';
       el.innerHTML = `
-        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All lessons' : 'Lesson ' + MODS[i - 1].num}</button>
-        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.num} Complete</label>
-        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next: Lesson ' + MODS[i + 1].num + ' →' : 'All lessons →'}</button>`;
+        <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All chapters' : 'Chapter ' + MODS[i - 1].num}</button>
+        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Chapter ${m.num} Complete</label>
+        <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next chapter ' + MODS[i + 1].num + ' →' : 'All chapters →'}</button>`;
       el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => goTo(b.dataset.nav));
       el.querySelector('[data-done]').onchange = e => {
         done[m.id] = e.target.checked;
