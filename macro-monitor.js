@@ -69,13 +69,20 @@
     .ny-clock b {color:var(--primary); font-size:11px; letter-spacing:.08em}
     .macro-period {flex-wrap:wrap}
     @media(max-width:760px){.ny-clock span{display:none}.ny-clock{gap:5px}.ny-clock time{font-size:11px}}
+    .macro-monitor .macro-chart-card:is(:hover,:focus-within,:active) {
+      border-color:color-mix(in srgb,var(--primary) 60%,var(--border));
+      box-shadow:0 0 12px color-mix(in srgb,var(--primary) 10%,transparent);
+    }
+    .macro-chart-card .macro-interactive-canvas:focus-visible {outline:none}
+    @media(forced-colors:active){.macro-chart-card:focus-within{outline:2px solid Highlight}}
     @media(prefers-reduced-motion:no-preference){
       @keyframes nqEnter {from{opacity:.55;transform:translateY(4px)}}
       @keyframes nqTip {from{opacity:0;transform:translateY(3px)}}
       .page.active {animation:nqEnter .19s ease-out}
       .macro-chart-tip:not([hidden]) {animation:nqTip .12s ease-out;transition:left 70ms linear,top 70ms linear}
-      .macro-interactive-canvas,.macro-period button {transition:background-color .16s,box-shadow .16s,transform .16s;border-radius:6px}
-      .macro-interactive-canvas:is(:hover,:focus-visible),.macro-period button[aria-pressed=false]:hover {background-color:var(--primary-soft)}
+      .macro-chart-card {transition:border-color .16s ease,box-shadow .16s ease}
+      .macro-period button {transition:background-color .16s,box-shadow .16s,transform .16s;border-radius:6px}
+      .macro-period button[aria-pressed=false]:hover {background-color:var(--primary-soft)}
       .macro-period button:active {transform:scale(.94)}
     }`;
   document.head.append(styles);
@@ -239,6 +246,7 @@
     }else tip.hidden=true;
   }
   function makeChart(parent,points,item,cls='macro-chart') {
+    parent.classList.add('macro-chart-card');
     const host=add(parent,'div',cls),canvas=add(host,'canvas','macro-interactive-canvas'),tip=add(host,'span','macro-chart-tip');
     tip.hidden=true;canvas.tabIndex=0;canvas.setAttribute('role','img');
     canvas.setAttribute('aria-label',item.title+' historical observations, '+points[0][0]+' to '+points.at(-1)[0]+'. Move pointer or use left/right arrows to explore.');
