@@ -6,8 +6,8 @@ on:
       - ".github/workflows/update-macro.yml"
       - "scripts/fetch_macro.py"
   schedule:
-    - cron: "*/5 * * * 1-5"
-    - cron: "*/5 22,23 * * 0"
+    - cron: "2-57/5 * * * 1-5"
+    - cron: "2-57/5 22,23 * * 0"
     - cron: "7 10 * * 0,6"
   workflow_dispatch:
 permissions:
