@@ -52,9 +52,58 @@
     { name: 'BOJ (Japan)', url: 'https://www.boj.or.jp/en/mopo/mpmsche_minu/', note: 'Meeting end · release time varies', dates: ['2027-01-22','2027-03-18','2027-04-28','2027-06-11','2027-07-22','2027-09-22','2027-10-29','2027-12-17'] },
     { name: 'ECB (Europe)', url: 'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html', note: 'Policy decision and press conference', dates: ['2027-02-04','2027-03-18','2027-04-29','2027-06-10','2027-07-22','2027-09-09','2027-10-28','2027-12-16','2028-02-03'] }
   ];
+  const week = document.querySelector('[data-macro-range="1W"]');
+  const day = week.cloneNode(false);
+  day.dataset.macroRange = day.textContent = '1D';
+  day.title = 'Latest reading vs previous available date';
+  day.setAttribute('aria-label', '1D · '+day.title);
+  week.before(day);
+
+  const styles = document.createElement('style');
+  styles.textContent = `
+    .topbar .search { min-width:0 }
+    .ny-clock { margin-left:auto; display:flex; align-items:center; gap:12px; white-space:nowrap;
+      font:600 12px Inter,sans-serif; color:var(--muted) }
+    .ny-clock time { font:600 13px 'JetBrains Mono',monospace; color:var(--fg); font-variant-numeric:tabular-nums }
+    .ny-clock span { border-right:1px solid var(--border); padding-right:12px }
+    .ny-clock b {color:var(--primary); font-size:11px; letter-spacing:.08em}
+    .macro-period {flex-wrap:wrap}
+    @media(max-width:760px){.ny-clock span{display:none}.ny-clock{gap:5px}.ny-clock time{font-size:11px}}
+    @media(prefers-reduced-motion:no-preference){
+      @keyframes nqEnter {from{opacity:.55;transform:translateY(4px)}}
+      @keyframes nqTip {from{opacity:0;transform:translateY(3px)}}
+      .page.active {animation:nqEnter .19s ease-out}
+      .macro-chart-tip:not([hidden]) {animation:nqTip .12s ease-out;transition:left 70ms linear,top 70ms linear}
+      .macro-interactive-canvas,.macro-period button {transition:background-color .16s,box-shadow .16s,transform .16s;border-radius:6px}
+      .macro-interactive-canvas:is(:hover,:focus-visible),.macro-period button[aria-pressed=false]:hover {background-color:var(--primary-soft)}
+      .macro-period button:active {transform:scale(.94)}
+    }`;
+  document.head.append(styles);
+  const clock = document.createElement('div');
+  clock.className='ny-clock';
+  clock.title='New York · Eastern Time';
+  clock.innerHTML='<span></span><time></time><b></b>';
+  document.querySelector('.topbar .search').after(clock);
+  const zone = {timeZone:'America/New_York'};
+  const dateFormat = new Intl.DateTimeFormat('en-US',{...zone,weekday:'short',month:'short',day:'numeric'});
+  const timeFormat = new Intl.DateTimeFormat('en-US',{...zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+  function updateClock(){
+    clock.hidden=!home.classList.contains('active');
+    clock.style.display=clock.hidden?'none':'flex';
+    if(clock.hidden || document.hidden)return;
+    const now=new Date();
+    const [time,abbr]=timeFormat.format(now).split(' ');
+    clock.children[0].textContent='New York · '+dateFormat.format(now);
+    clock.children[1].textContent=time;
+    clock.children[2].textContent=abbr;
+  }
+  updateClock();
+  setInterval(updateClock,1000);
+  document.addEventListener('nq:page',updateClock);
+  document.addEventListener('visibilitychange',updateClock);
   const rangeButtons = [...document.querySelectorAll('[data-macro-range]')];
   const ranges = { '1W': 7, '1M': 30, '3M': 90, '12M': 365 };
-  const labels = { '1W': '1W', '1M': '1M', '3M': '3M', '12M': '1Y' };
+  const labels = { '1D':'1D', '1W': '1W', '1M': '1M', '3M': '3M', '12M': '1Y' };
   const datePattern = /^\d{4}-\d{2}-\d{2}$/;
   const validSources = new Set(['US Treasury', 'New York Fed', 'FRED', 'Yahoo Finance', 'Japan MOF', 'Bank of Japan', 'ECB']);
   let range = '3M', lastChecked = 0, busy = false, snapshot = null, cached = false;
@@ -133,6 +182,7 @@
     return node;
   }
   function period(points, key = range) {
+    if(key==='1D') return {history:points.slice(-2),base:points.at(-2)??null};
     const end = Date.parse(points.at(-1)[0]), cutoff = end - ranges[key] * 86400000;
     let start = points.length - 1; while (start >= 0 && Date.parse(points[start][0]) > cutoff) start--;
     const sufficient = start >= 0 || Date.parse(points[0][0]) - cutoff <= 7 * 86400000;
@@ -429,9 +479,12 @@
   }
 
   rangeButtons.forEach(button => button.addEventListener('click', () => {
+    if(range===button.dataset.macroRange)return;
     range = button.dataset.macroRange;
     rangeButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     render();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      drawJobs.forEach(({canvas})=>canvas.animate?.([{opacity:.4,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'}));
   }));
   refresh.addEventListener('click', () => sync(true));
   document.addEventListener('nq:page', e => {
