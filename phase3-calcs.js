@@ -43,8 +43,9 @@
   // Solve Implied Volatility via bisection (robust across deep ITM/OTM)
   function solveIV(marketPrice, S, K, T, r, type = 'call') {
     const intrinsic = type === 'call' ? Math.max(0, S - K * Math.exp(-r * T)) : Math.max(0, K * Math.exp(-r * T) - S);
-    if (marketPrice <= intrinsic + 1e-6 || marketPrice >= (type === 'call' ? S : K)) return NaN;
-    let lo = 0.001, hi = 5.0;
+    if (marketPrice <= intrinsic + 1e-6 || marketPrice >= (type === 'call' ? S : K*Math.exp(-r*T))) return NaN;
+    let lo = 0.000001, hi = 5.0;
+    if(!(S>0&&K>0&&T>0)||blackScholes(S,K,T,r,hi,type).price<marketPrice)return NaN;
     for (let i = 0; i < 80; i++) {
       const mid = (lo + hi) / 2;
       const px = blackScholes(S, K, T, r, mid, type).price;
@@ -58,7 +59,8 @@
   function bondPrice(couponPct, yieldPct, years, face = 1000, freq = 2) {
     const c = (couponPct / 100) * face / freq;
     const y = (yieldPct / 100) / freq;
-    const n = Math.round(years * freq);
+    const n = years * freq;
+    if(!Number.isInteger(n)||n<=0||n>200||y<=-1)return NaN;
     let pv = 0;
     for (let t = 1; t <= n; t++) {
       const cf = c + (t === n ? face : 0);
@@ -66,11 +68,13 @@
     }
     return pv;
   }
-  function solveBondYTM(targetPrice, couponPct, years, face = 1000, freq = 2) {
-    let lo = 0.01, hi = 40;
+  function solveBondYTM(targetPrice, couponPct, years, face = 1000, freq = 2, elapsed = 0) {
+    let lo = -50, hi = 100;
+    const dirty=y=>bondPrice(couponPct,y,years,face,freq)*(1+y/(100*freq))**elapsed;
+    if(targetPrice>dirty(lo)||targetPrice<dirty(hi))return NaN;
     for (let i = 0; i < 90; i++) {
       const mid = (lo + hi) / 2;
-      const px = bondPrice(couponPct, mid, years, face, freq);
+      const px = dirty(mid);
       if (px > targetPrice) lo = mid; else hi = mid;
       if (hi - lo < 1e-6) break;
     }
@@ -91,7 +95,7 @@
   // All 22 professional calculators
   const CALCS = [
     {
-      id: 'p3c-pos', cat: 'Risk & Stats', title: '1. NQ / MNQ Position-Size Calculator', lesson: 'm28',
+      id: 'p3c-pos', cat: 'Risk & Stats', title: '1. Position size from a risk percentage', lesson: 'm28',
       formula: 'Contracts = floor(Risk_$ ÷ (Stop_pts × PointValue))',
       explain: 'Sizes futures contracts off your dollar risk (or % of max drawdown buffer) and stop distance.',
       example: '$300 risk, 25-pt stop → MNQ ($2/pt): 300 ÷ 50 = 6 MNQ. NQ ($20/pt): 0 NQ (too big!).',
@@ -103,13 +107,16 @@
         { k: 'inst', l: 'Instrument', type: 'select', v: 'MNQ', opts: [['MNQ', 'MNQ ($2/pt)'], ['NQ', 'NQ ($20/pt)'], ['MES', 'MES ($5/pt)'], ['ES', 'ES ($50/pt)']] }
       ],
       run: v => {
-        const mult = { MNQ: 2, NQ: 20, MES: 5, ES: 50 }[v.inst];
+        if(v.bal<=0||v.pct<0||v.pct>100||v.sl<=0)return invalid;
+        const mult = Study.points[v.inst];
         const riskUsd = v.bal * (v.pct / 100);
         const perC = v.sl * mult;
         const qty = perC > 0 ? Math.floor(riskUsd / perC) : 0;
         const actual = qty * perC;
+        const micro = {NQ:'MNQ',ES:'MES'}[v.inst];
+        const smaller = micro && Math.floor(riskUsd/(v.sl*Study.points[micro]));
         return `<div class="kpi-row">${kpi('Target Risk', money(riskUsd))}${kpi('Risk / Contract', money(perC))}${kpi('Max Contracts', `${qty} ${v.inst}`, qty > 0 ? 'ok' : 'warn')}${kpi('Actual Risk', money(actual))}</div>
-          <div class="xs muted">${qty === 0 ? `Stop too wide for ${v.inst}! Switch to a micro contract or increase buffer.` : `Allows ${Math.floor(v.bal / actual)} consecutive max-risk losses before exhausting the buffer.`}</div>`;
+          <div class="xs muted">${qty === 0 ? (smaller ? `At the same stop and risk, compare ${smaller} ${micro}.` : 'No whole contract fits this risk budget.') : `Allows ${Math.floor(v.bal / actual)} consecutive max-risk losses before exhausting the buffer.`}</div>`;
       }
     },
     {
@@ -124,14 +131,15 @@
         { k: 'dll', l: 'Daily Loss Limit ($)', v: 1000 }
       ],
       run: v => {
+        if(v.eq<=0||v.pct<=0||v.pct>100||v.dll<0)return invalid;
         const r = v.eq * (v.pct / 100);
         const toDD = r > 0 ? Math.floor(v.eq / r) : 0;
         const toDLL = r > 0 ? Math.floor(v.dll / r) : 0;
-        return `<div class="kpi-row">${kpi('Risk / Trade', money(r))}${kpi('Losses to Max DD', `${toDD}`, toDD >= 10 ? 'ok' : 'warn')}${kpi('Losses to Daily Limit', `${toDLL}`)}${kpi('2-Trade Max Day', money(r * 2))}</div>`;
+        return `<div class="kpi-row">${kpi('Risk / Trade', money(r))}${kpi('Full losses within buffer', `${toDD}`, toDD >= 10 ? 'ok' : 'warn')}${kpi('Full losses within cap', `${toDLL}`)}${kpi('2-Trade Max Day', money(r * 2))}</div>`;
       }
     },
     {
-      id: 'p3c-sl', cat: 'Risk & Stats', title: '3. Stop-Loss Price & Dollar Calculator', lesson: 'm0',
+      id: 'p3c-sl', cat: 'Risk & Stats', title: '3. Stop-Loss Price & Dollar Calculator', lesson: 'f-family',
       formula: 'Stop_pts = |Entry − Stop|   |   Loss_$ = Stop_pts × PointValue × Contracts',
       explain: 'Calculates exact stop distance in points, ticks, and dollar exposure for Long or Short trades.',
       example: 'Long 4 MNQ @ 21,500, Stop @ 21,475 → 25 pts (100 ticks) = $200 risk.',
@@ -147,10 +155,10 @@
         const pts = v.dir === 'long' ? v.entry - v.stop : v.stop - v.entry;
         const ticks = pts * 4;
         const usd = pts * v.pv * v.qty;
-        const valid = pts > 0;
+        const valid = pts > 0 && Number.isInteger(v.qty) && v.qty>0 && v.pv>0;
         return valid
           ? `<div class="kpi-row">${kpi('Stop Distance', `${num(pts, 2)} pts`)}${kpi('Ticks', `${num(ticks, 0)}`)}${kpi('Total Risk', money(usd), 'bad')}${kpi('2R Target', num(v.dir === 'long' ? v.entry + pts * 2 : v.entry - pts * 2, 2), 'ok')}</div>`
-          : `<div class="bad small">For a ${v.dir} trade, stop must be ${v.dir === 'long' ? 'below' : 'above'} entry price.</div>`;
+          : `<div class="bad small">Use positive whole contracts and a positive point value. For a ${v.dir} trade, stop must be ${v.dir === 'long' ? 'below' : 'above'} entry price.</div>`;
       }
     },
     {
@@ -178,7 +186,7 @@
       id: 'p3c-exp', cat: 'Risk & Stats', title: '5. Expectancy Calculator (After Costs)', lesson: 'p-expectancy',
       formula: 'E = (p × AvgWin) − ((1 − p) × AvgLoss) − Costs_R',
       explain: 'Shows average expected return per trade in R, including break-even win rate.',
-      example: '40% wins, 2.5R avg win, 1R avg loss, 0.05R cost → +0.35R/trade (BE win rate: 28.6%).',
+      example: '40% wins, 2.5R avg win, 1R avg loss, 0.05R cost → +0.35R/trade (gross break-even 28.6%, net 30.0%).',
       limits: 'Past win rate and payoffs fluctuate with market volatility regime.',
       inputs: [
         { k: 'w', l: 'Win Rate (%)', v: 40 },
@@ -187,10 +195,11 @@
         { k: 'cost', l: 'Fees/Slip (R)', v: 0.05 }
       ],
       run: v => {
+        if(v.w<0||v.w>100||v.aw<=0||v.al<=0||v.cost<0)return invalid;
         const p = v.w / 100;
         const e = (p * v.aw) - ((1 - p) * v.al) - v.cost;
         const be = (v.al / (v.aw + v.al)) * 100;
-        return `<div class="kpi-row">${kpi('Net Expectancy', `${e >= 0 ? '+' : ''}${num(e, 3)}R`, e >= 0 ? 'ok' : 'bad')}${kpi('100-Trade Est.', `${e >= 0 ? '+' : ''}${num(e * 100, 1)}R`)}${kpi('Break-Even Win%', `${num(be, 1)}%`)}</div>`;
+        return `<div class="kpi-row">${kpi('Net Expectancy', `${e >= 0 ? '+' : ''}${num(e, 3)}R`, e >= 0 ? 'ok' : 'bad')}${kpi('100-Trade Est.', `${e >= 0 ? '+' : ''}${num(e * 100, 1)}R`)}${kpi('Gross break-even', `${num(be, 1)}%`)}${kpi('Net break-even', v.cost>v.aw?'Unattainable':num(100*(v.al+v.cost)/(v.aw+v.al),1)+'%')}</div>`;
       }
     },
     {
@@ -256,38 +265,22 @@
       }
     },
     {
-      id: 'p3c-vix', cat: 'Options & Vol', title: '9. VIX Expected-Move Calculator', lesson: 'm18',
+      id: 'p3c-vix', cat: 'Options & Vol', title: '9. VIX scenario with optional scaling', lesson: 'm18',
       formula: 'EM = Price × (VIX / 100) × √(Days / 252)   [NQ proxy × Beta]',
-      explain: 'Estimates the 1-standard-deviation (~68% probability) expected range using Cboe VIX.',
-      example: 'SPX=6,000, VIX=17, 1 trading day → ±64.3 pts (±1.07%). NQ moves ~1.25× faster.',
+      explain: 'Estimates the daily scale from Cboe VIX. Keep scaling at 1 for SPX.',
+      example: 'SPX=6,000, VIX=17, 1 trading day → ±64.3 pts (±1.07%). For Nasdaq use the VXN input above.',
       limits: 'VIX measures 30-day S&P 500 IV; tail events regularly break outside 1σ.',
       inputs: [
         { k: 'px', l: 'Index Price', v: 6000 },
         { k: 'vix', l: 'VIX (%)', v: 17 },
         { k: 'd', l: 'Trading Days', v: 1 },
-        { k: 'beta', l: 'Beta Mult (1=SPX, 1.25=NQ)', v: 1.0 }
+        { k: 'beta', l: 'Scenario multiplier (1 for SPX)', v: 1.0 }
       ],
       run: v => {
+        if(v.px<=0||v.vix<0||v.d<=0||v.beta<=0)return invalid;
         const pct = (v.vix / 100) * Math.sqrt(v.d / 252) * v.beta;
         const pts = v.px * pct;
         return `<div class="kpi-row">${kpi('1σ Move (%)', `±${num(pct * 100, 2)}%`)}${kpi('1σ Move (pts)', `±${num(pts, 1)}`)}${kpi('Lower Band', num(v.px - pts, 1))}${kpi('Upper Band', num(v.px + pts, 1))}</div>`;
-      }
-    },
-    {
-      id: 'p3c-vxn', cat: 'Options & Vol', title: '10. VXN Expected-Move Calculator (NQ)', lesson: 'm17',
-      formula: 'EM_NQ = NQ × (VXN / 100) × √(Days / 252)',
-      explain: 'Direct Nasdaq-100 implied volatility expected-move calculator (no beta guess needed).',
-      example: 'NQ=21,500, VXN=21%, 1 day → ±284.4 pts (±1.32%); 5 days → ±636.0 pts.',
-      limits: 'Uses 252 trading days/year; event days (CPI/NVDA) can exceed implied range.',
-      inputs: [
-        { k: 'px', l: 'NQ Price', v: 21500 },
-        { k: 'vxn', l: 'VXN (%)', v: 21 },
-        { k: 'd', l: 'Trading Days', v: 1 }
-      ],
-      run: v => {
-        const pct = (v.vxn / 100) * Math.sqrt(v.d / 252);
-        const pts = v.px * pct;
-        return `<div class="kpi-row">${kpi('1σ Move (%)', `±${num(pct * 100, 2)}%`)}${kpi('1σ Move (pts)', `±${num(pts, 0)}`, 'pri')}${kpi('2σ Move (95%)', `±${num(pts * 2, 0)}`)}${kpi('1σ Range', `${num(v.px - pts, 0)}–${num(v.px + pts, 0)}`)}</div>`;
       }
     },
     {
@@ -306,11 +299,11 @@
         const s210 = (v.y10 - v.y2) * 100, s310 = (v.y10 - v.y3m) * 100, s1030 = (v.y30 - v.y10) * 100;
         const lbl = x => x < 0 ? 'bad' : 'ok';
         return `<div class="kpi-row">${kpi('2s10s', `${s210 >= 0 ? '+' : ''}${num(s210, 0)} bp`, lbl(s210))}${kpi('10Y − 3M', `${s310 >= 0 ? '+' : ''}${num(s310, 0)} bp`, lbl(s310))}${kpi('30Y − 10Y', `${s1030 >= 0 ? '+' : ''}${num(s1030, 0)} bp`, lbl(s1030))}</div>
-          <div class="xs muted">${s210 < 0 || s310 < 0 ? 'Curve inversion present on at least one major spread.' : 'All three spreads are positively sloped (normal).'}</div>`;
+          <div class="xs muted">${Math.min(s210,s310,s1030)<0 ? 'At least one of these spreads is inverted.' : Math.min(s210,s310,s1030)===0 ? 'At least one spread is flat.' : 'All three spreads are positive.'}</div>`;
       }
     },
     {
-      id: 'p3c-real', cat: 'Bonds & Macro', title: '12. Real Yield & Breakeven Calculator', lesson: 'm7',
+      id: 'p3c-real', cat: 'Bonds & Macro', title: '12. Fisher real yield from inflation', lesson: 'm4',
       formula: 'Simple: r = i − π   |   Exact Fisher: r = (1 + i)/(1 + π) − 1',
       explain: 'Splits nominal Treasury yield into real (after-inflation) yield and breakeven inflation.',
       example: 'Nominal 5.02%, Inflation 2.17% → Simple Real 2.85%; Exact Fisher 2.79%.',
@@ -320,17 +313,18 @@
         { k: 'inf', l: 'Breakeven / Infl. (%)', v: 2.17 }
       ],
       run: v => {
+        if(v.inf<=-100)return invalid;
         const simp = v.nom - v.inf;
         const exact = ((1 + v.nom / 100) / (1 + v.inf / 100) - 1) * 100;
         return `<div class="kpi-row">${kpi('Simple Real', `${num(simp, 2)}%`)}${kpi('Exact Fisher Real', `${num(exact, 2)}%`, 'pri')}${kpi('Breakeven', `${num(v.inf, 2)}%`)}</div>`;
       }
     },
     {
-      id: 'p3c-dur', cat: 'Bonds & Macro', title: '13. Bond Duration & Convexity Calculator', lesson: 'm3',
+      id: 'p3c-dur', cat: 'Bonds & Macro', title: '13. Bond yield shock · duration & convexity', lesson: 'm3',
       formula: 'ΔP/P ≈ −ModD × Δy + 0.5 × Convexity × Δy²',
       explain: 'Measures exact Treasury bond price sensitivity for a yield shock in basis points.',
-      example: '4.5% 10Y bond @ 5% yield: ModD ≈ 7.77, Convexity ≈ 72.1. +50 bp shock → −3.87%.',
-      limits: 'Assumes parallel yield shifts and semi-annual coupon payments.',
+      example: '4.5% 10Y bond @ 5% yield: ModD ≈ 7.92, Convexity ≈ 75.3. +50 bp shock → −3.87%.',
+      limits: 'Semi-annual coupons · $1,000 face · clean price on a coupon date. Use half-year steps. Assumes parallel yield shifts.',
       inputs: [
         { k: 'c', l: 'Coupon (%)', v: 4.5 },
         { k: 'y', l: 'Yield (%)', v: 5.0 },
@@ -338,6 +332,7 @@
         { k: 'bp', l: 'Yield Shock (bp)', v: 50 }
       ],
       run: v => {
+        if(v.c<0||!Number.isInteger(v.n*2)||v.n<=0||v.n>50||v.y<=-100||v.y+v.bp/100<=-100)return invalid;
         const p = bondPrice(v.c, v.y, v.n), h = 0.01;
         const up = bondPrice(v.c, v.y + h, v.n), dn = bondPrice(v.c, v.y - h, v.n);
         const modD = (dn - up) / (2 * p * h / 100);
@@ -347,36 +342,36 @@
         const estPct = (-modD * dy + 0.5 * conv * dy * dy) * 100;
         const exactPct = ((bondPrice(v.c, v.y + v.bp / 100, v.n) - p) / p) * 100;
         return `<div class="kpi-row">${kpi('Mod. Duration', num(modD, 2))}${kpi('Mac. Duration', num(macD, 2))}${kpi('Convexity', num(conv, 1))}${kpi(`Shock ${v.bp >= 0 ? '+' : ''}${v.bp}bp`, `${num(estPct, 2)}%`, estPct >= 0 ? 'ok' : 'bad')}</div>
-          <div class="xs muted">Exact repriced change: <b>${num(exactPct, 2)}%</b> (duration+convexity approximation matches closely).</div>`;
+          <div class="xs muted">Clean price ${money(p,2)} · Exact repriced change <b>${num(exactPct, 2)}%</b>.</div>`;
       }
     },
     {
-      id: 'p3c-bondpy', cat: 'Bonds & Macro', title: '14. Bond Price ↔ YTM Solver', lesson: 'm2',
-      formula: 'Price = Σ CF_t / (1 + y/2)^t   (Bisection solver for YTM)',
-      explain: 'Converts coupon & maturity into exact Price from YTM, OR solves YTM from Market Price.',
+      id: 'p3c-bondpy', cat: 'Bonds & Macro', title: '14. Clean price, accrued interest & YTM', lesson: 'm6',
+      formula: 'Dirty = Σ CFⱼ/(1+y/2)^(j−a). Accrued = semi-annual coupon × a. Clean = dirty − accrued.',
+      explain: 'Use years from the previous coupon date to maturity in half-year steps. Enter the fraction a elapsed since that date (0 to less than 1). Solve from clean price or yield.',
       example: '4.5% 10Y bond priced at $961.03 solves directly back to 5.00% YTM.',
-      limits: 'Assumes semi-annual coupon compounding and flat reinvestment at YTM.',
+      limits: '$1,000 face, regular semi-annual coupons. Enter the elapsed fraction using the applicable day count. Yield range −50% to 100%.',
       inputs: [
         { k: 'mode', l: 'Solve For', type: 'select', v: 'price', opts: [['price', 'Price from YTM'], ['ytm', 'YTM from Price']] },
         { k: 'c', l: 'Coupon (%)', v: 4.5 },
         { k: 'n', l: 'Years', v: 10 },
-        { k: 'val', l: 'YTM (%) or Price ($)', v: 5.0 }
+        { k: 'elapsed', l: 'Elapsed fraction a', v: 0 },
+        { k: 'val', l: 'YTM (%) or clean price ($)', v: 5.0 }
       ],
       run: v => {
-        if (v.mode === 'price') {
-          const p = bondPrice(v.c, v.val, v.n);
-          const cy = (v.c * 10) / p * 100;
-          return `<div class="kpi-row">${kpi('Bond Price', money(p, 2), 'pri')}${kpi('Current Yield', `${num(cy, 2)}%`)}${kpi('Par Relation', p < 1000 ? 'Discount' : p > 1000 ? 'Premium' : 'Par')}</div>`;
-        } else {
-          const ytm = solveBondYTM(v.val, v.c, v.n);
-          return `<div class="kpi-row">${kpi('Solved YTM', `${num(ytm, 3)}%`, 'pri')}${kpi('Current Yield', `${num((v.c * 10) / v.val * 100, 2)}%`)}</div>`;
-        }
+        if(v.c<0||!Number.isInteger(2*v.n)||v.n<=0||v.n>50||v.elapsed<0||v.elapsed>=1)return invalid;
+        const accrued=v.c*5*v.elapsed;
+        const y=v.mode==='price'?v.val:solveBondYTM(v.val+accrued,v.c,v.n,1000,2,v.elapsed);
+        if(!Number.isFinite(y)||y< -50||y>100)return invalid;
+        const dirty=bondPrice(v.c,y,v.n)*(1+y/200)**v.elapsed, clean=dirty-accrued;
+        if(clean<=0)return invalid;
+        return row(['Clean price',money(clean,2)],['Accrued',money(accrued,2)],['Dirty price',money(dirty,2)],['YTM',num(y,4)+'%'],['Current yield',num(v.c*1000/clean,2)+'%']);
       }
     },
     {
       id: 'p3c-greeks', cat: 'Options & Vol', title: '15. Options Greeks Calculator (BSM)', lesson: 'o-bs',
       formula: 'C = S·N(d₁) − K·e^(−rT)·N(d₂)   |   Γ, Θ, ν, ρ, Vanna, Charm',
-      explain: 'Full Black-Scholes pricing plus 1st & 2nd order Greeks for European index/ETF options.',
+      explain: 'European Black–Scholes with zero dividends. Use calendar days and annualized IV. Excludes futures options.',
       example: 'S=100, K=100, 30 days, IV=20%, r=4% → Call $2.45, Δ=0.53, Γ=0.069, ν=0.11, Θ=−$0.044/d.',
       limits: 'Assumes lognormal constant-volatility returns and European exercise (no early exercise).',
       inputs: [
@@ -417,43 +412,45 @@
     },
     {
       id: 'p3c-gex', cat: 'Options & Vol', title: '17. GEX Calculator (Strike Gamma Exposure)', lesson: 'm21',
-      formula: 'GEX = Sign × OI × Mult × Γ × S² × 0.01',
+      formula: 'GEX = Sign × assumed size × Mult × Γ × S² × 0.01',
       explain: 'Computes notional dealer hedging dollars per 1% underlying move at a single strike.',
-      example: '5,000 Call OI, Γ=0.015, S=520 (QQQ), Mult=100 → +$20.28M per 1% move.',
-      limits: 'Assumes standard dealer positioning (long calls / short puts); true dealer inventory is unobservable.',
+      example: '5,000 assumed long calls, Γ=0.015, S=520 (QQQ), Mult=100 → +$20.28M per 1% move.',
+      limits: 'Use the modeled dealer portion of open interest. Neither calls nor puts reveal the dealer sign.',
       inputs: [
-        { k: 'side', l: 'Option Side', type: 'select', v: '1', opts: [['1', 'Call (+1 convention)'], ['-1', 'Put (−1 convention)']] },
-        { k: 'oi', l: 'Open Interest', v: 5000 },
+        { k: 'side', l: 'Assumed dealer position', type: 'select', v: '1', opts: [['1', 'Long (+1)'], ['-1', 'Short (−1)']] },
+        { k: 'oi', l: 'Assumed dealer contracts', v: 5000 },
         { k: 'gamma', l: 'Gamma (Γ)', v: 0.015 },
         { k: 'spot', l: 'Spot Price ($)', v: 520 },
         { k: 'mult', l: 'Multiplier', v: 100 }
       ],
       run: v => {
+        if(v.spot<=0||v.gamma<0||v.oi<0||v.mult<=0)return invalid;
         const gex = (+v.side) * v.oi * v.mult * v.gamma * v.spot * v.spot * 0.01;
         return `<div class="kpi-row">${kpi('Strike GEX / 1%', `${gex >= 0 ? '+' : '−'}$${num(Math.abs(gex) / 1e6, 2)}M`, gex >= 0 ? 'ok' : 'bad')}${kpi('Shares / 1% Move', `${num(Math.abs(gex / v.spot), 0)}`)}</div>`;
       }
     },
     {
-      id: 'p3c-dex', cat: 'Options & Vol', title: '18. DEX Calculator (Strike Delta Exposure)', lesson: 'm21',
-      formula: 'DEX = OI × Mult × Δ × Spot',
-      explain: 'Computes notional dollar directional exposure carried by open interest at a strike.',
+      id: 'p3c-dex', cat: 'Options & Vol', title: '18. DEX Calculator (Strike Delta Exposure)', lesson: 'm20',
+      formula: 'Delta notional = signed contracts × Mult × Δ × Spot',
+      explain: 'Signed inventory × multiplier × delta gives exposure per point. Multiply by spot for notional. Open interest cannot identify the dealer side.',
       example: '2,000 Calls, Δ=0.50, S=520, Mult=100 → $52.00M notional delta exposure.',
       limits: 'Snapshot value only; changes continuously as price, IV, and time move.',
       inputs: [
-        { k: 'oi', l: 'Open Interest', v: 2000 },
+        { k: 'oi', l: 'Signed contracts (+long, −short)', v: 2000 },
         { k: 'delta', l: 'Delta (−1 to +1)', v: 0.50 },
         { k: 'spot', l: 'Spot Price ($)', v: 520 },
         { k: 'mult', l: 'Multiplier', v: 100 }
       ],
       run: v => {
+        if(v.spot<=0||Math.abs(v.delta)>1||v.mult<=0)return invalid;
         const shares = v.oi * v.mult * v.delta;
         const notional = shares * v.spot;
-        return `<div class="kpi-row">${kpi('Delta Notional', `${notional >= 0 ? '+' : '−'}$${num(Math.abs(notional) / 1e6, 2)}M`, notional >= 0 ? 'ok' : 'bad')}${kpi('Share Equivalent', `${num(shares, 0)}`)}</div>`;
+        return `<div class="kpi-row">${kpi('Delta Notional', `${notional >= 0 ? '+' : '−'}$${num(Math.abs(notional) / 1e6, 2)}M`, notional >= 0 ? 'ok' : 'bad')}${kpi('Exposure / point', `${num(shares, 0)}`)}</div>`;
       }
     },
     {
       id: 'p3c-basis', cat: 'Futures & Basis', title: '19. NDX / QQQ → NQ Basis Converter', lesson: 'f-basis',
-      formula: 'NQ_Level = Strike × (NQ ÷ Spot)   |   Fair Value = S·[1+(r−q)·d/360]',
+      formula: 'NQ_Level = Strike × (NQ ÷ Spot)   |   Fair NQ = NDX × exp[(r−q) × days/365] on the dashboard',
       explain: 'Maps QQQ or NDX options walls directly onto CME NQ futures accounting for basis.',
       example: 'QQQ=520, Call Wall=525, NQ=21,550 → 525 × (21,550 ÷ 520) = 21,757.2.',
       limits: 'Basis shifts intraday with dividends and financing rate; refresh before the open.',
@@ -469,7 +466,7 @@
       }
     },
     {
-      id: 'p3c-tick', cat: 'Futures & Basis', title: '20. Futures Tick-Value Calculator', lesson: 'm0',
+      id: 'p3c-tick', cat: 'Futures & Basis', title: '20. Futures Tick-Value Calculator', lesson: 'f-family',
       formula: 'P&L = Ticks × TickValue × Contracts   |   Notional = Price × PointValue × Contracts',
       explain: 'Quick reference & profit/loss calculator across CME equity index futures.',
       example: 'NQ: 1 tick (0.25 pt) = $5.00. 40 ticks (10 pts) × 2 NQ = $400.',
@@ -507,7 +504,7 @@
     },
     {
       id: 'p3c-mc', cat: 'Simulation', title: '22. Monte Carlo Trading Simulator', lesson: 'p-montecarlo',
-      formula: 'Bootstrap resample N trades × 1,000 paths → distribution of outcomes & max DD',
+      formula: 'Simulate N independent binary outcomes × 1,000 paths → distribution of outcomes & max DD',
       explain: 'Shows how luck and trade sequencing alone create wide equity swings around the same edge.',
       example: 'Same 45% win rate / +2R/-1R edge yields very different 5th vs 95th percentile paths!',
       limits: 'Assumes future trades are drawn independently from the same distribution (no regime shifts).',
@@ -540,10 +537,98 @@
     }
   ];
 
+  // Additional cases use the same controls, reset behavior and lesson IDs as the core tools.
+  const field=(k,l,v)=>({k,l,v});
+  const sample=(k,l,v)=>({k,l,v,type:'sample'});
+  const row=(...items)=>'<div class="kpi-row">'+items.map(([k,x])=>kpi(k,x)).join('')+'</div>';
+  const invalid='<span class="muted">Check the input units and ranges in the explanation.</span>';
+  const series=s=>!s.trim()||/(^,|,\s*,|,$)/.test(s.trim())?[NaN]:s.trim().split(/[\s,]+/).map(Number);
+  CALCS.push({
+    id:'p3c-auction',cat:'Bonds & Macro',lesson:Study.code(17),title:'Auction tail & bid-to-cover',
+    inputs:[field('high','High yield (%)',4.325),field('wi','When-issued (%)',4.310),field('bids','Tenders ($bn)',90),field('sold','Accepted ($bn)',40)],
+    formula:'Tail = 100 × (high % − when-issued %). Coverage = tenders ÷ accepted.',
+    explain:'Use a note or bond and the same maturity immediately before cutoff. Accepted must be positive and no larger than tenders.',
+    example:'4.325% against 4.310% gives a 1.5 bp tail. $90bn on $40bn gives 2.25×.',
+    limits:'Check which bid categories are included. A tail alone cannot explain an NQ reaction.',
+    run:v=>v.sold>0&&v.bids>=v.sold?row(['Tail',num(100*(v.high-v.wi),3)+' bp'],['Coverage',num(v.bids/v.sold)+'×'],['Result',v.high>v.wi?'Tail':v.high<v.wi?'Stop-through':'On the market']):invalid
+  },{
+    id:'p3c-range',cat:'Options & Vol',lesson:Study.code(48),title:'Parkinson & Garman–Klass volatility',
+    inputs:[sample('bars','Daily O H L C · separate bars with ;','20000 20200 19800 20100; 20100 20250 20000 20150')],
+    formula:'Annual volatility = √(252 × mean daily variance). Parkinson uses ln²(H/L)/(4 ln 2). Garman–Klass uses ½ ln²(H/L) − (2 ln 2 − 1) ln²(C/O).',
+    explain:'Enter four positive prices per bar in order. High and low must contain both open and close.',
+    example:'A flat bar has zero range variance even after an overnight gap.',
+    limits:'Use consistent sessions. Small samples and overnight jumps make either estimate unreliable.',
+    run:v=>{
+      const bars=v.bars.split(';').map(series);
+      let pk=0,gk=0;
+      for(const bar of bars){
+        const [o,h,l,c]=bar;
+        if(bar.length!==4||!bar.every(x=>Number.isFinite(x)&&x>0)||h<Math.max(o,c)||l>Math.min(o,c))return invalid;
+        const r=Math.log(h/l)**2;
+        pk+=r/(4*Math.LN2);
+        gk+=r/2-(2*Math.LN2-1)*Math.log(c/o)**2;
+      }
+      const vol=x=>num(100*Math.sqrt(252*x/bars.length))+'%';
+      return row(['Parkinson',vol(pk)],['Garman–Klass',vol(gk)],['Bars',bars.length]);
+    }
+  },{
+    id:'p3c-kelly',cat:'Risk & Stats',lesson:Study.code(75),title:'Kelly & fractional Kelly',
+    inputs:[field('p','Win rate (%)',45),field('b','Win / loss ratio',1.5),field('fraction','Kelly fraction (0–1)',0.25)],
+    formula:'f* = p − (1 − p)/b. Fractional = α × max(0, f*).',
+    explain:'Use a win rate between 0 and 100 and a positive payoff ratio after costs.',
+    example:'At 45% wins and 1.5 times payoff, the theoretical optimum is 8.33%. Quarter Kelly is 2.08%.',
+    limits:'Binary independent bets. This is a model sensitivity exercise, not a position recommendation.',
+    run:v=>{
+      if(v.p<0||v.p>100||v.b<=0||v.fraction<0||v.fraction>1)return invalid;
+      const p=v.p/100,f=p-(1-p)/v.b;
+      return row(['Raw optimum',num(f*100)+'%'],['Fractional · long only',num(Math.max(0,f)*v.fraction*100)+'%']);
+    }
+  },{
+    id:'p3c-optimal',cat:'Risk & Stats',lesson:Study.code(78),title:'Optimal f · historical sample',
+    inputs:[sample('pnl','Signed trade P&L ($) · comma separated','200,-100')],
+    formula:'Maximize Σ ln(1 + f × P&L / W) for 0 ≤ f < 1. W = largest absolute loss.',
+    explain:'Include at least one loss. The derivative of the log product decreases with f. Solve for its zero or use the lower boundary.',
+    example:'+$200 and −$100 give (1+2f)(1−f). The peak occurs at 25%.',
+    limits:'A larger future loss can wipe out the modeled account. A small sample can badly overfit.',
+    run:v=>{
+      const a=series(v.pnl),w=a.reduce((z,x)=>Math.max(z,-x),0);
+      if(!w||!a.every(Number.isFinite))return invalid;
+      let lo=0,hi=1;
+      for(let i=0;i<48;i++){
+        const mid=(lo+hi)/2;
+        if(a.reduce((s,x)=>s+x/(w+mid*x),0)>0)lo=mid;else hi=mid;
+      }
+      return row(['Worst loss',money(w,2)],['Fitted f',num(100*lo)+'%']);
+    }
+  },{
+    id:'p3c-tail',cat:'Risk & Stats',lesson:Study.code(78),title:'Historical VaR & CVaR',
+    inputs:[sample('pnl','Signed P&L ($) · comma separated','50,100,-100,-300,-500'),field('confidence','Confidence (%)',80)],
+    formula:'Loss = −P&L. VaR = empirical quantile. CVaR = mean of the worst (1−α) probability mass.',
+    explain:'Use equal-weight results over matching periods. Enter confidence strictly between 0 and 100.',
+    example:'Five observations at 80% leave one observation in the tail. With worst losses $500 and $300, VaR is $300 and CVaR is $500.',
+    limits:'Includes partial weight at a tied cutoff. A sample cannot capture unobserved shocks.',
+    run:v=>{
+      const losses=series(v.pnl).map(x=>-x).sort((a,b)=>b-a);
+      if(losses.length<2||!losses.every(Number.isFinite)||v.confidence<=0||v.confidence>=100)return invalid;
+      const tail=losses.length*(100-v.confidence)/100;
+      const sum=losses.reduce((s,x,i)=>s+x*Math.max(0,Math.min(1,tail-i)),0);
+      return row(['VaR',money(losses[Math.min(losses.length-1,Math.floor(tail))],2)],['CVaR / ES',money(sum/tail,2)],['Observations',losses.length]);
+    }
+  },{
+    id:'p3c-impact',cat:'Risk & Stats',lesson:Study.code(84),title:'Almgren–Chriss · constant execution rate',
+    inputs:[field('qty','Contracts Q',4),field('time','Minutes T',2),field('eps','Crossing $ / contract',2.5),field('eta','Temporary η ($·min / contract²)',0.5),field('gamma','Permanent γ ($ / contract²)',0.25),field('vol','σ ($ / contract / √min)',10)],
+    formula:'Cost = γQ²/2 + εQ + ηQ²/T. Cost SD = σQ√(T/3).',
+    explain:'Assume a constant sale speed Q/T with inventory falling linearly to zero. Use positive size and time and nonnegative cost coefficients.',
+    example:'Four contracts over two minutes at the default coefficients give $2 permanent, $10 crossing and $4 temporary cost.',
+    limits:'A continuous linear impact illustration. The coefficients are hypothetical. It does not estimate a live optimal trading schedule.',
+    run:v=>Number.isInteger(v.qty)&&v.qty>0&&v.time>0&&Math.min(v.eps,v.eta,v.gamma,v.vol)>=0
+      ?row(['Temporary',money(v.eta*v.qty**2/v.time,2)],['Total model cost',money(v.gamma*v.qty**2/2+v.eps*v.qty+v.eta*v.qty**2/v.time,2)],['Cost SD',money(v.vol*v.qty*Math.sqrt(v.time/3),2)]):invalid
+  });
+
   function mountCalculators() {
     const host = document.getElementById('calcList');
     if (!host) return;
-    // Wrap Phase 3 Pro Suite BELOW existing preserved calculators!
+    // Fixed-dollar and percentage-based scenarios share point values.
     const cats = ['All', 'Risk & Stats', 'Futures & Basis', 'Bonds & Macro', 'Options & Vol', 'Simulation'];
     const wrap = document.createElement('div');
     wrap.id = 'p3-calc-suite';
@@ -552,11 +637,12 @@
       <div class="card" style="margin-bottom:14px;">
         <div class="between">
           <div>
-            <h3>Phase 3 Professional Calculator Suite (22 Tools)</h3>
-            <p class="small muted">Every tool includes units, exact formula, worked example, limitations, and one-click Reset. Existing calculators above remain untouched.</p>
+            <h3>Scenario calculators</h3>
+            <p class="small muted">Use the quick tools above for fixed risk, expected move, gross expectancy and bond pricing. Explore different assumptions below.</p>
           </div>
-          <span class="p3-badge ok">22 Verified Tools</span>
+          <span class="p3-badge ok">${CALCS.length} tools</span>
         </div>
+        <p class="small">CPI and NFP surprise Z-score · <button type="button" class="inline-link" data-open="daily">Open the event worksheet →</button> · ${Study.related(Study.code(36))}</p>
         <div class="p3-tabs" id="p3CalcTabs" style="margin-top:10px;margin-bottom:0;">
           ${cats.map((c, i) => `<button type="button" class="p3-tab" data-ccat="${c}" aria-pressed="${i === 0}">${c}</button>`).join('')}
         </div>
@@ -572,6 +658,7 @@
       const inputsHtml = c.inputs.map(inp => {
         defaults[c.id][inp.k] = inp.v;
         const fid = `${c.id}-${inp.k}`;
+        if (inp.type === 'sample') return `<label class="field" style="grid-column:1/-1"><span>${esc(inp.l)}</span><input id="${fid}" data-k="${inp.k}" type="text" maxlength="12000" value="${esc(inp.v)}"></label>`;
         if (inp.type === 'select') {
           return `<label class="field"><span>${esc(inp.l)}</span><select id="${fid}" data-k="${inp.k}">${inp.opts.map(([ov, ol]) => `<option value="${ov}" ${String(ov) === String(inp.v) ? 'selected' : ''}>${esc(ol)}</option>`).join('')}</select></label>`;
         }
@@ -581,9 +668,11 @@
       const el = document.createElement('div');
       el.className = 'card p3-calc';
       el.dataset.cat = c.cat;
+      el.id=c.id;
+      el.dataset.tool=parseInt(c.title,10)||'';
       el.innerHTML = `
         <div class="p3-calc-head">
-          <div><span class="xs dim mono">${esc(c.cat)}</span><h3>${esc(c.title)}</h3></div>
+          <div><span class="xs dim mono">${esc(c.cat)}</span><h3>${esc(c.title.replace(/^\d+\. /,''))}</h3></div>
           <button type="button" class="btn" data-reset="${c.id}">Reset</button>
         </div>
         <div class="p3-calc-inputs">${inputsHtml}</div>
@@ -594,14 +683,14 @@
           <p><strong>How it works:</strong> ${esc(c.explain)}</p>
           <p><strong>Worked example:</strong> ${esc(c.example)}</p>
           <p><strong>Limitations:</strong> ${esc(c.limits)}</p>
-          <p><button type="button" class="inline-link" data-open="${c.lesson}">Open related lesson →</button></p>
-        </details>`;
+        </details>
+        ${Study.related(c.lesson)}`;
       grid.appendChild(el);
 
       const compute = () => {
         const vals = {};
         el.querySelectorAll('[data-k]').forEach(node => {
-          vals[node.dataset.k] = node.tagName === 'SELECT' ? node.value : (node.value === '' ? NaN : Number(node.value));
+          vals[node.dataset.k] = node.tagName === 'SELECT' || node.type === 'text' ? node.value : (node.value === '' ? NaN : Number(node.value));
         });
         const invalid = Object.values(vals).some(x => typeof x === 'number' && !Number.isFinite(x));
         const outEl = document.getElementById(`${c.id}-out`);

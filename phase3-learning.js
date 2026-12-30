@@ -174,7 +174,7 @@
       if (mode === 'bm') list = bookmarks.map(id => MODS.find(m => m.id === id)).filter(Boolean);
       if (mode === 'notes') list = Object.keys(notes).map(id => MODS.find(m => m.id === id)).filter(Boolean);
       if (mode === 'todo') list = MODS.filter(m => !isDone(m.id)).slice(0, 12);
-      box.innerHTML = list.length ? list.map(m => `<button type="button" class="link-row" data-open="${m.id}" style="border:1px solid var(--border);background:var(--card-2);"><span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">→</span></button>`).join('') : '<p class="small muted">Nothing in this filter yet.</p>';
+      box.innerHTML = list.length ? list.map(m => `<button type="button" class="link-row" data-open="${m.id}" style="border:1px solid var(--border);background:var(--card-2);"><span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">→</span></button>`).join('') : '<p class="small muted">Nothing in this filter yet.</p>';
     };
     showRev('weak');
     document.getElementById('p3RevTabs').onclick = e => {
@@ -229,6 +229,7 @@
   // ============ 3. FLASHCARDS & SPACED REPETITION (SM-2) ============
   function mountFlashcards() {
     const host = document.getElementById('p3FlashBody');
+    document.querySelector('#page-flashcards .page-header p').textContent = FLASHCARDS.length+' cards in lesson order · Flip with a click or Space.';
     if (!host) return;
     const cats = ['All', ...new Set(FLASHCARDS.map(c => c.cat))];
     let activeCat = 'All', activeDiff = 'all', onlyDue = false, currentIdx = 0, flipped = false;
@@ -286,10 +287,10 @@
             <div class="p3-fc-face">
               <div class="between"><span class="badge pri">${esc(card.cat)}</span><span class="p3-badge">${card.diff.toUpperCase()}</span></div>
               <div class="p3-fc-term">${esc(card.q)}</div>
-              <div class="xs dim" style="text-align:center;">Click card or press Space to flip</div>
+              <div class="xs dim" style="text-align:center;">Phase ${LAB.byId[card.lesson].phase} · ${Study.label(card.lesson)} · Click or press Space to flip</div>
             </div>
             <div class="p3-fc-face p3-fc-back">
-              <div class="between"><span class="badge ok">Answer</span><button type="button" class="inline-link" data-open="${card.lesson}">Lesson →</button></div>
+              <div class="between"><span class="badge ok">Answer</span><button type="button" class="inline-link" data-open="${card.lesson}">${Study.label(card.lesson)} →</button></div>
               <div class="p3-fc-def">${esc(card.a)}</div>
               <div class="xs dim" style="text-align:center;">Rate recall below to schedule next spaced review</div>
             </div>
@@ -312,7 +313,7 @@
           ${fcHist.length ? `<div class="chips">${fcHist.slice(0, 12).map(h => {
             const fc = FLASHCARDS.find(x => x.id === h.id);
             const lbl = ['Again', 'Hard', 'Good', 'Easy'][h.rating];
-            return `<span class="fc-history-entry"><span class="badge ${h.rating >= 2 ? 'ok' : h.rating === 1 ? 'warn' : 'bad'}">${esc(fc ? fc.q : h.id)} · ${lbl}</span><button type="button" class="btn fc-revert" data-reset-card="${esc(h.id)}" aria-label="Reset card: ${esc(fc ? fc.q : h.id)}">Reset card</button></span>`;
+            return `<span class="fc-history-entry"><span class="badge ${h.rating >= 2 ? 'ok' : h.rating === 1 ? 'warn' : 'bad'}">${esc(fc ? Study.label(fc.lesson)+" · "+fc.q : h.id)} · ${lbl}</span><button type="button" class="btn fc-revert" data-reset-card="${esc(h.id)}" aria-label="Reset card: ${esc(fc ? Study.label(fc.lesson)+" · "+fc.q : h.id)}">Reset card</button></span>`;
           }).join('')}</div>` : '<p class="small muted">Rate cards above to log spaced-repetition history.</p>'}
         </div>`;
 
@@ -397,6 +398,8 @@
   function mountFormulas() {
     const host = document.getElementById('p3FormBody');
     if (!host) return;
+    const header = document.querySelector('#page-formulas .page-header p');
+    header.textContent = FORMULAS.length+' reference cards · '+header.textContent;
     const cats = ['All', ...new Set(FORMULAS.map(f => f.cat))];
     let cat = 'All', query = '';
     host.innerHTML = `
@@ -408,18 +411,34 @@
           ${cats.map(c => `<button type="button" class="p3-tab" data-fmc="${c}" aria-pressed="${c === 'All'}">${c}</button>`).join('')}
         </div>
       </div>
-      <div class="grid g-2" id="p3FormGrid"></div>`;
+      <div class="grid g-2" id="p3FormGrid"></div>
+      <div id="formulaMatches"></div>`;
+
+    // Search the full current lesson text as well as standalone equations.
+    const applied = MODS.map(m=>({
+      m, blocks: LAB.byId[m.id].blocks.map(b=>({detail:b.detail,text:Study.normalize([m.label,m.title,b.name,b.detail,b.simple].join(' '))}))
+    }));
 
     const draw = () => {
-      const q = query.trim().toLowerCase();
-      const hits = FORMULAS.filter(f => (cat === 'All' || f.cat === cat) && (!q || `${f.name} ${f.eq} ${f.vars.join(' ')} ${f.eg}`.toLowerCase().includes(q)));
-      document.getElementById('p3FormGrid').innerHTML = hits.length ? hits.map(f => `
+      const q = Study.normalize(query);
+      const hits = FORMULAS.filter(f => (cat === 'All' || f.cat === cat) && (!q || Study.normalize([Study.label(f.lesson),f.name,f.eq,...f.vars,f.eg].join(' ')).includes(q)));
+      const represented = new Set(hits.map(f=>f.lesson));
+      const matches = q && cat==='All' ? applied.filter(({m,blocks})=>!represented.has(m.id)&&blocks.some(b=>b.text.includes(q))) : [];
+      document.getElementById('formulaMatches').innerHTML = matches.length ? `
+        <div class="card"><h3>In the lessons</h3>${matches.map(({m,blocks})=>`
+          <details class="reading"><summary>${m.label} · ${esc(m.title)}</summary>
+          ${blocks.filter(b=>b.text.includes(q)).map(b=>'<p class="small">'+esc(Study.display(b.detail))+'</p>').join('')}
+          ${Study.related(m.id)}</details>`).join('')}</div>` : '';
+      document.getElementById('p3FormGrid').innerHTML = hits.length || matches.length ? hits.map(f => `
         <div class="card p3-formula-card">
           <div class="between"><h4>${esc(f.name)}</h4><span class="badge pri">${esc(f.cat)}</span></div>
           <code class="p3-formula-code">${esc(f.eq)}</code>
           <ul class="p3-var-list">${f.vars.map(v => `<li>${esc(v)}</li>`).join('')}</ul>
-          <p class="xs muted"><strong>Example:</strong> ${esc(f.eg)}</p>
-          <div class="xs"><a href="${f.ref}" target="_blank" rel="noopener">Source: ${esc(f.refName)} ↗</a></div>
+          <p class="xs muted"><strong>Example:</strong> ${esc(Study.display(f.eg))}</p>
+          <details class="reading"><summary>Lesson definition &amp; sources</summary>
+          <p class="small">${esc(Study.display(LAB.byId[f.lesson].blocks[f.block||0].detail))}</p>
+          ${courseSources(LAB.byId[f.lesson])}</details>
+          ${Study.related(f.lesson)}
         </div>`).join('') : '<div class="card"><p class="muted">No matching formulas.</p></div>';
     };
     document.getElementById('p3FormSearch').oninput = e => { query = e.target.value; draw(); };
@@ -476,7 +495,7 @@
           ${pool.map((q, idx) => {
             const picked = answers[q.id];
             return `<div class="subcard">
-              <div class="between" style="margin-bottom:6px;"><span class="badge">${coursePart(q)} · ${esc(q.topic.replace(/^Level [0-9]+: /,''))}</span><button type="button" class="inline-link" data-open="${q.lesson}">Lesson →</button></div>
+              <div class="between" style="margin-bottom:6px;"><span class="badge">${coursePart(q)} · ${esc(q.topic.replace(/^Level [0-9]+: /,''))}</span><button type="button" class="inline-link" data-open="${q.lesson}">${Study.label(q.lesson)} →</button></div>
               <div style="font-weight:700;font-size:13.2px;margin-bottom:6px;">${idx + 1}. ${esc(q.q)}</div>
               ${q.o.map((opt, oi) => {
                 const cls = picked !== undefined ? (oi === q.a ? 'correct' : oi === picked ? 'wrong' : '') : '';

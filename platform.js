@@ -3,6 +3,7 @@
 (() => {
   const { MODS, goTo, isDone } = window.NQ;
   const { byId, glossary, sources } = window.LAB;
+  const {label, related, normalize, topics} = window.Study;
   const lessons = MODS.map(m => byId[m.id]);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -22,7 +23,7 @@
   const days = load('nq_lab_days', []);
   const idx = id => MODS.findIndex(m => m.id === id);
   const link = (id, text, cls = 'link-row') => `<button type="button" class="${cls}" data-open="${id}">${text}</button>`;
-  const lessonRow = m => link(m.id, `<span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
+  const lessonRow = m => link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
 
   // ---------- concepts list (read before study notes are added) ----------
   const concepts = MODS.map(m => ({
@@ -133,7 +134,7 @@
 
   // ---------- dashboard, quizzes page, my learning ----------
   const OBJECTIVES = lessons.map(l => l.ex);
-  const KEY_CONCEPTS = [['m0', 'Contract math'], ['m1', 'Expectancy'], ['m3', 'Duration'], ['m16', 'News to NQ'], ['m18', 'Expected move'], ['m24', 'Value area'], ['m28', 'Prop-firm risk']];
+  const KEY_CONCEPTS = [['f-family', 'Contract math'], ['p-expectancy', 'Expectancy'], ['m3', 'Duration'], ['m16', 'News to NQ'], ['m18', 'Expected move'], ['m24', 'Value area'], ['m28', 'Prop-firm risk']];
   const CALCS = [['c-size', 'Position size'], ['c-move', 'Expected move'], ['c-exp', 'Expectancy'], ['c-bond', 'Bond price'], ['c-real', 'Real yield'], ['c-liq', 'Net liquidity']];
   const card = (title, body, cls = '') => `<div class="card ${cls}"><h3>${title}</h3>${body}</div>`;
   const empty = t => `<p class="small muted">${t}</p>`;
@@ -141,7 +142,7 @@
   function renderDynamic() {
     const doneN = MODS.filter(m => isDone(m.id)).length;
     const pct = Math.round(doneN / MODS.length * 100);
-    const taken = Object.values(scores);
+    const taken = MODS.map(m=>scores[m.id]).filter(s=>s?.total>0);
     const avg = taken.length ? Math.round(taken.reduce((s, x) => s + x.best / x.total, 0) / taken.length * 100) + '%' : '–';
     const next = MODS.find(m => m.id === recent[0] && !isDone(m.id)) || MODS.find(m => !isDone(m.id)) || MODS[0];
     const day = Math.floor((Date.now() + 19800000) / 86400000); // IST day
@@ -149,7 +150,7 @@
     const obj = todo[0] || MODS[day % MODS.length];
     const stat = (v, k) => `<div class="stat"><strong>${v}</strong><span>${k}</span></div>`;
     const stats = `<div class="stats">${stat(doneN + '/' + MODS.length, 'Lessons done')}${stat(pct + '%', 'Progress')}${stat(taken.length, 'Quizzes taken')}${stat(avg, 'Average best score')}${stat(days.length, 'Days studied')}${stat(marks.length, 'Bookmarks')}</div>`;
-    const rows = (ids, none) => ids.map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
+    const rows = (ids, none) => [...new Set(ids)].map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
 
     $('#dash').innerHTML = `
       ${card('Learning statistics', stats)}
@@ -170,7 +171,7 @@
 
     $('#quizList').innerHTML = MODS.map((m, i) => {
       const s = scores[m.id];
-      return link(m.id, `<span class="nav-num">${m.step}</span><span>${esc(m.title)} <small class="ref-ch">Ref Ch ${m.num}</small></span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
+      return link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
     }).join('');
 
     $('#learnBody').innerHTML = card('Your statistics', stats) +
@@ -191,43 +192,55 @@
   });
 
   // ---------- static pages ----------
-  const group = id => $(`.nav-item[data-go="${id}"]`)?.closest('details')?.dataset.group || 'Lessons';
-  const groups = [...new Set(MODS.map(m => group(m.id)))];
-  $('#conceptList').innerHTML = groups.map(g => card(g, concepts.filter(c => group(c.m.id) === g).map(c =>
-    `<div class="concept"><strong>${c.m.label} · ${esc(c.m.title)}</strong><div class="chips">${c.heads.slice(0, 10).map(h => link(c.m.id, esc(h.text), 'chip')).join('')}</div></div>`).join(''))).join('');
+  $('#conceptList').innerHTML = CURRICULUM.map(phase => card('Phase '+phase.n+' · '+phase.title,
+    phase.ids.map(id => {
+      const {m, heads} = concepts[idx(id)];
+      const tags = [...new Map([...(topics.get(id)||[]), ...heads.map(h=>Study.display(h.text)), byId[id].chapter.question].map(t=>[normalize(t),t])).values()];
+      return `<div class="concept"><strong>${link(id, m.label+' · '+esc(m.title), 'inline-link')}</strong><div class="chips">${tags.map(t=>link(id,esc(t),'chip')).join('')}</div></div>`;
+    }).join(''))).join('');
 
   const gl = [...glossary].sort((a, b) => a[0].localeCompare(b[0]));
   $('#glossList').innerHTML = gl.map(([t, d, i]) =>
-    `<div class="gloss" data-t="${esc((t + ' ' + d).toLowerCase())}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link(i, MODS[idx(i)].label, 'inline-link')}</dd></div>`).join('');
+    `<div class="gloss" data-t="${esc(normalize(t+' '+d+' '+label(i)))}"><dt>${esc(t)}</dt><dd>${esc(d)} ${link(i, MODS[idx(i)].label, 'inline-link')}</dd></div>`).join('');
   $('#glossFilter').oninput = e => {
-    const v = e.target.value.trim().toLowerCase();
+    const v = normalize(e.target.value);
     $$('.gloss').forEach(x => { x.hidden = !x.dataset.t.includes(v); });
   };
 
-  $('#resList').innerHTML = card('Primary and reference sources', '<ul>' + Object.values(sources).filter(s => s[1]).map(([t, u]) =>
-    `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('') + '</ul>') +
-    card('Books', '<ul>' + Object.values(sources).filter(s => !s[1]).map(s => `<li>${esc(s[0].replace('Book: ', ''))}</li>`).join('') + '<li>Trading in the Zone, Mark Douglas</li></ul>');
+  // A book can be cited by many chapters. Keep a single resource and list its distinct lessons.
+  const library = new Map();
+  function source([title,url],id) {
+    if (!url) return;
+    const key = url.split('#')[0].replace(/\/$/,'');
+    if (!library.has(key)) library.set(key,{title:title.split(' · Ch. ')[0],url,ids:new Set()});
+    if (id) library.get(key).ids.add(id);
+  }
+  lessons.forEach(l=>l.refs.forEach(ref=>source(ref,l.id)));
+  Object.values(sources).forEach(ref=>source(ref));
+  $('#resList').innerHTML = card('Primary and reference sources','<ul>'+[...library.values()].map(({title,url,ids})=>
+    `<li><a href="${esc(url)}" target="_blank" rel="noopener">${esc(title)}</a>${ids.size?'<details><summary class="small muted">Related lessons · '+ids.size+'</summary>'+[...ids].map(id=>link(id,label(id),'chip')).join(' ')+'</details>':''}</li>`).join('')+'</ul>') +
+    card('Books','<ul>'+Object.values(sources).filter(s=>!s[1]).map(s=>'<li>'+esc(s[0].replace('Book: ',''))+'</li>').join('')+'<li>Trading in the Zone, Mark Douglas</li></ul>');
 
   // ---------- calculators ----------
   const field = (id, label, val, step = 'any') => `<label class="field"><span>${label}</span><input type="number" id="${id}" value="${val}" step="${step}" inputmode="decimal"></label>`;
-  const calc = (id, title, note, inputs, lesson) => `<div class="card calc" id="${id}"><h3>${title}</h3><p class="small muted">${note}</p><div class="calc-in">${inputs}</div><output class="calc-out" aria-live="polite"></output>${link(lesson, 'Related lesson →', 'inline-link')}</div>`;
+  const calc = (id, title, note, inputs, lesson) => `<div class="card calc" id="${id}"><h3>${title}</h3><p class="small muted">${note}</p><div class="calc-in">${inputs}</div><output class="calc-out" aria-live="polite"></output>${related(lesson)}</div>`;
   $('#calcList').innerHTML =
     calc('c-size', 'Position size', 'Contracts = risk ÷ (stop × point value), rounded down. Fees and slippage not included.',
       field('sRisk', 'Risk ($)', 200) + field('sStop', 'Stop (points)', 25), 'm28') +
-    calc('c-move', 'Expected move', 'One standard deviation from implied volatility. Not a limit.',
+    calc('c-move', 'Expected move', 'Price × IV/100 × √(trading days / 252). VXN is a Nasdaq proxy, not a guaranteed range.',
       field('mPx', 'Price', 21000) + field('mIv', 'IV / VXN (%)', 20) + field('mD', 'Trading days', 1, 1), 'm18') +
     calc('c-exp', 'Expectancy', 'Average result per trade in R, before costs.',
-      field('eW', 'Win rate (%)', 40) + field('eA', 'Average win (R)', 2) + field('eL', 'Average loss (R)', 1), 'm1') +
-    calc('c-bond', 'Bond price, duration and convexity', 'Half-yearly coupons, $1,000 face value. Hover or tap the chart to read a point.',
-      field('bC', 'Coupon (%)', 4.5) + field('bY', 'Yield (%)', 5) + field('bN', 'Years', 10, 1), 'm3') +
+      field('eW', 'Win rate (%)', 40) + field('eA', 'Average win (R)', 2) + field('eL', 'Average loss (R)', 1), 'p-expectancy') +
+    calc('c-bond', 'Bond price, duration and convexity', 'Semi-annual coupons · $1,000 face · coupon date, so clean price equals dirty price. Hover or tap the chart to read a point.',
+      field('bC', 'Coupon (%)', 4.5) + field('bY', 'Yield (%)', 5) + field('bN', 'Years', 10, 0.5), 'm3') +
     calc('c-real', 'Real yield and breakeven', 'Breakeven = nominal − real. It includes risk and liquidity premia.',
       field('rN', 'Nominal yield (%)', 5.02) + field('rR', 'TIPS real yield (%)', 2.86), 'm7') +
     calc('c-liq', 'Net liquidity proxy', 'Fed assets − TGA − ON RRP, in $ trillions. A popular proxy, not an official measure. Defaults are dated examples.',
-      field('lA', 'Fed assets', 6.75) + field('lT', 'TGA', 0.85) + field('lR', 'ON RRP', 0.001), 'm11');
+      field('lA', 'Fed assets', 6.75) + field('lT', 'TGA', 0.85) + field('lR', 'ON RRP', 0.001), 'e-balance');
 
   const v = id => { const x = $('#' + id).value; return x === '' ? NaN : Number(x); };
   const out = (id, html) => { $('#' + id + ' .calc-out').innerHTML = html; };
-  const bad = id => out(id, '<span class="muted">Enter valid positive values.</span>');
+  const bad = id => out(id, '<span class="muted">Check the inputs and units.</span>');
   const bondPrice = (c, y, n) => {
     let p = 0; const k = Math.round(n * 2);
     for (let t = 1; t <= k; t++) p += (c * 5 + (t === k ? 1000 : 0)) / Math.pow(1 + y / 200, t);
@@ -236,13 +249,17 @@
   const RUN = {
     'c-size'() {
       const r = v('sRisk'), s = v('sStop'); if (!(r > 0 && s > 0)) return bad('c-size');
-      const mnq = Math.floor(r / (s * 2)), nq = Math.floor(r / (s * 20));
-      out('c-size', `<b>${mnq} MNQ</b> ($${mnq * s * 2} at risk) or <b>${nq} NQ</b> ($${nq * s * 20})`);
+      const sizes = Object.entries(Study.points).map(([symbol,pv])=>{
+        const qty=Math.floor(r/(s*pv));
+        return `<b>${qty} ${symbol}</b> · $${pv}/pt · $${(qty*s*pv).toFixed(2)} at risk`;
+      });
+      if(r<s*20) sizes.push(r>=s*2?'One NQ exceeds the budget. Compare MNQ at the same stop.':'Neither NQ nor MNQ fits this budget.');
+      out('c-size', sizes.join('<br>'));
     },
     'c-move'() {
-      const p = v('mPx'), iv = v('mIv'), d = v('mD'); if (!(p > 0 && iv > 0 && d > 0)) return bad('c-move');
+      const p = v('mPx'), iv = v('mIv'), d = v('mD'); if (!(p > 0 && iv >= 0 && d > 0)) return bad('c-move');
       const m = p * iv / 100 * Math.sqrt(d / 252);
-      out('c-move', `<b>±${m.toFixed(0)} points</b> (${(m / p * 100).toFixed(2)}%): about ${(p - m).toFixed(0)} to ${(p + m).toFixed(0)}`);
+      out('c-move', `<b>±${m.toFixed(2)} points · ±${(m / p * 100).toFixed(2)}%</b><br>Lower ${(p - m).toFixed(2)} · Upper ${(p + m).toFixed(2)}<br>Two standard deviations · ±${(2*m).toFixed(2)} pts`);
     },
     'c-exp'() {
       const w = v('eW'), a = v('eA'), l = v('eL'); if (!(w >= 0 && w <= 100 && a > 0 && l > 0)) return bad('c-exp');
@@ -250,15 +267,15 @@
       out('c-exp', `<b class="${e > 0 ? 'ok' : 'bad'}">${e >= 0 ? '+' : ''}${e.toFixed(2)}R per trade</b> · break-even win rate ${(l / (a + l) * 100).toFixed(1)}%`);
     },
     'c-bond'() {
-      const c = v('bC'), y = v('bY'), n = v('bN'); if (!(c >= 0 && y > 0 && y < 50 && n >= 0.5 && n <= 50)) return bad('c-bond');
+      const c = v('bC'), y = v('bY'), n = v('bN'); if (!(c >= 0 && y >= 0 && y < 50 && Number.isInteger(2*n) && n >= 0.5 && n <= 50)) return bad('c-bond');
       const p = bondPrice(c, y, n), h = 0.01;
       const up = bondPrice(c, y + h, n), dn = bondPrice(c, y - h, n);
       const md = (dn - up) / (2 * p * h / 100), cx = (up + dn - 2 * p) / (p * (h / 100) ** 2);
-      const lo = Math.max(0.1, y - 3), hi = y + 3;
+      const lo = Math.max(0, y - 3), hi = y + 3;
       const pts = Array.from({ length: 31 }, (_, i) => { const yy = lo + (hi - lo) * i / 30; return [yy, bondPrice(c, yy, n)]; });
       const max = pts[0][1], min = pts[30][1];
       const X = yy => 30 + (yy - lo) / (hi - lo) * 560, Y = pp => 15 + (max - pp) / (max - min || 1) * 150;
-      out('c-bond', `<b>Price $${p.toFixed(2)}</b> · modified duration ${md.toFixed(2)} · convexity ${cx.toFixed(1)}
+      out('c-bond', `<b>Clean price $${p.toFixed(2)}</b> · modified duration ${md.toFixed(2)} · convexity ${cx.toFixed(1)}
         <svg viewBox="0 0 620 195" class="curve" role="img" aria-label="Bond price against yield">
           <polyline points="${pts.map(q => X(q[0]) + ',' + Y(q[1])).join(' ')}" fill="none" stroke="var(--primary)" stroke-width="3"/>
           ${pts.map(q => `<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="8" fill="transparent" data-tip="Yield ${q[0].toFixed(2)}% → $${q[1].toFixed(2)}"><title>Yield ${q[0].toFixed(2)}% → $${q[1].toFixed(2)}</title></circle>`).join('')}
@@ -287,16 +304,19 @@
   const index = [];
   MODS.forEach((m, i) => {
     const l = lessons[i];
-    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'Chapter', text: `Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
-    concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept · ' + m.step, text: h.text.toLowerCase(), w: 2 }));
+    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'Chapter', text: `${m.label} Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
+    concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept', text: h.text.toLowerCase(), w: 2 }));
     index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
   });
   glossary.forEach(([t, d, i]) => index.push({ id: i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
 
+  P3_DATA.FORMULAS.forEach(f => index.push({id:f.lesson,title:f.name,kind:'Formula',text:[f.name,f.eq,...f.vars].join(' '),w:2}));
+  index.forEach(x=>{x.text=normalize(x.text); x.name=normalize(x.title);});
   const input = $('#search'), results = $('#results');
   const closeSearch = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   function search() {
-    const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const query = normalize(input.value);
+    const words = query.split(/\s+/).filter(Boolean);
     if (!words.length || words.join('').length < 2) return closeSearch();
     const direct = input.value.trim().match(/^(lesson|step|(?:ref\s*)?ch(?:apter)?\.?)\s*0*(\d+)$/i);
     const target = direct && MODS.find(m=>Number(/^(step|lesson)$/i.test(direct[1])?m.step:m.num)===Number(direct[2]));
@@ -306,12 +326,13 @@
       input.setAttribute('aria-expanded','true');
       return;
     }
+    const score = x=>x.w+(x.name===query?30:x.name.startsWith(query+' ')?16:x.name.includes(query)?9:0);
     const seen = new Set();
     const hits = index.filter(x => words.every(w => x.text.includes(w)))
-      .sort((a, b) => b.w - a.w)
-      .filter(x => { const k = x.id + (x.w ? x.title : ''); if (seen.has(k) || (!x.w && [...seen].some(s => s.startsWith(x.id + '0')))) return false; seen.add(k); return true; })
+      .sort((a,b)=>score(b)-score(a)||idx(a.id)-idx(b.id))
+      .filter(x=>!seen.has(x.id) && seen.add(x.id))
       .slice(0, 8);
-    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}</small>`, 'result')).join('') || '<p class="small muted">No matches.</p>';
+    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}${h.w===3||!h.w?'':' · '+label(h.id)}</small>`, 'result')).join('') || '<p class="small muted">No matches.</p>';
     results.hidden = false; input.setAttribute('aria-expanded', 'true');
   }
   input.addEventListener('input', search);

@@ -174,6 +174,18 @@
         </div>
       </div>`;
 
+    const grid = document.getElementById('p3LabGrid');
+    const mappings = [12,16,48,51,56,51,62,64,68,70,72,38,80];
+    const cards = [...grid.children];
+    cards.forEach((card,i)=>{
+      const id=Study.code(mappings[i]);
+      card.dataset.lesson=id;
+      card.dataset.demo=parseInt(card.querySelector('h3').textContent,10);
+      card.querySelector('h3').textContent=card.querySelector('h3').textContent.replace(/^\d+\. /,'').replace('3. Inversion','Inversion');
+      card.insertAdjacentHTML('beforeend',Study.related(id));
+    });
+    cards.sort((a,b)=>LAB.byId[a.dataset.lesson].step-LAB.byId[b.dataset.lesson].step);
+    grid.append(...cards);
     // State
     let ycMode = 'normal', skMode = 'smirk', vpMode = 'd', cvdMode = 'confirm', mcSeed = 101;
 
@@ -282,7 +294,7 @@
       });
       const sy = pad.t + ph * (1 - (spot - 21100) / 800);
       ctx.strokeStyle = css('--primary'); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(pad.l, sy); ctx.lineTo(w - pad.r, sy); ctx.stroke();
-      document.getElementById('lb6out').innerHTML = spot >= 21400 ? `<b>+GEX Zone:</b> Above Zero Gamma (21,400) — dealer hedging absorbs volatility (pinning/mean-revert).` : `<b>−GEX Zone:</b> Below Zero Gamma (21,400) — dealer hedging amplifies moves (fast trend risk!).`;
+      document.getElementById('lb6out').innerHTML = spot >= 21400 ? `<b>+GEX Zone:</b> Above Zero Gamma (21,400) — assumed long gamma may dampen moves. Actual positions are unknown.` : `<b>−GEX Zone:</b> Below Zero Gamma (21,400) — assumed short gamma may reinforce moves. Actual positions are unknown.`;
     }
 
     // 7. Vol Smile & Skew
@@ -308,11 +320,24 @@
 
     // 8. Volume Profile
     const vps = {
-      d: { b: [6,12,22,42,70,92,100,88,65,38,18,10,5], poc: 6, val: 3, vah: 9, msg: 'Balanced D-Shape: market accepts fair value around POC. Fade edges back to POC.' },
+      d: { b: [6,12,22,42,70,92,100,88,65,38,18,10,5], poc: 6, val: 3, vah: 9, msg: 'Balanced D-Shape: market accepts fair value around POC. Test whether price returns or accepts beyond value.' },
       p: { b: [5,7,9,10,15,26,54,84,100,88,60,28,10], poc: 8, val: 6, vah: 10, msg: 'P-Shape: short covering leaves thin single-print stem below higher balance.' },
       b: { b: [10,28,60,92,100,80,46,20,11,8,7,5,4], poc: 4, val: 2, vah: 6, msg: 'b-Shape: long liquidation leaves thin stem above lower balance.' },
       dd: { b: [18,56,88,70,30,10,9,12,35,82,100,72,22], poc: 10, val: 8, vah: 12, msg: 'Double Distribution: two balance bells linked by thin LVN bridge (trend day).' }
     };
+    // Use the course convention. Expand one adjacent row at a time and take both on ties.
+    Object.values(vps).forEach(d=>{
+      d.poc=d.b.indexOf(Math.max(...d.b));
+      d.val=d.vah=d.poc;
+      const total=d.b.reduce((a,b)=>a+b,0);
+      let sum=d.b[d.poc];
+      while(sum<0.70*total){
+        const lo=d.b[d.val-1]??-1, hi=d.b[d.vah+1]??-1;
+        if(lo>=hi) sum+=d.b[--d.val];
+        if(hi>=lo) sum+=d.b[++d.vah];
+      }
+      d.msg+=' Value area covers '+(100*sum/total).toFixed(1)+'% after including whole rows (target 70%).';
+    });
     function drawVP() {
       const cv = document.getElementById('cvVP'); if (!cv || cv.offsetParent === null) return;
       const { ctx, w, h } = prepCanvas(cv, 210);
@@ -351,7 +376,7 @@
     const cvds = {
       confirm: { p: [100,104,102,107,105,112,110,116,121], d: [0,180,90,340,290,560,510,790,980], msg: 'Healthy Confirmation: both price and aggressive CVD trend upward together.' },
       bullAbs: { p: [110,106,108,102,99,98,103,109,114], d: [0,-200,-120,-350,-280,-120,90,310,520], msg: 'Bullish Absorption: price ticks slightly lower, yet CVD refuses to make a new low and turns up!' },
-      bearExh: { p: [100,105,103,109,113,115,111,106,101], d: [0,260,200,390,310,210,40,-180,-420], msg: 'Bearish Exhaustion: price squeezes higher while aggressive CVD falls off — buyers exhausted!' }
+      bearExh: { p: [100,105,103,109,113,115,111,106,101], d: [0,260,200,390,310,210,40,-180,-420], msg: 'Bearish Exhaustion: price squeezes higher while aggressive CVD falls off — check for weaker participation.' }
     };
     function drawCVD() {
       const cv = document.getElementById('cvCVD'); if (!cv || cv.offsetParent === null) return;
@@ -367,7 +392,7 @@
       ctx.strokeStyle = css('--border'); ctx.beginPath(); ctx.moveTo(pad.l, 108); ctx.lineTo(w - pad.r, 108); ctx.stroke();
       plot(d.d, 120, 194, css('--primary'));
       ctx.fillStyle = css('--muted'); ctx.font = '11px sans-serif'; ctx.fillText('Price', 6, 30); ctx.fillText('CVD', 6, 136);
-      document.getElementById('lb10out').textContent = d.msg;
+      document.getElementById('lb10out').textContent = d.msg+' CVD starts at zero on the first bar. Compare identical resets.';
     }
 
     // 11. Footprint Chart Sim
@@ -378,8 +403,8 @@
       const body = rows.map((r, i) => {
         delta += r[2] - r[1];
         const below = rows[i + 1], above = rows[i - 1];
-        const buyImb = below && r[2] >= ratio * below[1];
-        const sellImb = above && r[1] >= ratio * above[2];
+        const buyImb = below && below[1]>0 && r[2] >= ratio * below[1];
+        const sellImb = above && above[2]>0 && r[1] >= ratio * above[2];
         return `<tr><td>${r[0].toFixed(2)}</td><td class="${sellImb ? 'p3-fp-sell' : ''}">${r[1]}</td><td class="${buyImb ? 'p3-fp-buy' : ''}">${r[2]}</td></tr>`;
       }).join('');
       document.getElementById('lb11fp').innerHTML = `<table class="p3-fp-table"><thead><tr><th>Price</th><th>Bid Vol</th><th>Ask Vol</th></tr></thead><tbody>${body}</tbody></table>`;

@@ -5,22 +5,41 @@ const events=['CPI','Core CPI','PCE','Core PCE','PPI','NFP','ADP','JOLTS','Initi
 const units=['% m/m','% m/m','% m/m','% m/m','% m/m','k jobs','k jobs','k openings','k claims','index','index','bp change','yield %'];
 const chapters=window.courseNumbers;
 const sections=[
- ['Rates & Fed','16 17 27 28','fed FedWatch outcome / probability %|u3 3M %|us2y 2Y %|us10y 10Y %|u30 30Y %|real10y TIPS 10Y %|sofr SOFR %|repo Repo / funding note','s2 2s10s bp|s3 3m10y bp|be 10Y breakeven %'],
+ ['Rates & Fed','15 16 17 27 28','fed FedWatch outcome / probability %|u3 3M %|us2y 2Y %|us10y 10Y %|u30 30Y %|real10y TIPS 10Y %|sofr SOFR %|repo Repo / funding note','s2 2s10s bp|s3 3m10y bp|be 10Y breakeven %'],
  ['Dollar & risk','21 23 25 46 54','dxy DXY|vix VIX spot|vxn VXN spot|vx1 VIX futures · front|vx2 VIX futures · second|term VXN term / expiries|hy HY spread bp|ig IG spread bp|global Global indices / FX','curve VX curve'],
  ['NQ futures mechanics','4 7 8 6 69','nq NQ price|cash NDX cash|rate Funding %|div Dividend %|days Days to expiry|symbol Contract / roll|oh Overnight high|ol Overnight low|cashopen Cash open / prior close|globex Globex notes','basis Actual basis|fair Fair NQ · ACT/365|gap NQ vs fair'],
- ['Options & dealer estimates','47 48 52 55 56 57 58 59 60','wall GEX walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Expected move · NQ pts|vrp IV − RV · vol pts'],
+ ['Options & dealer estimates','47 48 50 51 52 53 55 56 57 58 59 60','wall GEX walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Expected move · NQ pts|vrp IV − RV · vol pts'],
  ['Volume Profile, VWAP & CVD','42 43 62 63 64 67 68 69 70 71 72','poc POC|vah VAH|val VAL|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
- ['Red-folder playbook & risk','36 37 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Remaining floor room $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
+ ['Red-folder playbook & risk','36 37 63 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Remaining floor room $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
  ['Five-minute routine & journal','73 86 87 88','plan Base case / opposite case|invalid What disproves it?|reaction +5 / +15 min notes|after Post-market · What changed?|review Rule followed / next test|week Weekly event vs normal review','']
 ];
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const numKeys=new Set('u3 us2y us10y u30 real10y sofr dxy vix vxn vx1 vx2 hy ig nq cash rate div days oh ol rank pct iv rv poc vah val budget max loss floor stop slip fees pnl'.split(' '));
 const input=(id,label,type='text')=>`<input aria-label="${esc(label)}" data-key="${id}" type="${type}" ${type==='number'?'step="any"':'maxlength="160"'} autocomplete="off">`;
-function guide(s){
- const lessons=s.split(' ').map(n=>window.NQ.MODS.find(m=>m.id===chapters[n]));
+// The same guide serves all inputs that teach a single idea. Each chapter appears once per strip.
+const fieldLinks = {
+  '1':{29:'CPI · Core CPI',30:'PCE · Core PCE',33:'PPI · NFP · ADP',34:'JOLTS · claims',32:'ISM manufacturing and services',27:'FOMC',17:'Treasury auction',36:'Consensus, actual, surprise and Z-score',37:'Post-release response'},
+  '2':{15:'sofr repo',16:'u3 us2y us10y u30 real10y s2 s3 be',28:'fed'},
+  '3':{25:'dxy',46:'vix vxn',54:'vx1 vx2 curve',47:'term',23:'hy ig',22:'global'},
+  '4':{4:'nq',6:'cash rate div days basis fair gap',7:'cashopen globex',8:'symbol',69:'oh ol'},
+  '5':{56:'wall flip',55:'dex',59:'charm',52:'rank pct rv',50:'iv',51:'skew',60:'pin',47:'move',53:'vrp'},
+  '6':{62:'poc vah val',67:'av',68:'cvd',69:'inv',64:'opening',63:'accept',71:'absorb',70:'ta'},
+  '7':{74:'budget max loss floor stop per size',84:'slip fees',75:'pnl r'},
+  '8':{73:'plan',88:'invalid',37:'reaction',86:'after',87:'review week'}
+};
+function guide(s,strip,fields='',outputs=''){
+ const names=new Map([...pairs(fields),...pairs(outputs)]);
+ const mapping=fieldLinks[strip];
+ const wanted=new Set([...s.split(' '),...Object.keys(mapping)].map(n=>chapters[n]));
+ const lessons=NQ.MODS.filter(m=>wanted.has(m.id));
  const refs=[...new Map(lessons.flatMap(m=>LAB.byId[m.id].refs).map(r=>[r[0],r])).values()];
- return `<details class="reading"><summary>Chapters · Books and primary sources</summary><div>${lessons.map(m=>`<button type="button" class="inline-link" data-open="${m.id}">${m.label} · ${esc(m.short)}</button>`).join('')}</div>${window.courseSources({refs})}</details>`;
+ const links=lessons.map(m=>{
+   const keys=mapping[m.num];
+   const title=!keys?m.title:strip===1?keys:keys.split(' ').map(k=>names.get(k)).join(' · ');
+   return `<div><button type="button" class="inline-link" data-open="${m.id}">${m.label} · ${esc(title)}</button></div>`;
+ });
+ return `<details class="reading"><summary>Related lessons · Books and primary sources</summary>${links.join('')}${window.courseSources({refs})}</details>`;
 }
 const lists=['Lock the forecast, units, prior revisions and release time. Mark the pre-print range and risk limit.','At +5 min record 2Y, 10Y, DXY, VIX and NQ direction. Check spread and CVD coverage.','At +15 min compare two five-minute closes and volume beyond the level. Test acceptance with both closes and over half of volume beyond the level. A return inside suggests a failed break.','If evidence conflicts, record no decision. Apply the daily cap and check the account floor.'];
 const field=(id,title)=>{return `<label>${esc(title)}${input(id,title,numKeys.has(id)?'number':'text')}<small data-time="${id}"></small></label>`;};
@@ -35,20 +54,20 @@ page.innerHTML=`<div class="daily-screen">
  <button class="btn" id="loadMarket">Fill blanks from Home</button><button class="btn solid" id="dayPrint">Print one page</button></div>
  <p class="small muted" id="dailyStatus" role="status"></p>
  <p class="xs muted">Manual calendar · Choose a release and enter its ET time. Saved in this browser by date. Home imports show observation dates and can be delayed. Check matching times before interpreting spreads. All sizes are hypothetical.</p>
- <section class="card releases">${header(1,'Event & release calendar')}
+ <section class="card releases" id="eventWorksheet">${header(1,'Event & release calendar')}
  <div class="between"><p class="small muted">Add scheduled releases in ET. Forecast = pre-release consensus. Use the same units for actual. Use earlier surprises only.</p><button class="btn" id="addEvent">+ Release</button></div>
  <div class="dayTable"><table><thead><tr>${['Event','ET','Unit','Forecast','Actual','Prior mean','Prior SD','Prior n','Surprise','Z',''].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
  <p class="xs muted">Surprise = actual − consensus. Z = (surprise − prior mean) / prior sample SD. For auctions enter the high yield and when-issued yield in %, with history in bp. For FOMC use a consistent target-bound change.</p>
  <nav class="cal-links"><a href="https://www.bls.gov/schedule/" target="_blank" rel="noopener">BLS</a> · <a href="https://www.bea.gov/news/schedule" target="_blank" rel="noopener">BEA</a> · <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">Fed</a> · <a href="https://treasurydirect.gov/auctions/upcoming/" target="_blank" rel="noopener">Treasury</a> · <a href="https://adpemploymentreport.com/" target="_blank" rel="noopener">ADP</a> · <a href="https://www.ismworld.org/supply-management-news-and-reports/reports/ism-report-on-business/" target="_blank" rel="noopener">ISM</a></nav>
- ${guide('17 27 29 30 31 32 33 34 36')}</section>
+ ${guide('17 27 29 30 31 32 33 34 36 37',1)}</section>
  <div class="dailygrid">${sections.map(([title,refs,fields,outputs],i)=>`<section class="card strip">${header(i+2,title)}
  ${i===5?`<div class="checks">${lists.map((s,j)=>`<label><input type="checkbox" data-key="check${j}"> ${s}</label>`).join('')}</div><label>Contract <select data-key="contract"><option>MNQ</option><option>NQ</option></select></label>`:''}
  ${i===6?'<p class="small">'+routine+'</p><p class="small muted">After the close, compare the first move with the 15-minute result. Each weekend group sessions by release, compare fill costs and CVD failures, then choose one rule to test next week.</p>':''}
- ${i===3?'<p class="xs muted">Inferred context only · Change dealer sign and test the opposite case. Daily scale uses NQ × IV / √252, with VXN as fallback.</p>':''}
+ ${i===3?'<p class="xs muted">Inferred context only · Change dealer sign and test the opposite case. Daily scale uses NQ × (IV % / 100) / √252, with VXN as fallback.</p>':''}
  <div class="dayfields">${pairs(fields).map(([id,label])=>field(id,label)).join('')}</div>
  <div class="metrics">${pairs(outputs).map(([id,t])=>`<span>${t}<b id="metric-${id}">—</b></span>`).join('')}</div>
  ${i===5?'<p class="xs muted">Ceiling uses the smallest remaining budget ÷ planned contract loss, rounded down. R uses your original planned dollars. Slippage may exceed the estimate.</p>':''}
- ${guide(refs)}</section>`).join('')}</div></div><div id="printDay"></div>`;
+ ${guide(refs,i+2,fields,outputs)}</section>`).join('')}</div></div><div id="printDay"></div>`;
 const $=s=>page.querySelector(s), all=s=>[...page.querySelectorAll(s)];
 const status=$('#dailyStatus'),date=$('#dayDate');
 let data,key,observations;
@@ -95,7 +114,7 @@ function compute(){
  metric('move',iv!==null&&iv>=0&&n('nq')>0?n('nq')*iv/100/Math.sqrt(252):null);
  metric('vrp',iv!==null&&iv>=0&&ok('rv')&&n('rv')>=0?iv-n('rv'):null);
  const contract=get('contract').value;
- const loss=ok('slip','fees')&&n('stop')>0&&n('slip')>=0&&n('fees')>=0?(n('stop')+n('slip')/4)*(contract==='NQ'?20:2)+n('fees'):null;
+ const loss=ok('slip','fees')&&n('stop')>0&&n('slip')>=0&&n('fees')>=0?(n('stop')+n('slip')/4)*Study.points[contract]+n('fees'):null;
  const cap=ok('max','loss','floor','budget')&&['max','loss','floor','budget'].every(k=>n(k)>=0)?Math.max(0,Math.min(n('budget'),n('max')-n('loss'),n('floor'))):null;
  metric('per',loss);metric('size',cap!==null&&loss>0?Math.floor(cap/loss):null);metric('r',n('budget')>0&&ok('pnl')?n('pnl')/n('budget'):null);
 }

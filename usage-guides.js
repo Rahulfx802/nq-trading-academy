@@ -144,8 +144,8 @@
       const code=el.querySelector('.macro-card-code')?.textContent;
       make(el,instruments[code],'instrument:'+code);
     });
-    document.querySelectorAll('.p3-calc').forEach(el=>{const d=el.querySelector('.p3-calc-meta');const n=parseInt(heading(el),10);if(!d||!calcWhen[n-1]||d.querySelector('.usage-when'))return;const p=document.createElement('p');p.className='usage-when';const b=document.createElement('strong');b.textContent='When to use: ';p.append(b,calcWhen[n-1]);d.querySelector('summary').textContent='How to use · Formula, example & limitations';d.querySelector('summary').after(p);});
-    document.querySelectorAll('.p3-lab-card').forEach(el=>{const n=parseInt(heading(el),10);make(el,labs[n],'lab:'+n);});
+    document.querySelectorAll('.p3-calc').forEach(el=>{const d=el.querySelector('.p3-calc-meta');const n=Number(el.dataset.tool);if(!d||!calcWhen[n-1]||d.querySelector('.usage-when'))return;const p=document.createElement('p');p.className='usage-when';const b=document.createElement('strong');b.textContent='When to use: ';p.append(b,calcWhen[n-1]);d.querySelector('summary').textContent='How to use · Formula, example & limitations';d.querySelector('summary').after(p);});
+    document.querySelectorAll('.p3-lab-card').forEach(el=>{const n=Number(el.dataset.demo);make(el,labs[n],'lab:'+n);});
     document.querySelectorAll('#learnBody .card,#p3LearningWrap .card').forEach(el=>{const h=heading(el);make(el,sections[h],'learning:'+h);});
     // Reactive renders may replace the selected card and its parent grid.
     // Reattach only the same open guide; never open sibling/duplicate guides.

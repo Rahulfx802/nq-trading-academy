@@ -636,3 +636,12 @@ body[data-theme="synex"] .macro-monitor { --macro-panel:#081a31; --macro-tile:#1
   .macro-card-header h4 {font-size:13px;}
   .macro-source-list { columns:1; }
 }
+
+/* Keep category filters authoritative over the flex card layout. */
+#p3CalcGrid [hidden], #glossList [hidden] { display:none !important; }
+.p3-formula-card, .p3-calc, .p3-lab-card { min-width:0; overflow-wrap:anywhere; }
+.p3-formula-card .p3-formula-code { white-space:normal; }
+.p3-fc-card { display:grid; }
+.p3-fc-card .p3-fc-face { position:relative; grid-area:1 / 1; gap:12px; min-width:0; overflow-wrap:anywhere; }
+#resList details summary { cursor:pointer; }
+#resList .chip { margin:3px 0; }
