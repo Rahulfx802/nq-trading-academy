@@ -787,16 +787,8 @@ details[open] summary { margin-bottom: 9px; padding-bottom: 7px; border-bottom: 
 .deep-body .src { margin-top: 12px; font-size: 11px; }
 .deep-body a { color: var(--primary); }
 
-/* Options steps, charts and how-to-use popups */
+/* Options steps and charts */
 .opt-step h4 { margin: 12px 0 6px; font-size: 13px; }
 .chart-box { margin: 10px 0 0; }
 .mini-chart { width: 100%; max-width: 640px; height: auto; display: block; }
 .chart-box figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; }
-.help-btn { border: 1px solid var(--border); background: var(--card-2); border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1; padding: 4px 6px; margin-left: 8px; vertical-align: middle; }
-.help-btn:hover { border-color: var(--primary); }
-.help-modal { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(0,0,0,.6); }
-.help-modal.open { display: flex; }
-.help-box { position: relative; width: min(440px, 100%); max-height: 85vh; overflow: auto; background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; font-size: 13.5px; line-height: 1.6; }
-.help-box h4 { margin: 0 28px 10px 0; }
-.help-box ol { margin: 0; padding-left: 20px; }
-.help-close { position: absolute; top: 10px; right: 12px; border: 0; background: none; color: var(--muted); font-size: 22px; cursor: pointer; }

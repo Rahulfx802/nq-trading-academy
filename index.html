@@ -136,7 +136,7 @@
         <div class="page-header"><h2>Lessons</h2><p>7 phases · 88 lessons · Practice with simulated prices and historical examples.</p></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
-            <h3>Your learning path</h3>
+            <h3 data-guide="study">Your learning path</h3>
             <span id="courseTotal" class="badge pri"></span>
           </div>
           <p class="muted">Follow Lessons 01–88 in order. Ref Ch keeps your original chapter numbers. Search “Lesson 10” or “Ch 43” to open the same lesson. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
@@ -200,7 +200,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-            <h3>Stocks, Indexes & Futures (What You Trade)</h3>
+            <h3 data-guide="f-products">Stocks, Indexes & Futures (What You Trade)</h3>
             <ul class="clean">
               <li><strong>Stock (Equity):</strong> Partial ownership in a company (Apple, Nvidia). Your return comes from the change in share price and any dividends. Higher earnings alone do not guarantee a gain.</li>
               <li><strong>Index:</strong> A basket of companies tracked together: <code>NDX/NQ</code> (Nasdaq-100: 100 of the largest non-financial companies listed on Nasdaq), <code>SPX/ES</code> (S&P 500 — broad US), <code>RTY</code> (small caps), <code>YM</code> (Dow 30).</li>
@@ -210,7 +210,7 @@
           </div>
 
         <div class="card">
-          <h3>Visual: Why Interest Rates Move Tech Stocks (Present Value / Discount Rate)</h3>
+          <h3 data-guide="pv">Visual: Why Interest Rates Move Tech Stocks (Present Value / Discount Rate)</h3>
           <svg viewBox="0 0 820 205" style="width:100%;height:auto;border-radius:9px;border:1px solid var(--border);background:#0f172a;">
             <text x="410" y="28" text-anchor="middle" fill="#eef0f7" font-size="15" font-weight="800" font-family="sans-serif">$100 OF FUTURE PROFIT — WHAT IS IT WORTH TODAY?</text>
             <rect x="26" y="46" width="368" height="114" rx="10" fill="#131e33" stroke="#34d399" stroke-width="2"/>
@@ -255,7 +255,7 @@
 
         <div class="grid g-2">
           <div class="card">
-            <h3>Inflation, GDP & Monetary vs Fiscal Policy</h3>
+            <h3 data-guide="e-gdp">Inflation, GDP & Monetary vs Fiscal Policy</h3>
             <ul class="clean">
               <li><strong>Inflation:</strong> General rise in prices = <em>less purchasing power</em>. Example: a rise from ₹100 to ₹105 is 5% for coffee. Measuring economy-wide inflation requires a basket of goods and services.</li>
               <li><strong>Disinflation vs Deflation:</strong> Disinflation = inflation slowing (5% → 2%). Deflation = prices falling (often recession/layoffs).</li>
@@ -266,7 +266,7 @@
             </ul>
           </div>
           <div class="card">
-            <h3>Valuation, Weighting & Order Mechanics</h3>
+            <h3 data-guide="m1">Valuation, Weighting & Order Mechanics</h3>
             <ul class="clean">
               <li><strong>P/E Ratio:</strong> Share Price ÷ Annual Profit per Share. High P/E (30×–50×) tech stocks get hit hardest when yields jump.</li>
               <li><strong>Cap-Weight Concentration:</strong> Just ~6–7 giants (NVDA, AAPL, MSFT, AMZN, META, GOOGL, AVGO) drive <strong>~40%+ of NQ!</strong></li>
@@ -277,7 +277,7 @@
         </div>
 
         <div class="card left-ok">
-            <h3>Risk/Reward & Expectancy Math</h3>
+            <h3 data-guide="p-expectancy">Risk/Reward & Expectancy Math</h3>
             <p class="small muted">Formula: <code>Expectancy = (Win% × Avg Win) − (Loss% × Avg Loss)</code></p>
             <div class="example">
               <strong>Simple Example:</strong> You risk $100 per trade (<code>1R</code>) aiming for $250 (<code>2.5R</code>). Lose <strong>6 times (−$600)</strong>, win <strong>4 times (+$1,000)</strong> → Gross profit is <strong>$400</strong> at a 40% win rate. At $5 in total costs per trade, ten trades cost $50, leaving $350.
@@ -298,7 +298,7 @@
 
         <div class="grid g-2">
           <div class="card left-primary">
-            <h3>What is a Bond? (Simple IOU Explanation)</h3>
+            <h3 data-guide="m2">What is a Bond? (Simple IOU Explanation)</h3>
             <p class="small">A <strong>bond</strong> is simply a <strong>loan receipt (IOU)</strong>. Instead of borrowing from a single bank, a government or corporation borrows money from thousands of investors.</p>
             <ul class="clean small">
               <li><strong>Face Value (Par):</strong> Amount paid back at the end (e.g., <code>$1,000</code>).</li>
@@ -308,7 +308,7 @@
             </ul>
           </div>
           <div class="card left-ok">
-            <h3>What is a “Treasury”?</h3>
+            <h3 data-guide="m2">What is a “Treasury”?</h3>
             <p class="small">A <strong>US Treasury</strong> is a bond issued by the <strong>US Department of the Treasury</strong> (the US government’s bank/finance arm) to pay for government spending and debt.</p>
             <ul class="clean small">
               <li>Backed by the US government’s full faith and credit → treated as the world’s <strong>“risk-free” benchmark!</strong></li>
@@ -319,7 +319,7 @@
         </div>
 
         <div class="card">
-          <h3>What is Bond Yield? (3 Types — With Real Math!)</h3>
+          <h3 data-guide="ytm">What is Bond Yield? (3 Types — With Real Math!)</h3>
           <div class="grid g-3 small">
             <div class="subcard"><h4>1. Coupon Rate (Fixed)</h4><p class="muted">The original promised interest on face value. Example: <code>$45 ÷ $1,000 = 4.50%</code>. <strong>Never changes</strong> after the bond is issued.</p></div>
             <div class="subcard"><h4>2. Current Yield (Moves Daily!)</h4><p class="muted">Coupon ÷ <em>today’s market price</em>. If investors sell the bond down to <strong>$900</strong>, your yield rises to <code>$45 ÷ $900 = 5.00%</code>!</p></div>
@@ -346,7 +346,7 @@
 
         <div class="card">
           <div class="between">
-            <h3>Interactive Bond Price ↔ Yield Seesaw</h3>
+            <h3 data-guide="m3">Interactive Bond Price ↔ Yield Seesaw</h3>
             <span id="bondChip" class="badge warn">NQ Headwind</span>
           </div>
           <div class="grid g-2" style="align-items:center;">
@@ -365,7 +365,7 @@
         </div>
 
         <div class="card">
-          <h3>ALL Types of Bonds You Should Know (Complete Guide)</h3>
+          <h3 data-guide="bonds">ALL Types of Bonds You Should Know (Complete Guide)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Bond Type</th><th>Maturity / Issuer</th><th>Simple Purpose & Example</th><th>How It Connects to Trading NQ</th></tr></thead>
@@ -398,13 +398,13 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card left-warn">
-          <h3>How Inflation Affects Bonds (Simple Example!)</h3>
+          <h3 data-guide="m4">How Inflation Affects Bonds (Simple Example!)</h3>
           <p class="small">Suppose you buy a 10-year bond paying <strong>3% fixed interest</strong>. Suddenly inflation jumps to <strong>6%</strong>! Your bond’s fixed 3% payment now <em>loses buying power every year</em> (−3% real return!). Demand may weaken if expected real returns fall — so investors <strong>SELL bonds</strong>, pushing bond prices DOWN until the yield climbs high enough (e.g. 5–6%) to beat inflation.</p>
           <div class="example"><strong>Chain reaction:</strong> Hot Inflation → People dump bonds → Bond Prices ↓ → <strong>Yields ↑</strong> → Higher discount rate → <strong>NQ tech stocks drop!</strong> (Exception: <em>TIPS</em> adjust their principal with CPI, which is why TIPS offer a market <strong>real-yield benchmark</strong>, also affected by liquidity and risk premia.)</div>
         </div>
 
         <div class="card">
-          <div class="between"><h3>Current US Treasury Curve Snapshot (Dec 28, 2026 Dashboard)</h3><span class="badge pri">Nominal + Real (TIPS)</span></div>
+          <div class="between"><h3 data-guide="m7">Current US Treasury Curve Snapshot (Dec 28, 2026 Dashboard)</h3><span class="badge pri">Nominal + Real (TIPS)</span></div>
           <div class="table-wrap" style="margin-top:6px;">
             <table>
               <thead><tr><th>Maturity</th><th>Yield (Now)</th><th>Key Spread / Split</th><th>What It Watches</th></tr></thead>
@@ -461,7 +461,7 @@
         </div>
 
         <div class="card">
-          <h3>Real Example: Repo vs Reverse Repo (Why Traders Care)</h3>
+          <h3 data-guide="m5">Real Example: Repo vs Reverse Repo (Why Traders Care)</h3>
           <div class="grid g-2 small">
             <div class="subcard"><strong>Repo (Adding Cash / Collateralized Loan):</strong><p class="muted" style="margin:4px 0 0;">A hedge fund owns $100M in Treasury bonds but needs cash overnight. It hands the bonds to a bank, borrows $100M at <strong>SOFR (4.22%)</strong>, and buys them back tomorrow. If repo spikes sharply, banks are hoarding cash → liquidity shock hits stocks!</p></div>
             <div class="subcard"><strong>ON RRP — Overnight Reverse Repo ($1B Now!):</strong><p class="muted" style="margin:4px 0 0;">Money-market funds park extra cash at the Fed overnight for safe interest. In 2022–23 it held <strong>$2+ trillion</strong> (huge cushion!). On Dec 28 it sits at <strong>$1B (EMPTY!)</strong> — less ON RRP available as a funding cushion; Treasury issuance can still be absorbed by other buyers.</p></div>
@@ -481,7 +481,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>Five Rate Cycle Phases — Possible Effects & Examples</h3>
+          <h3 data-guide="m6">Five Rate Cycle Phases — Possible Effects & Examples</h3>
           <div class="grid g-5 small">
             <div class="subcard accent"><span class="badge warn">1. HIKING (NOW)</span><h4 style="margin-top:7px;">Fighting Inflation</h4><p class="muted">Fed raises rates (+25bp Dec 10). 2Y leads up. CPI/NFP days explode. <strong>NQ:</strong> Swims against current; bigger swings, favor quick targets.</p></div>
             <div class="subcard"><span class="badge pri">2. PAUSE</span><h4 style="margin-top:7px;">Hikes Stop</h4><p class="muted">Core PCE cools consistently, Fed says “done for now.” <strong>NQ:</strong> A relief rally is possible, not automatic.</p></div>
@@ -518,7 +518,7 @@
 
         <div class="card">
           <div class="between">
-            <h3>Real Yield Curve (TIPS): Nominal = Real + Breakeven</h3>
+            <h3 data-guide="tips">Real Yield Curve (TIPS): Nominal = Real + Breakeven</h3>
             <span id="realBadge" class="badge bad">Real-Yield Driven</span>
           </div>
           <p class="small muted">Illustrative nominal yield <strong>5.02%</strong> minus breakeven <strong>2.17%</strong> gives a TIPS yield difference of <strong>2.85%</strong>. Breakeven includes inflation risk and liquidity premia; it is not a pure forecast. Rising real yields may pressure NQ, all else equal.</p>
@@ -539,7 +539,7 @@
         </figure>
 
         <div class="card">
-          <h3>Interactive Yield Curve & 4 Curve Movers</h3>
+          <h3 data-guide="m7">Interactive Yield Curve & 4 Curve Movers</h3>
           <div class="pills" id="curveBtns">
             <button class="btn" data-curve="bearFlattener" aria-pressed="true">Bear Flattener (example)</button>
             <button class="btn" data-curve="bearSteepener" aria-pressed="false">Bear Steepener</button>
@@ -572,7 +572,7 @@
 
         <div class="grid g-2">
           <div class="card left-primary">
-            <h3>What is a Bond Volatility (MOVE Index)?</h3>
+            <h3 data-guide="move">What is a Bond Volatility (MOVE Index)?</h3>
             <p class="small">The <strong>MOVE Index</strong> is literally the <strong>“VIX for US Treasury bonds.”</strong> It measures implied US bond yield volatility using a basket of OTC interest-rate options (ICE methodology). <a href="https://developer.ice.com/fixed-income-data-services/catalog/ice-data-indices-move-index">ICE MOVE methodology</a>.</p>
             <ul class="clean small">
               <li><strong>&lt; 90 (CALM):</strong> Smooth bond market (Dec 28: <strong>82.7</strong>, down −16.1 in 1M!).</li>
@@ -582,7 +582,7 @@
             </ul>
           </div>
           <div class="card left-ok">
-            <h3>Who Buys at a Treasury Auction?</h3>
+            <h3 data-guide="m8">Who Buys at a Treasury Auction?</h3>
             <p class="small">Whenever the US needs to refinance debt or fund deficits, it auctions bonds to three buyer groups:</p>
             <ul class="clean small">
               <li><strong>Indirect Bidders:</strong> Customers submitting competitive bids through intermediaries, including domestic and foreign investors. High shares are not a direct measure of foreign buying.</li>
@@ -594,7 +594,7 @@
 
         <div class="card">
           <div class="between">
-            <h3>Interactive Auction Lab (1:00 PM ET / 11:30 PM IST)</h3>
+            <h3 data-guide="m8">Interactive Auction Lab (1:00 PM ET / 11:30 PM IST)</h3>
             <span class="badge warn">Dec 10 30Y Worked Example</span>
           </div>
           <p class="small muted">Compare the <strong>12:55 PM ET “When-Issued” (WI) yield</strong> to the final <strong>1:00 PM ET Cleared High Yield</strong>:</p>
@@ -613,7 +613,7 @@
         </div>
 
         <div class="card">
-          <h3>Historical Auction Schedule Snapshot (From Your Dec 28 Cockpit)</h3>
+          <h3 data-guide="calendar">Historical Auction Schedule Snapshot (From Your Dec 28 Cockpit)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Date</th><th>Local IST (ET)</th><th>Term</th><th>Est. Size</th><th>NQ Importance</th></tr></thead>
@@ -655,25 +655,25 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card left-primary">
-          <h3>What Are Central Banks & What Do They Actually Do?</h3>
+          <h3 data-guide="m9">What Are Central Banks & What Do They Actually Do?</h3>
           <p class="small">Unlike regular banks (where you deposit salary), a <strong>Central Bank</strong> is a country’s master bank. It has 4 core jobs: (1) <strong>Control inflation</strong> by raising/lowering interest rates, (2) <strong>Stabilize jobs & growth</strong>, (3) <strong>Print or drain money</strong> (QE/QT balance sheet), and (4) act as <strong>Lender of Last Resort</strong> to stop banking panics.</p>
         </div>
 
         <div class="grid g-2">
           <div class="card">
-            <div class="between"><h3>Fed — Federal Reserve (USA)</h3><span class="badge warn">4.00–4.25% · HIKING</span></div>
+            <div class="between"><h3 data-guide="m13">Fed — Federal Reserve (USA)</h3><span class="badge warn">4.00–4.25% · HIKING</span></div>
             <p class="small muted">The most powerful central bank on Earth because the USD is the world’s reserve currency. Sets Fed Funds Rate, drives <code>2Y/10Y</code> yields & <code>DXY</code>. Next FOMC shown: <strong>Wed, Jan 27</strong> (Presser 2:30 PM ET).</p>
           </div>
           <div class="card">
-            <div class="between"><h3>BOJ — Bank of Japan</h3><span class="badge ok">Policy rate snapshot · not a stress measure</span></div>
+            <div class="between"><h3 data-guide="m10">BOJ — Bank of Japan</h3><span class="badge ok">Policy rate snapshot · not a stress measure</span></div>
             <p class="small muted">Kept rates near 0% for decades so the world borrowed cheap Yen! Any surprise BOJ hike threatens a <strong>global Yen carry unwind</strong>. Next decision: <strong>Thu, Jan 21</strong>.</p>
           </div>
           <div class="card">
-            <div class="between"><h3>ECB — European Central Bank</h3><span class="badge pri">2.75% dep · &gt;50% DXY</span></div>
+            <div class="between"><h3 data-guide="ecb">ECB — European Central Bank</h3><span class="badge pri">2.75% dep · &gt;50% DXY</span></div>
             <p class="small muted">Controls the Euro (<code>EUR/USD</code>), which makes up <strong>57.6% of DXY!</strong> Hawkish ECB → stronger Euro → weaker DXY → often helps NQ. Next meeting: <strong>Thu, Feb 4</strong>.</p>
           </div>
           <div class="card">
-            <div class="between"><h3>PBOC — People’s Bank of China</h3><span class="badge info">Copper $5.45 · FXI $31.77</span></div>
+            <div class="between"><h3 data-guide="pboc">PBOC — People’s Bank of China</h3><span class="badge info">Copper $5.45 · FXI $31.77</span></div>
             <p class="small muted">Drives global factory demand, metals, and stimulus flows. Watch <strong>Copper</strong> (“Dr. Copper”) and <strong>FXI</strong> (China ETF) as live proxies for China easing/slowdown.</p>
           </div>
         </div>
@@ -692,7 +692,7 @@
 
         <div class="card left-bad">
           <div class="between">
-            <h3>What Value Does the Yen Have? & Exact Yen Carry Trade Math!</h3>
+            <h3 data-guide="m10">What Value Does the Yen Have? & Exact Yen Carry Trade Math!</h3>
             <span class="badge ok">USD/JPY: 162.64 (Calm)</span>
           </div>
           <p class="small">In FX, <code>USD/JPY = 162.64</code> means <strong>$1 buys 162.64 Japanese Yen</strong>. When USD/JPY goes <em>UP</em> (150 → 162), the <strong>Yen is weak/cheap</strong>. When USD/JPY <em>PLUNGES</em> (162 → 145), the <strong>Yen gets stronger/expensive!</strong></p>
@@ -742,7 +742,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>How the Fed Pumps (QE) or Drains (QT) Liquidity</h3>
+          <h3 data-guide="e-balance">How the Fed Pumps (QE) or Drains (QT) Liquidity</h3>
           <div class="grid g-2 small">
             <div class="subcard"><h4>QE — Quantitative Easing (Pumping Cash IN!)</h4><p class="muted">The Fed creates brand-new digital bank reserves out of thin air and <strong>buys Treasury bonds & MBS from banks</strong>. Bank reserves rise; QE can ease financial conditions through portfolio rebalancing and yields, but asset prices need not rise.</p></div>
             <div class="subcard"><h4>QT — Quantitative Tightening (Draining Cash OUT!)</h4><p class="muted">The Fed lets maturing bonds roll off its balance sheet without replacing them → cash is pulled out of the banking system. Makes dips sharper and rallies more fragile when cushions run dry!</p></div>
@@ -780,7 +780,7 @@
 
         <div class="grid g-2">
           <div class="card left-warn">
-            <h3>What is a Credit Spread (HY OAS: 355 bp)?</h3>
+            <h3 data-guide="m11">What is a Credit Spread (HY OAS: 355 bp)?</h3>
             <p class="small">A <strong>credit spread</strong> is the <em>extra interest</em> a risky company must pay above a safe US Treasury bond of the same maturity! (OAS = Option-Adjusted Spread.)</p>
             <div class="example">
               <strong>Simple Friend Example:</strong> A Treasury yields <strong>5.00%</strong>. A lower-rated corporate bond with similar maturity yields <strong>8.55%</strong>. The gap — <code>8.55% − 5.00% = 3.55% (355 bp)</code> — is a simple credit spread. An index spread combines many issuers and can adjust for embedded options.
@@ -792,7 +792,7 @@
             </ul>
           </div>
           <div class="card">
-            <h3>Bonus Missing Signals (From Your Screenshots)</h3>
+            <h3 data-guide="s-rotation">Bonus Missing Signals (From Your Screenshots)</h3>
             <ul class="clean small">
               <li><strong>60D Correlation Breaks:</strong> Normally NQ falls when 10Y rises (negative link). Dec 28 shifted to <code>+0.47</code> (break!). Correlations change over time and depend on the measurement method; use as context, not a trading signal.</li>
               <li><strong>Sector Rotation & Factors:</strong> Tech & Discretionary beating Utilities/Staples = Risk-ON. Equal-Weight falling vs Cap-Weight = only a few mega-caps carrying the index (fragile!).</li>
@@ -833,14 +833,14 @@
         </figure>
 
         <div class="card">
-          <h3>1. What is Monetary Policy?</h3>
+          <h3 data-guide="m12">1. What is Monetary Policy?</h3>
           <p class="small">How a central bank controls the cost and amount of money. In the US that is the Federal Reserve. Its two goals are stable prices (2% inflation) and maximum employment. <strong>Hawkish</strong> = tighter (higher rates). <strong>Dovish</strong> = easier (lower rates).</p>
           <p class="small"><strong>Now:</strong> the US is in a tightening phase.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Easier policy usually helps stocks. Tighter policy makes borrowing dearer and future profits worth less today, which hits growth stocks in NQ hardest.</p>
         </div>
 
         <div class="card">
-          <h3>2. Historical Monetary Policy Example (December 2026)</h3>
+          <h3 data-guide="m6">2. Historical Monetary Policy Example (December 2026)</h3>
           <p class="small">On 9 Dec 2026 the Fed raised rates by 0.25% in a 12-0 vote.</p>
           <p class="small"><strong>Now:</strong> target range <strong>4.00–4.25%</strong>. Markets were pricing two more hikes in 2027. The next meeting is 26–27 January 2027.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> A headwind. NQ reacts most when expectations change: more hikes expected is bad, fewer is good.</p>
@@ -859,14 +859,14 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>3. Federal Funds Rate</h3>
+          <h3 data-guide="effr">3. Federal Funds Rate</h3>
           <p class="small">The overnight rate banks charge each other to lend reserves. The Fed sets a range for it, and loans, mortgages and bond yields price off it. <span data-lref="m5"></span> goes deeper.</p>
           <p class="small"><strong>Now:</strong> range 4.00–4.25%, effective rate about 4.14%.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Higher rate → higher yields → usually lower NQ. A change everyone expected may barely move it.</p>
         </div>
 
         <div class="card">
-          <h3>4. FOMC and the FOMC Statement</h3>
+          <h3 data-guide="m13">4. FOMC and the FOMC Statement</h3>
           <p class="small">The <strong>FOMC</strong> is the Fed committee that sets rates, eight times a year. The <strong>statement</strong> is its short written decision, released at 2:00 PM ET, followed by the Chair's press conference at 2:30.</p>
           <p class="small"><strong>Now:</strong> the December statement said activity is expanding strongly, job gains are keeping pace with the workforce and inflation remains elevated. That wording is hawkish.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Traders compare the words with the last statement. The first spike often reverses during the press conference.</p>
@@ -885,21 +885,21 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>5. CPI (Consumer Price Index)</h3>
+          <h3 data-guide="m14">5. CPI (Consumer Price Index)</h3>
           <p class="small">The price of the basket a household buys: food, rent, fuel and more. It is the main inflation report, released monthly at 8:30 AM ET.</p>
           <p class="small"><strong>Now:</strong> November CPI (released 10 Dec): −0.1% m/m and 3.7% y/y.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Hotter than forecast → more hikes expected → yields up → NQ down. Cooler than forecast usually helps.</p>
         </div>
 
         <div class="card">
-          <h3>6. m/m and y/y in CPI</h3>
+          <h3 data-guide="e-pce">6. m/m and y/y in CPI</h3>
           <p class="small"><strong>m/m</strong> (month on month) is the change from last month. <strong>y/y</strong> (year on year) is the change from the same month a year ago. Example: an index of 100 last month and 100.3 now is +0.3% m/m. If it was 97 a year ago, it is about +3.4% y/y.</p>
           <p class="small"><strong>Now:</strong> m/m −0.1% shows prices dipped that month; y/y 3.7% shows they are still well above a year ago.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> m/m shows the fresh direction, so markets often react to it first. y/y shows the bigger trend against the 2% longer-run headline PCE goal (not a CPI target).</p>
         </div>
 
         <div class="card">
-          <h3>7. Core CPI vs Headline CPI</h3>
+          <h3 data-guide="e-pce">7. Core CPI vs Headline CPI</h3>
           <p class="small"><strong>Headline</strong> CPI includes everything. <strong>Core</strong> CPI removes food and energy, which jump around, to show the underlying trend. The Fed’s official 2% longer-run target uses headline PCE; core PCE helps assess trends.</p>
           <p class="small"><strong>Now:</strong> core was +0.2% m/m and 2.9% y/y, against headline 3.7% y/y.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> If headline and core disagree, traders usually give core more weight. A 0.1% miss in core m/m can move NQ sharply.</p>
@@ -918,21 +918,21 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>8. PPI (Producer Price Index)</h3>
+          <h3 data-guide="ppi">8. PPI (Producer Price Index)</h3>
           <p class="small">Prices that producers receive, before goods reach shoppers. It can hint at future CPI.</p>
           <p class="small"><strong>Now:</strong> November PPI (15 Dec): −0.1% m/m and 5.7% y/y. Excluding food, energy and trade services: +0.4% m/m and 4.9% y/y.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Hot PPI raises inflation worry: bad for NQ. It usually moves less than CPI.</p>
         </div>
 
         <div class="card">
-          <h3>9. NFE: ADP Non-Farm Employment Change</h3>
+          <h3 data-guide="adp">9. NFE: ADP Non-Farm Employment Change</h3>
           <p class="small">A private payroll company's estimate of new <em>private</em> jobs, out before the official report. Calendars also use "Non-Farm Employment Change" for NFP, so check for the "ADP" label.</p>
           <p class="small"><strong>Now:</strong> November (2 Dec): +76,000 against 80,000 expected.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Usually a smaller move. It is only a rough preview: two days later the official total was −6,000.</p>
         </div>
 
         <div class="card">
-          <h3>10. NFP (Non-Farm Payrolls)</h3>
+          <h3 data-guide="m15">10. NFP (Non-Farm Payrolls)</h3>
           <p class="small">The official count of jobs added or lost outside farming, with the unemployment rate and wages. Usually the first Friday of the month at 8:30 AM ET.</p>
           <p class="small"><strong>Now:</strong> November (4 Dec): −6,000 jobs, unemployment 4.0%. Next report: 8 January 2027.</p>
           <p class="small"><strong>Effect on NQ and stocks:</strong> Very strong jobs can mean more hikes (NQ down). Very weak jobs can mean recession fear (also down). A moderate number with calm wages is usually friendliest.</p>
@@ -951,7 +951,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>11. The Chain: How It All Reaches NQ</h3>
+          <h3 data-guide="m16">11. The Chain: How It All Reaches NQ</h3>
           <p class="small"><strong>Data → Fed expectations → 2Y and 10Y yields and the dollar → NQ and stocks.</strong></p>
           <div class="table-wrap">
             <table>
@@ -971,7 +971,7 @@
         </div>
 
         <div class="card">
-          <h3>Interactive News-to-NQ Ripple Simulator</h3>
+          <h3 data-guide="e-reaction">Interactive News-to-NQ Ripple Simulator</h3>
           <div class="pills" id="newsBtns">
             <button class="btn" data-news="cpiHot" aria-pressed="true">CPI Hot (+Surprise)</button>
             <button class="btn" data-news="cpiCool" aria-pressed="false">CPI Cool (−Surprise)</button>
@@ -983,7 +983,7 @@
         </div>
 
         <div class="card">
-          <h3>Complete Economic Calendar Cheat Sheet (ET & IST Winter / Summer)</h3>
+          <h3 data-guide="calendar">Complete Economic Calendar Cheat Sheet (ET & IST Winter / Summer)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Report (Dec 28 Snapshot)</th><th>Simple Meaning</th><th>Release (Winter / Summer IST)</th><th>NQ & Prop-Firm Rule</th></tr></thead>
@@ -1028,7 +1028,7 @@
 
         <div class="grid g-2">
           <div class="card left-primary">
-            <h3>What is VIX & How to Use It Daily/Weekly?</h3>
+            <h3 data-guide="vix">What is VIX & How to Use It Daily/Weekly?</h3>
             <p class="small"><strong>VIX (17.0 on the 28 Dec dashboard; official close 14.82 on 24 Dec)</strong> measures the <strong>expected 30-day volatility of S&P 500 options</strong> — think of it like <em>car insurance pricing</em>. When funds fear crashes, they bid up put insurance and VIX spikes!</p>
             <ul class="clean small">
               <li><strong>Daily use:</strong> Check <code>VIX ÷ 16</code> for expected daily % move! And watch if VIX diverges from ES/NQ at 9:30–10:30 AM ET (e.g., NQ makes a new high while VIX climbs = <em>danger / weak rally!</em>).</li>
@@ -1037,7 +1037,7 @@
             </ul>
           </div>
           <div class="card left-ok">
-            <h3>What is VXN & How to Use It for NQ?</h3>
+            <h3 data-guide="m17">What is VXN & How to Use It for NQ?</h3>
             <p class="small"><strong>VXN</strong> is literally the <strong>VIX for the Nasdaq-100 (NDX/NQ)!</strong> Because tech moves faster than the S&P 500, VXN normally trades <strong>several points higher</strong> than VIX.</p>
             <ul class="clean small">
               <li><strong>Tech-vs-Market Check (VXN − VIX spread):</strong> If VXN jumps +3 while VIX stays flat, fear is <em>specific to Big Tech/AI</em> (e.g., NVDA earnings or rising real 10Y yields!).</li>
@@ -1048,7 +1048,7 @@
         </div>
 
         <div class="card left-warn">
-          <h3>What is VRP (Volatility Risk Premium)? — Plain English & Example!</h3>
+          <h3 data-guide="o-vrp">What is VRP (Volatility Risk Premium)? — Plain English & Example!</h3>
           <p class="small"><strong>Formula:</strong> <code>VRP = Implied volatility today − realized volatility over the matching subsequent period (ex-post proxy; formal variance premium uses variance).</code></p>
           <p class="small">People <em>consistently overpay</em> for crash insurance — just like paying $1,000/yr for car insurance even when you usually have $0 in accidents. That extra cushion is the <strong>Volatility Risk Premium (VRP)</strong>!</p>
           <div class="grid g-2 small" style="margin-top:8px;">
@@ -1071,7 +1071,7 @@
 
         <div class="grid g-asym">
           <div class="card">
-            <h3>VIX Term Structure (Interactive Curve)</h3>
+            <h3 data-guide="o-vixterm">VIX Term Structure (Interactive Curve)</h3>
             <div class="pills" id="vixBtns">
               <button class="btn" data-vix="contango" aria-pressed="true">Contango (Normal · Dec 28)</button>
               <button class="btn" data-vix="flat" aria-pressed="false">Flat (Caution)</button>
@@ -1081,7 +1081,7 @@
             <p id="vixNote" class="small muted" style="margin-top:8px;"></p>
           </div>
           <div class="card">
-            <h3>Rule-of-16 Daily Expected Move</h3>
+            <h3 data-guide="m18">Rule-of-16 Daily Expected Move</h3>
             <p class="xs muted">Use <strong>VIX</strong> (×1.25 for NQ) or plug in <strong>VXN</strong> directly (×1.0)!</p>
             <div class="grid" style="margin-top:8px;">
               <label class="field"><div class="between"><span>VIX / VXN Level</span><strong id="vixCalcOut" class="mono">17.0</strong></div><input id="vixCalcSlider" type="range" min="11" max="45" step="0.5" value="17"/></label>
@@ -1123,7 +1123,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
-          <h3>Step 1. Implied Volatility (IV)</h3>
+          <h3 data-guide="m19">Step 1. Implied Volatility (IV)</h3>
           <p class="small"><strong>IV</strong> is the size of move that option prices are charging for. High IV means expensive options and bigger expected swings. It says nothing about direction.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Rough 1-day expected move at different IV levels (IV ÷ 15.9)"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="32" y="136" width="79" height="66" rx="3" style="fill:var(--success)"/><text x="72" y="130" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.94%</text><text x="72" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 15</text><rect x="156" y="114" width="79" height="88" rx="3" style="fill:var(--success)"/><text x="196" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.26%</text><text x="196" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 20</text><rect x="280" y="92" width="79" height="110" rx="3" style="fill:var(--success)"/><text x="320" y="86" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.57%</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 25</text><rect x="404" y="70" width="79" height="132" rx="3" style="fill:var(--success)"/><text x="444" y="64" text-anchor="middle" style="fill:var(--fg);font-size:13px">1.89%</text><text x="444" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 30</text><rect x="528" y="26" width="79" height="176" rx="3" style="fill:var(--success)"/><text x="568" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">2.52%</text><text x="568" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV 40</text></svg><figcaption>Rough 1-day expected move at different IV levels (IV ÷ 15.9)</figcaption></figure>
           <h4>Example</h4>
@@ -1139,7 +1139,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 2. IV Skew (Volatility Skew)</h3>
+          <h3 data-guide="o-surface">Step 2. IV Skew (Volatility Skew)</h3>
           <p class="small">Different strikes have different IV. <strong>Skew</strong> is that difference. In indexes, out-of-the-money downside puts usually have higher IV than comparably out-of-the-money upside calls because people pay for crash protection.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Typical index skew: IV by strike, price at 630"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="32" y="26" width="79" height="176" rx="3" style="fill:var(--success)"/><text x="72" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">36%</text><text x="72" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">570</text><rect x="156" y="46" width="79" height="156" rx="3" style="fill:var(--success)"/><text x="196" y="40" text-anchor="middle" style="fill:var(--fg);font-size:13px">32%</text><text x="196" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="280" y="65" width="79" height="137" rx="3" style="fill:var(--success)"/><text x="320" y="59" text-anchor="middle" style="fill:var(--fg);font-size:13px">28%</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="404" y="80" width="79" height="122" rx="3" style="fill:var(--success)"/><text x="444" y="74" text-anchor="middle" style="fill:var(--fg);font-size:13px">25%</text><text x="444" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text><rect x="528" y="90" width="79" height="112" rx="3" style="fill:var(--success)"/><text x="568" y="84" text-anchor="middle" style="fill:var(--fg);font-size:13px">23%</text><text x="568" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">690</text></svg><figcaption>Typical index skew: IV by strike, price at 630. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1155,7 +1155,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 3. Open Interest (OI)</h3>
+          <h3 data-guide="o-oi">Step 3. Open Interest (OI)</h3>
           <p class="small"><strong>OI</strong> is the number of option contracts still open. Volume counts today's trades; OI counts positions that remain. It updates once a day.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Open interest by strike, thousands of contracts"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="26" y="144" width="57" height="58" rx="3" style="fill:var(--success)"/><text x="54" y="138" text-anchor="middle" style="fill:var(--fg);font-size:13px">18k</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="68" width="57" height="134" rx="3" style="fill:var(--success)"/><text x="143" y="62" text-anchor="middle" style="fill:var(--fg);font-size:13px">42k</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="122" width="57" height="80" rx="3" style="fill:var(--success)"/><text x="231" y="116" text-anchor="middle" style="fill:var(--fg);font-size:13px">25k</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="106" width="57" height="96" rx="3" style="fill:var(--success)"/><text x="320" y="100" text-anchor="middle" style="fill:var(--fg);font-size:13px">30k</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="112" width="57" height="90" rx="3" style="fill:var(--success)"/><text x="409" y="106" text-anchor="middle" style="fill:var(--fg);font-size:13px">28k</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="26" width="57" height="176" rx="3" style="fill:var(--success)"/><text x="497" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">55k</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="138" width="57" height="64" rx="3" style="fill:var(--success)"/><text x="586" y="132" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Open interest by strike, thousands of contracts. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1183,7 +1183,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
-          <h3>Step 4. Gamma</h3>
+          <h3 data-guide="gamma">Step 4. Gamma</h3>
           <p class="small"><strong>Gamma</strong> is how fast delta changes when price moves $1. It is largest at the current price and near expiry, which is why 0DTE options react so violently.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Gamma by strike with price at 630"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="26" y="149" width="57" height="53" rx="3" style="fill:var(--success)"/><text x="54" y="143" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.006</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="114" width="57" height="88" rx="3" style="fill:var(--success)"/><text x="143" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.01</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="61" width="57" height="141" rx="3" style="fill:var(--success)"/><text x="231" y="55" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.016</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="26" width="57" height="176" rx="3" style="fill:var(--success)"/><text x="320" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.02</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="61" width="57" height="141" rx="3" style="fill:var(--success)"/><text x="409" y="55" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.016</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="114" width="57" height="88" rx="3" style="fill:var(--success)"/><text x="497" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.01</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="149" width="57" height="53" rx="3" style="fill:var(--success)"/><text x="586" y="143" text-anchor="middle" style="fill:var(--fg);font-size:13px">0.006</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Gamma by strike with price at 630. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1198,7 +1198,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 5. Dealer Positioning</h3>
+          <h3 data-guide="m20">Step 5. Dealer Positioning</h3>
           <p class="small">Market makers take the other side of option trades, then hedge in stock or futures to stay neutral. <strong>Dealer positioning</strong> is an estimate of what they hold and must trade next.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Shares the dealer must trade when price moves $1 (thousands, + buys)"><line x1="10" x2="630" y1="114" y2="114" style="stroke:var(--muted)"/><rect x="38" y="114" width="99" height="88" rx="3" style="fill:var(--danger)"/><text x="88" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-20k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Long gamma, up</text><rect x="193" y="26" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="242" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Long gamma, down</text><rect x="348" y="26" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="398" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">20k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Short gamma, up</text><rect x="503" y="114" width="99" height="88" rx="3" style="fill:var(--danger)"/><text x="552" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-20k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Short gamma, down</text></svg><figcaption>Shares the dealer must trade when price moves $1 (thousands, + buys). Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1214,7 +1214,7 @@
         </div>
 
         <div class="card left-primary">
-          <h3>Step 6. DEX (Delta Exposure): Where Weight Sits</h3>
+          <h3 data-guide="dex">Step 6. DEX (Delta Exposure): Where Weight Sits</h3>
           <p class="small">The total hedge dealers are estimated to hold right now against all open calls and puts.</p>
           <ul class="clean small">
             <li><strong>Example:</strong> dealers short 10,000 calls with delta 0.50 hold <code>500,000 shares long</code> as a hedge.</li>
@@ -1235,7 +1235,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
-          <h3>Step 7. Gamma Exposure (GEX)</h3>
+          <h3 data-guide="gex">Step 7. Gamma Exposure (GEX)</h3>
           <p class="small"><strong>GEX</strong> estimates how the delta of an assumed position changes for a specified move. The sign of dealer inventory, multiplier and hedge convention matter. Actual hedge trades are unobserved.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Net GEX by strike, $ millions per 1% move"><line x1="10" x2="630" y1="123" y2="123" style="stroke:var(--muted)"/><rect x="26" y="123" width="57" height="34" rx="3" style="fill:var(--danger)"/><text x="54" y="171" text-anchor="middle" style="fill:var(--fg);font-size:13px">-30</text><text x="54" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="115" y="123" width="57" height="79" rx="3" style="fill:var(--danger)"/><text x="143" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-70</text><text x="143" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="203" y="123" width="57" height="28" rx="3" style="fill:var(--danger)"/><text x="231" y="165" text-anchor="middle" style="fill:var(--fg);font-size:13px">-25</text><text x="231" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="292" y="111" width="57" height="11" rx="3" style="fill:var(--success)"/><text x="320" y="105" text-anchor="middle" style="fill:var(--fg);font-size:13px">10</text><text x="320" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="380" y="77" width="57" height="45" rx="3" style="fill:var(--success)"/><text x="409" y="71" text-anchor="middle" style="fill:var(--fg);font-size:13px">40</text><text x="409" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="469" y="26" width="57" height="97" rx="3" style="fill:var(--success)"/><text x="497" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">85</text><text x="497" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text><rect x="557" y="88" width="57" height="34" rx="3" style="fill:var(--success)"/><text x="586" y="82" text-anchor="middle" style="fill:var(--fg);font-size:13px">30</text><text x="586" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">660</text></svg><figcaption>Net GEX by strike, $ millions per 1% move. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1252,7 +1252,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 8. Gamma Flip (Zero Gamma)</h3>
+          <h3 data-guide="flip">Step 8. Gamma Flip (Zero Gamma)</h3>
           <p class="small">The price where total GEX crosses <strong>zero</strong>. "Gamma flip" and "zero gamma" are the same level. The sign on either side depends on the model; there may be multiple crossings or none. Negative estimated gamma may amplify moves when hedgers rebalance.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Total GEX if price were at each level, $ millions"><line x1="10" x2="630" y1="104" y2="104" style="stroke:var(--muted)"/><rect x="29" y="104" width="66" height="98" rx="3" style="fill:var(--danger)"/><text x="62" y="216" text-anchor="middle" style="fill:var(--fg);font-size:13px">-120</text><text x="62" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">600</text><rect x="132" y="104" width="66" height="65" rx="3" style="fill:var(--danger)"/><text x="165" y="183" text-anchor="middle" style="fill:var(--fg);font-size:13px">-80</text><text x="165" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">610</text><rect x="235" y="104" width="66" height="29" rx="3" style="fill:var(--danger)"/><text x="268" y="146" text-anchor="middle" style="fill:var(--fg);font-size:13px">-35</text><text x="268" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">620</text><rect x="339" y="87" width="66" height="16" rx="3" style="fill:var(--success)"/><text x="372" y="81" text-anchor="middle" style="fill:var(--fg);font-size:13px">20</text><text x="372" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">630</text><rect x="442" y="46" width="66" height="57" rx="3" style="fill:var(--success)"/><text x="475" y="40" text-anchor="middle" style="fill:var(--fg);font-size:13px">70</text><text x="475" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">640</text><rect x="545" y="26" width="66" height="78" rx="3" style="fill:var(--success)"/><text x="578" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">95</text><text x="578" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">650</text></svg><figcaption>Total GEX if price were at each level, $ millions. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1268,7 +1268,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 9. Call Wall</h3>
+          <h3 data-guide="call">Step 9. Call Wall</h3>
           <p class="small">The strike <strong>above</strong> price with the largest positive net GEX. Hedging tends to lean against rallies there.</p>
 
           <h4>Example</h4>
@@ -1283,7 +1283,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 10. Put Wall</h3>
+          <h3 data-guide="put">Step 10. Put Wall</h3>
           <p class="small">The strike <strong>below</strong> price with the most negative net GEX. A key downside level, but not a floor.</p>
 
           <h4>Example</h4>
@@ -1304,7 +1304,7 @@
 
         <div class="card">
           <div class="between">
-            <h3>Interactive GEX Price-Ladder Simulator</h3>
+            <h3 data-guide="m21">Interactive GEX Price-Ladder Simulator</h3>
             <span id="gexBadge" class="badge ok">+GEX · Mean-Revert</span>
           </div>
           <label class="field" style="margin-top:8px;">
@@ -1330,7 +1330,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
-          <h3>Step 11. Vanna Exposure</h3>
+          <h3 data-guide="m22">Step 11. Vanna Exposure</h3>
           <p class="small">How much dealers may need to trade when <strong>IV changes</strong>, even if price is flat.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Hedge buying as IV falls, thousands of shares"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="38" y="158" width="99" height="44" rx="3" style="fill:var(--success)"/><text x="88" y="152" text-anchor="middle" style="fill:var(--fg);font-size:13px">25k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −1</text><rect x="193" y="114" width="99" height="88" rx="3" style="fill:var(--success)"/><text x="242" y="108" text-anchor="middle" style="fill:var(--fg);font-size:13px">50k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −2</text><rect x="348" y="70" width="99" height="132" rx="3" style="fill:var(--success)"/><text x="398" y="64" text-anchor="middle" style="fill:var(--fg);font-size:13px">75k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −3</text><rect x="503" y="26" width="99" height="176" rx="3" style="fill:var(--success)"/><text x="552" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">100k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">IV −4</text></svg><figcaption>Hedge buying as IV falls, thousands of shares. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1346,7 +1346,7 @@
         </div>
 
         <div class="card opt-step">
-          <h3>Step 12. Gamma Squeeze</h3>
+          <h3 data-guide="squeeze">Step 12. Gamma Squeeze</h3>
           <p class="small">Dealers who are short calls must buy as price rises. That buying pushes price higher, which forces more buying.</p>
           <figure class="chart-box"><svg class="mini-chart" viewBox="0 0 640 246" role="img" aria-label="Dealer hedge as call delta rises, thousands of shares"><line x1="10" x2="630" y1="202" y2="202" style="stroke:var(--muted)"/><rect x="38" y="127" width="99" height="75" rx="3" style="fill:var(--success)"/><text x="88" y="121" text-anchor="middle" style="fill:var(--fg);font-size:13px">300k</text><text x="88" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.30</text><rect x="193" y="101" width="99" height="101" rx="3" style="fill:var(--success)"/><text x="242" y="95" text-anchor="middle" style="fill:var(--fg);font-size:13px">400k</text><text x="242" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.40</text><rect x="348" y="64" width="99" height="138" rx="3" style="fill:var(--success)"/><text x="398" y="58" text-anchor="middle" style="fill:var(--fg);font-size:13px">550k</text><text x="398" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.55</text><rect x="503" y="26" width="99" height="176" rx="3" style="fill:var(--success)"/><text x="552" y="20" text-anchor="middle" style="fill:var(--fg);font-size:13px">700k</text><text x="552" y="242" text-anchor="middle" style="fill:var(--muted);font-size:13px">Δ 0.70</text></svg><figcaption>Dealer hedge as call delta rises, thousands of shares. Illustrative numbers, not live data</figcaption></figure>
           <h4>Example</h4>
@@ -1374,7 +1374,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>Step 13. Put It Together Before 9:30</h3>
+          <h3 data-guide="m23">Step 13. Put It Together Before 9:30</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Check</th><th>Question</th><th>Decision</th></tr></thead>
@@ -1391,7 +1391,7 @@
         </div>
 
         <div class="card">
-          <h3>Reference: Complete Options Greeks Hierarchy (Ordered 1st → 2nd → 3rd Order!)</h3>
+          <h3 data-guide="greeks">Reference: Complete Options Greeks Hierarchy (Ordered 1st → 2nd → 3rd Order!)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Order</th><th>Greek</th><th>Plain-English Meaning + Simple Example</th><th>Effect on NQ & How to Use</th></tr></thead>
@@ -1414,7 +1414,7 @@
         </div>
 
         <div class="card">
-          <h3>NDX / QQQ → NQ Futures Basis Converter</h3>
+          <h3 data-guide="m23">NDX / QQQ → NQ Futures Basis Converter</h3>
           <div class="grid g-4 small">
             <label class="field"><span>NQ Price Now</span><input id="convNq" type="number" value="21550"/></label>
             <label class="field"><span>NDX (or QQQ) Spot</span><input id="convSpot" type="number" value="21420"/></label>
@@ -1455,7 +1455,7 @@
         </figure>
 
         <div class="card">
-          <h3>POC, VAH and VAL Explained Properly</h3>
+          <h3 data-guide="m24">POC, VAH and VAL Explained Properly</h3>
           <p class="small muted"><strong>Simple:</strong> <strong>POC</strong> is the price where the most trading happened, the highest-volume price, not necessarily fair value. The <strong>Value Area</strong> is the zone holding about 70% of the trading. <strong>VAH</strong> is its top, <strong>VAL</strong> its bottom. Above VAH is above the prior value range and below VAL is below it, until the market accepts the new price.</p>
           <p class="small muted"><strong>Worked example</strong> (made-up volume, in thousands). Total is 90, so 70% is 63.</p>
           <div class="table-wrap">
@@ -1487,12 +1487,12 @@
         </div>
 
         <div class="card">
-          <h3>VWAP: Volume-Weighted Average Price</h3>
+          <h3 data-guide="vwap">VWAP: Volume-Weighted Average Price</h3>
           <p class="small muted"><strong>VWAP</strong> is the average price of the session weighted by volume. Above a rising VWAP, buyers are in control; below a falling one, sellers are. A flat VWAP crossed again and again means balance. Use it with POC and value edges, not on its own.</p>
         </div>
 
         <div class="card">
-          <h3>Interactive Volume Profile Shapes (D, P, b & Double Distribution)</h3>
+          <h3 data-guide="shape">Interactive Volume Profile Shapes (D, P, b & Double Distribution)</h3>
           <div class="pills" id="vpBtns">
             <button class="btn" data-vp="d" aria-pressed="true">D-Shape (Balanced)</button>
             <button class="btn" data-vp="p" aria-pressed="false">P-Shape (Short Covering)</button>
@@ -1518,7 +1518,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>Market Profile (TPO): Read the Auction by Time</h3>
+          <h3 data-guide="tpo">Market Profile (TPO): Read the Auction by Time</h3>
           <p class="small muted">Each 30-minute period gets a letter (A = 9:30–10:00, B = 10:00–10:30, …). A letter printed at a price is one <strong>TPO</strong> (Time Price Opportunity). Volume Profile shows <em>how much</em> traded at a price; TPO shows <em>how long</em> price stayed there.</p>
           <div class="table-wrap">
             <table>
@@ -1537,7 +1537,7 @@
         </div>
 
         <div class="card">
-          <h3>Day Types (provisional until the session develops)</h3>
+          <h3 data-guide="m25">Day Types (provisional until the session develops)</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Day type</th><th>Clue</th><th>Approach</th></tr></thead>
@@ -1552,7 +1552,7 @@
         </div>
 
         <div class="card">
-          <h3>The 4 AMT Opening Types at 9:30 AM ET</h3>
+          <h3 data-guide="opening">The 4 AMT Opening Types at 9:30 AM ET</h3>
           <div class="pills" id="openBtns">
             <button class="btn" data-opening-type="od" aria-pressed="true">1. Open-Drive</button>
             <button class="btn" data-opening-type="otd" aria-pressed="false">2. Open-Test-Drive</button>
@@ -1575,7 +1575,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>Orderflow Basics: Delta, Footprint & DOM</h3>
+          <h3 data-guide="a-footprint">Orderflow Basics: Delta, Footprint & DOM</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Signal</th><th>What you see</th><th>What it suggests</th></tr></thead>
@@ -1595,7 +1595,7 @@
 
         <details class="deep"><summary>Phase 4 practice · Revisit after Chapters 62–72</summary>
         <div class="card">
-          <h3>9:30 ET NQ Playbook (TPO + CVD Confluence)</h3>
+          <h3 data-guide="m26">9:30 ET NQ Playbook (TPO + CVD Confluence)</h3>
           <p class="small muted"><strong>Before the bell:</strong> mark prior day VAH / POC / VAL, overnight high and low, prior poor highs/lows and single prints. <strong>9:30–9:35:</strong> watch, name the open type, note where price opened versus prior value.</p>
           <div class="table-wrap">
             <table>
@@ -1616,7 +1616,7 @@
         <details class="deep"><summary>Phase 5 practice · Revisit after dealer positioning</summary>
         <p class="small muted">These are hypothetical associations. A public options chain cannot establish the sign of a dealer book. Record competing explanations before using the scenarios.</p>
         <div class="card">
-          <h3>Reading Map: AMT/VP ↔ CVD ↔ DEX/GEX</h3>
+          <h3 data-guide="map">Reading Map: AMT/VP ↔ CVD ↔ DEX/GEX</h3>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Market Reality</th><th>AMT / Volume Profile</th><th>CVD Signal</th><th>GEX Context</th></tr></thead>
@@ -1632,7 +1632,7 @@
         </div>
 
         <div class="card">
-          <h3>9:30 ET · Test a positioning hypothesis</h3>
+          <h3 data-guide="s-confirm">9:30 ET · Test a positioning hypothesis</h3>
           <div class="grid g-4 small" style="margin-bottom:10px;">
             <label class="field"><span>GEX Regime</span><select id="sgGex"><option value="pos">Estimated positive GEX</option><option value="neg">Estimated negative GEX</option></select></label>
             <label class="field"><span>Location</span><select id="sgLoc"><option value="edge">VAH/VAL or Wall</option><option value="poc">Middle / POC Chop</option><option value="break">Breaking VA + IB</option></select></label>
@@ -1669,7 +1669,7 @@
 
         <div class="grid g-2">
           <div class="card">
-            <h3>Daily Routine (ET / IST Winter & Summer)</h3>
+            <h3 data-guide="m27">Daily Routine (ET / IST Winter & Summer)</h3>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>ET</th><th>IST Winter (Summer)</th><th>Task</th></tr></thead>
@@ -1686,7 +1686,7 @@
             </div>
           </div>
           <div class="card">
-            <h3>Weekly Macro Routine & 10 Missing Traps</h3>
+            <h3 data-guide="calendar">Weekly Macro Routine & 10 Missing Traps</h3>
             <ul class="clean small">
               <li><strong>Sunday:</strong> Circle CPI/PCE/NFP/FOMC/10Y/30Y auctions + Big Tech earnings (<code>NVDA/AAPL/MSFT/AMZN/META/GOOGL</code>). Check weekly COT.</li>
               <li><strong>Thu 4:30 PM ET:</strong> Fed H.4.1 balance sheet & net liquidity update.</li>
@@ -1697,13 +1697,13 @@
         </div>
 
         <div class="card">
-          <div class="between"><h3>Daily Pre-Market Checklist (Auto-Saved!)</h3><div style="display:flex;gap:8px;align-items:center;"><span id="chkScore" class="badge">0 / 10</span><button id="chkReset" class="btn">Reset</button></div></div>
+          <div class="between"><h3 data-guide="m27">Daily Pre-Market Checklist (Auto-Saved!)</h3><div style="display:flex;gap:8px;align-items:center;"><span id="chkScore" class="badge">0 / 10</span><button id="chkReset" class="btn">Reset</button></div></div>
           <div id="chkList" class="grid g-2" style="margin-top:10px;"></div>
         </div>
 
         <div class="grid g-2">
           <div class="card">
-            <h3>Honest Tech Stack (Start Cheap!)</h3>
+            <h3 data-guide="feeds">Honest Tech Stack (Start Cheap!)</h3>
             <ul class="clean small">
               <li><strong>FREE Tier:</strong> ForexFactory, TradingView (<code>US02Y</code>, <code>US10Y</code>, <code>DXY</code>, <code>USDJPY</code>, <code>VIX</code>, <code>VXN</code>, <code>MOVE</code>), FRED H.4.1, CME FedWatch, FinancialJuice.</li>
               <li><strong>Orderflow:</strong> Sierra Chart / Quantower / ATAS + Rithmic/Tradovate (add CME Level 2 MBO later!).</li>
@@ -1711,7 +1711,7 @@
             </ul>
           </div>
           <div class="card">
-            <h3>Top Study Books & Journal Line</h3>
+            <h3 data-guide="study">Top Study Books & Journal Line</h3>
             <ul class="clean small">
               <li><em>Markets in Profile</em> — James Dalton (AMT bible)</li>
               <li><em>How the Economic Machine Works</em> — Ray Dalio (free 30-min YouTube!)</li>
@@ -1734,7 +1734,7 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <div class="between"><h3>Prop Firm Risk & MNQ / NQ Sizer</h3><span class="badge pri">MNQ $2/pt · NQ $20/pt</span></div>
+          <div class="between"><h3 data-guide="m28">Prop Firm Risk & MNQ / NQ Sizer</h3><span class="badge pri">MNQ $2/pt · NQ $20/pt</span></div>
           <div class="grid g-5 small" style="margin:10px 0;">
             <label class="field"><span>Account Tier</span><select id="pfTier"><option value="2000">$50k ($2k DD)</option><option value="3000" selected>$100k ($3k DD)</option><option value="4500">$150k ($4.5k DD)</option></select></label>
             <label class="field"><span>Daily Loss Limit ($)</span><input id="pfDll" type="number" value="1000" step="100"/></label>
@@ -1780,14 +1780,14 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <h3>Interactive Decoder (All 7 Uploaded Terminal Pages)</h3>
+          <h3 data-guide="m29">Interactive Decoder (All 7 Uploaded Terminal Pages)</h3>
           <div id="shotBtns" class="pills"></div>
           <div id="shotDetail" class="subcard"></div>
         </div>
 
         <div class="card">
           <div class="between">
-            <div><h3>Final Mastery Quiz (22 Scenarios)</h3><p class="xs muted">Goal: <strong>18 / 22+</strong> before risking live prop evaluation capital!</p></div>
+            <div><h3 data-guide="review">Final Mastery Quiz (22 Scenarios)</h3><p class="xs muted">Goal: <strong>18 / 22+</strong> before risking live prop evaluation capital!</p></div>
             <div style="display:flex;gap:8px;align-items:center;"><span id="quizScore" class="badge pri">Score: 0 / 22</span><span id="quizBest" class="badge ok">Best: 0 / 22</span><button id="quizReset" class="btn">Restart</button></div>
           </div>
           <div id="quizBox" class="grid g-2" style="margin-top:12px;"></div>
@@ -1816,9 +1816,6 @@
 </div>
 
 <!-- Lightbox Zoom -->
-<div id="helpModal" class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
-  <div class="help-box"><button id="helpClose" class="help-close" aria-label="Close">×</button><h4 id="helpTitle"></h4><div id="helpBody"></div></div>
-</div>
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed diagram"><img id="lightboxImg" src="" alt="Trading diagram" /></div>
 <script src="content.js?v=audit8"></script>
 <script src="lessons/_kit.js"></script>
@@ -1842,6 +1839,7 @@
   <script src="phase3-calcs.js?v=sync3"></script>
   <script src="phase3-lab.js?v=sync3"></script>
   <script src="phase3-learning.js?v=sync3"></script>
+  <script src="guide-content.js"></script>
   <script src="usage-guides.js?v=sync3"></script>
   <script src="lessons/_pictures.js?v=1"></script>
 </body>

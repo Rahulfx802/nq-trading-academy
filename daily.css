@@ -50,7 +50,7 @@
 @media(max-width:650px){.dailygrid .strip:last-child .dayfields,.checks{grid-template-columns:1fr}.dayfields,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#page-daily .card{padding:12px}.dayTable table{min-width:890px}}
 @media print{
  @page{size:A4 portrait;margin:8mm}
- body:has(#page-daily.active) :is(.sidebar,.topbar,.tabbar,footer,.daily-screen,.overlay,.help-modal,.lightbox,.page:not(#page-daily),#sync-status){display:none!important}
+ body:has(#page-daily.active) :is(.sidebar,.topbar,.tabbar,footer,.daily-screen,.overlay,.usage-panel,.lightbox,.page:not(#page-daily),#sync-status){display:none!important}
  body:has(#page-daily.active),body:has(#page-daily.active) :is(.app,.main-area,#main,#page-daily){display:block!important;margin:0!important;padding:0!important;min-height:0!important;max-width:none!important;width:100%!important;background:white!important;color:black!important;animation:none!important}
  #page-daily.active #printDay{display:block;font:8.5pt/1.24 sans-serif;color:black;overflow-wrap:anywhere}
  #page-daily #printDay h2{font-size:14pt}

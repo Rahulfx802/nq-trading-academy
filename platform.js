@@ -180,17 +180,6 @@
       card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
   }
 
-  // help button on each new lesson (the original lessons have their own)
-  window.NEW_LESSONS.forEach(l => {
-    const h = $('#page-' + l.id + ' h2');
-    h.insertAdjacentHTML('beforeend', '<button type="button" class="help-btn" title="How to use" aria-label="How to use this concept">📄</button>');
-    h.lastElementChild.onclick = () => {
-      $('#helpTitle').textContent = 'How to use: ' + l.title;
-      $('#helpBody').innerHTML = '<p>' + esc(l.use) + '</p><p><strong>Watch out:</strong> ' + esc(l.fails) + '</p>';
-      $('#helpTitle').closest('.help-modal').classList.add('open');
-    };
-  });
-
   // ---------- static pages ----------
   $('#conceptList').innerHTML = CURRICULUM.map(phase => card('Phase '+phase.n+' · '+phase.title,
     phase.ids.map(id => {

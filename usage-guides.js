@@ -1,52 +1,32 @@
-/* Independent, non-destructive study guides. No storage or lesson progress changes. */
+// The same collapsed reference is used by lessons, concept headings and tool cards.
 (() => {
   'use strict';
-  const labels = ['When to use it', 'What to look at', 'How to read / interpret', 'Practice example'];
-
-  const page = {
-    lessons: ['Start here for a structured study session.', 'Phase 0 and six study phases, 88 linked chapters and a case study at the end of each phase.', 'Study in sequence, explain the concept without notes, then attempt the quiz. Mark complete only when you can explain it.', 'Read the bond-yield lesson before studying curve inversion.'],
-    calculators: ['While working through numerical examples or testing assumptions.', 'Units, editable inputs, result, formula and limitations.', 'Change one input at a time; compare the result against manual arithmetic. Defaults are examples, not live market inputs.', 'Try a 25-point stop in both NQ and MNQ and compare dollar exposure.'],
-    quizzes: ['After completing a lesson, then again during revision.', 'Question type, explanations, best scores and weaknesses.', 'Answer before looking at the explanation; record why an incorrect answer was wrong.', 'Retake a bonds quiz after reviewing the price–yield relationship.'],
-    mylearning: ['At the end of each study session or at the start of a weekly review.', 'Completion, quiz performance, notes, bookmarks, goals and backups.', 'Focus on weak topics, not just completion percentages. Progress is stored on this browser; export a backup periodically.', 'Revisit a low-scoring quiz, then export your progress.'],
-    flashcards: ['For short daily active-recall practice after studying a lesson.', 'Question, due count, category filters and answer reveal.', 'Think of an answer first, then Show answer. Again/Hard schedule earlier review; Good/Easy schedule later. Ratings become available after reveal. Reset review history clears the log only. Reset card clears the mistaken card’s rating; Reset flashcard progress clears all flashcard ratings and history. Undo restores the most recent reset.', 'Try explaining 1 basis point before revealing the answer. Rate honestly, not by guessing.'],
-    visuallab: ['When a graph or mechanism in a lesson is difficult to picture.', 'Sliders, axes, simulated paths and chart legends.', 'Change one variable at a time. Simulated data illustrates mechanics, not current market conditions or guaranteed outcomes.', 'Raise the yield slider and observe what happens to bond price.'],
-    formulas: ['When solving a numerical exercise or checking a calculator.', 'Formula, variable definitions, units, worked example and source.', 'Use matching units and reproduce the worked example before substituting new inputs.', 'Convert 0.25 percentage points into 25 basis points before using a spread formula.']
+  const {topics, formulas} = window.SkewGuides;
+  const labels = ['When to use it', 'What to look at', 'What each state means', 'How to read it and what to do'];
+  const pages = {
+    lessons:'study', concepts:'study', calculators:'tools', quizzes:'review', mylearning:'backup',
+    flashcards:'cards', visuallab:'lab', formulas:'formulas'
   };
   const macro = {
-    'Index futures':['Before US equity sessions and macro events.','NQ and ES prices, daily and selected-period moves.','Compare percentage moves, not point changes; contracts roll and quotes can be delayed.','Compare NQ and ES weekly percentage changes.'],
-    'Rates & funding': ['Before studying Fed decisions, inflation releases or rate-sensitive NQ sessions.', '2Y vs 10Y, curve slope, real 10Y, EFFR and SOFR.', 'Compare 1D and selected-period changes in basis points. Rising yields can reflect growth, inflation or policy repricing; context matters.', 'A move from 4.10% to 4.35% is +25 bp, not +25%.'],
-    'Currencies & volatility': ['Before reviewing a dollar move, volatility shock or major macro event.', 'DXY, EUR/USD, USD/JPY, VIX, VXN and MOVE.', 'Currency pairs have a direction; rising VIX/VXN/MOVE suggests greater implied volatility, not necessarily a down market.', 'USD/JPY falling means yen strengthening against the dollar.'],
-    'Global central banks & yen carry': ['Before central-bank meetings or when cross-market conditions change.', 'Fed target range, actual Japanese call rate, ECB deposit rate and cross-country yields.', 'Compare the dates and definitions; policy targets and actual overnight rates are not identical. Regional yield gaps are context, not a signal.', 'Check whether a wider US–Japan gap came from US yields rising or Japan yields falling.'],
-    'Yen carry unwind monitor': ['When yen appreciation and risk-asset stress happen together.', 'USD/JPY daily and weekly moves, matched-date yield gap and 60-day return correlation.', 'A falling pair means yen strength. Thresholds are illustrative; correlation varies over time and neither measure proves forced liquidation.', 'Compare a falling USD/JPY and a changing NQ correlation with other risk indicators.'],
+    'Index futures':'index', 'Rates & funding':'rates', 'Currencies & volatility':'fx',
+    'Global central banks & yen carry':'m9', 'Yen carry unwind monitor':'m10',
+    'Fed (FOMC)':'m13', 'BOJ (Japan)':'m10', 'ECB (Europe)':'ecb',
+    'China large caps':'e-global', 'Upcoming policy decisions':'calendar'
   };
-  const instruments = {
-    '2s10s':['Yield-curve study','10Y minus 2Y in bp','Negative is inverted; an increasing spread is steepening.','10Y 4.5%, 2Y 4.8% = −30 bp.'],
-    EFFR:['Fed policy monitoring','Published effective overnight rate','An actual transaction-based rate, not the target range.','Compare EFFR with the target range.'],
-    TIPS:['Valuation and inflation study','10Y real yield','Real yields remove market-implied inflation compensation; liquidity matters too.','4.5% nominal minus 2.2% real = 2.3% breakeven.'],
-    SOFR:['Funding-market study','Secured overnight rate','Compare with EFFR; quarter-end spikes can be technical.','A one-day spike need not imply a new policy rate.'],
-    VXN:['Nasdaq volatility study','Nasdaq-100 implied volatility','Compare with VIX and recent range; not realized volatility.','A rise can accompany wider NQ swings.'],
-    MOVE:['Bond-market risk study','Treasury option implied volatility','Higher MOVE reflects greater expected rate volatility, not direction.','Compare a MOVE jump with yield changes.'],
-  };
-  const calcWhen = ['Compare contract sizes for a fixed simulated risk budget.','Check a hypothetical trade’s risk against account equity.','Translate a hypothetical stop distance into price and dollars.','Compare outcomes across different initial risks.','Assess sample expectancy after estimated trading costs.','Compare gross profits with gross losses in a sample.','Explore model sensitivity to risk, win rate and payoff assumptions.','Calculate the percentage gain needed to recover from a drawdown.','Explore S&P 500 implied move assumptions.','Explore Nasdaq implied move assumptions over different horizons.','Measure curve slope and changes in bp.','Study inflation compensation using matched maturities.','Estimate how a rate shift affects a bond’s value.','Check bond price and yield-to-maturity consistency.','Study option sensitivity to spot, time, volatility and rates.','Infer model volatility from an observed option price.','Study illustrative gamma exposure at a given strike.','Explore estimated delta exposure under defined assumptions.','Learn how fair-value basis connects derivatives with their underlying.','Translate ticks, points and contract count into dollars.','Study compounding under hypothetical returns.','Explore path and drawdown uncertainty from hypothetical trade distributions.'];
+  const instruments = {'2s10s':'m7', EFFR:'effr', TIPS:'tips', SOFR:'sofr', VXN:'m17', MOVE:'move'};
   const labs = {
-    1:['Bond lessons','Yield slider, price curve','Increasing yield reduces the present value of fixed payments.','Raise yield by 1 percentage point.'],
-    2:['Discussion of curve inversion','Yields by maturity and spread','A negative 10Y–2Y spread means inversion; it does not time a recession.','Compare normal, flat and inverted curves.'],
-    4:['Options Greeks study','Spot, strike, time, IV and Greeks','Each Greek measures sensitivity to one input, holding others fixed.','Move spot near the strike and observe gamma.'],
-    5:['IV term-structure study','Strike, expiry and color scale','Different IVs can reflect risk premia and demand; the surface is illustrative.','Compare short and long expiry at the same moneyness.'],
-    6:['Dealer exposure study','Strike bars and assumed sign','GEX depends on position assumptions; it is not proof of dealer positioning.','Change exposure assumptions and compare the shape.'],
-    7:['Options smile/skew research','IV against moneyness','A steeper downside skew means higher priced downside IV, not a crash forecast.','Compare ATM IV and an out-of-money put.'],
-    8:['Auction and volume-profile lessons','POC, VAH and VAL','POC is the highest-volume price bin; value area encloses a chosen volume share.','Compare a concentrated and dispersed profile.'],
-    9:['Time-price opportunity study','Periods and value-area structure','TPO counts time at price, not actual traded volume.','Compare the TPO POC with simulated Volume Profile.'],
-    10:['Order-flow study','Price and cumulative delta','Divergence may indicate absorption or differing flows; not confirmation alone.','Observe CVD rising while price is flat.'],
-    11:['Footprint lessons','Bid/ask volumes and imbalance','An imbalance describes aggressive trading, not the next price move.','Compare buying imbalance and the resulting price response.'],
-    12:['Order-book lessons','Resting liquidity and market-order size','Displayed depth can disappear; modeled fills are illustrative.','Increase order size and observe levels consumed.'],
-    13:['Market participation study','A/D, TICK and TRIN','Broad participation may support a move; conflicting measures need context.','Compare a rising index with weak breadth.'],
-    14:['Risk and uncertainty study','Simulated paths, endings and drawdowns','Different sequences can produce very different outcomes; assumptions drive results.','Run the same inputs twice and compare dispersion.']
+    1:'m3', 2:'m7', 4:'greeks', 5:'o-surface', 6:'m21', 7:'rr', 8:'m24',
+    9:'tpo', 10:'m26', 11:'a-footprint', 12:'a-dom', 13:'s-tick', 14:'p-montecarlo'
   };
-  const sections = {
-    'Weak-Topic Identification':['After several quizzes','Low-scoring concepts','Revisit the relevant lesson and test again.','Review the lowest-score topic.'],
-    'Export & Import Learning Data (JSON Backup)':['Before changing browser/device or clearing storage','Exported JSON backup','Keep a private backup; importing may replace current records.','Export after a weekly review.'],
+  const quick = {size:'m28', move:'m18', exp:'p-expectancy', bond:'m3', real:'tips', liq:'e-balance'};
+  const scenarios = {
+    pos:'budget', risk:'risk', sl:'stop', rmult:'rmult', exp:'p-expectancy', pf:'p-pf',
+    ror:'p-ruin', ddrec:'recovery', vix:'vix', yspr:'m7', real:'fisher', dur:'m3',
+    bondpy:'ytm', greeks:'greeks', iv:'m19', gex:'gex', dex:'dex', basis:'m23',
+    tick:'f-family', comp:'compound', mc:'p-montecarlo', auction:'m8', range:'range',
+    kelly:'kelly', optimal:'optimal', tail:'tail', impact:'impact'
   };
+  const sections = {'Weak-Topic Identification':'review','Export & Import Learning Data (JSON Backup)':'backup'};
 
   // One reusable guide panel, outside every card. The selected macro group's
   // panel sits below the whole grid; other guides use a non-layout popover.
@@ -62,6 +42,14 @@
   const close=document.createElement('button');close.type='button';close.className='usage-panel-close';close.textContent='Close';
   head.append(title,close);
   const list=document.createElement('dl');panel.append(head,list);
+  const takeaway=document.createElement('p');
+  takeaway.className='usage-takeaway';
+  const caution=document.createElement('strong');
+  caution.textContent='Watch out: ';
+  const warning=document.createElement('span');
+  takeaway.append(caution,warning);
+  panel.append(takeaway);
+  panel.tabIndex=-1;
   document.body.append(panel);
   const heading=el=>el.querySelector('h2,h3,h4')?.textContent.trim()||'';
 
@@ -84,7 +72,8 @@
       const w=panel.offsetWidth,h=panel.offsetHeight;
       const x=Math.max(12,Math.min(r.right-w,window.innerWidth-w-12));
       const below=r.bottom+8, above=r.top-h-8;
-      const y=below+h<=window.innerHeight-12?below:above>=12?above:Math.max(12,window.innerHeight-h-12);
+      const y=below>=12 && below+h<=window.innerHeight-12 ? below :
+        above>=12 && above+h<=window.innerHeight-12 ? above : Math.max(12,(window.innerHeight-h)/2);
       panel.style.left=x+'px';panel.style.top=y+'px';
     }
   }
@@ -99,10 +88,19 @@
   function show(entry,reveal=true){
     if(active&&active!==entry.key)entries.get(active)?.button.setAttribute('aria-expanded','false');
     active=entry.key;entry.button.setAttribute('aria-expanded','true');
-    title.textContent=entry.title+' — Guide';
+    title.textContent=entry.title;
+    warning.textContent=entry.warning;
     list.replaceChildren();
-    entry.data.forEach((v,i)=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=labels[i];dd.textContent=v;list.append(dt,dd);});
-    panel.hidden=false;place(entry,reveal);
+    labels.forEach((label,i)=>{
+      const dt=document.createElement('dt'),dd=document.createElement('dd');
+      dt.textContent=label;
+      dd.textContent=entry.data[i];
+      list.append(dt,dd);
+    });
+    panel.hidden=false;
+    if(reveal)panel.scrollTop=0;
+    place(entry,reveal);
+    if(reveal)panel.focus({preventScroll:true});
   }
   close.addEventListener('click',()=>dismiss(true));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){e.preventDefault();dismiss(true);}});
@@ -117,50 +115,120 @@
   }
   window.addEventListener('resize',reposition);
   window.addEventListener('scroll',reposition,true);
+  document.addEventListener('focusin',e=>{
+    if(active && !panel.contains(e.target) && !e.target.closest('.usage-trigger') &&
+       panel.classList.contains('usage-panel-float'))dismiss();
+  });
 
-  function make(target,data,key,titleOverride){
-    if(!target||!data)return;
-    const previous=entries.get(key);
-    if(previous?.button.isConnected&&previous.target===target)return;
-    const button=document.createElement('button');button.type='button';button.className='usage-trigger';
-    const label=titleOverride||heading(target)||key;
-    button.title='Open guide: '+label;button.setAttribute('aria-label','Guide: '+label);
-    button.setAttribute('aria-controls',panel.id);button.setAttribute('aria-expanded','false');
-    target.classList.add('usage-anchor');target.append(button);
-    const entry={key,target,button,data,title:label};
+  function make(target,topic,key,titleOverride){
+    const data=topics[topic];
+    if(!target || !data || entries.get(key)?.target===target)return;
+    const label=titleOverride || heading(target);
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='usage-trigger';
+    button.dataset.topic=topic;
+    button.title='How to use this';
+    button.setAttribute('aria-label','How to use this — '+label);
+    button.setAttribute('aria-controls',panel.id);
+    button.setAttribute('aria-expanded','false');
+    target.classList.add('usage-anchor');
+    target.append(button);
+    const entry={key,target,button,data,title:label,warning:data[4] || LAB.byId[topic].fails};
     entries.set(key,entry);
-    button.addEventListener('click',()=>{if(active===key&&!panel.hidden)dismiss();else show(entry);});
+    button.addEventListener('click',()=>{
+      if(active===key&&!panel.hidden)dismiss();
+      else show(entry);
+    });
   }
-  function enhance(){
-    for(const [id,data] of Object.entries(page)){
-      const el=document.getElementById('page-'+id);
-      if(el)make(el.querySelector(':scope > .page-header')||el,data,'page:'+id);
+
+  for(const [id,topic] of Object.entries(pages)){
+    make(document.querySelector('#page-'+id+' > .page-header'),topic,'page:'+id);
+  }
+  for(const {id,title} of NQ.MODS){
+    make(document.querySelector('#page-'+id+' > .page-header'),id,'lesson:'+id,title);
+  }
+  document.querySelectorAll('h3[data-guide]').forEach(h=>{
+    const name=h.textContent.trim();
+    make(h,h.dataset.guide,'heading:'+name,name);
+  });
+  document.querySelectorAll('#conceptList .concept').forEach(el=>{
+    const link=el.querySelector('strong [data-open]');
+    make(el,link.dataset.open,'concept:'+link.dataset.open,link.textContent);
+  });
+  for(const [prefix,tools] of [['c-',quick],['p3c-',scenarios]]){
+    for(const [key,topic] of Object.entries(tools)){
+      const id=prefix+key;
+      make(document.getElementById(id),topic,'calc:'+id);
     }
-    const monitor=document.querySelector('.macro-header > div:first-child');
-    if(monitor)make(monitor,['At the start of your market-study session and before macro releases.','Current prices, observation dates, 1D change, selected 1W/1M/3M/1Y change and historical ranges.','Compare the same horizon across related series. A 30-second check reads the latest published snapshot; it does not make daily or delayed data live.','Select 1W and compare 2Y yields, DXY and VXN.'],'monitor');
-    document.querySelectorAll('.macro-section,.macro-global').forEach(el=>{const h=heading(el);make(el,macro[h],'group:'+h,h);});
-    document.querySelectorAll('.macro-policy-card').forEach(el=>{const h=heading(el);make(el,macro[h],'policy:'+h,h);});
+  }
+  // Secondary lesson modules and interactive examples can cover a topic
+  // different from their enclosing chapter (e.g. Greeks inside parity).
+  const extras = {m2:['convexity'], m6:['ytm'], 's-depth':['s-auctions'],
+    'o-parity':['tree','greeks','o-ivrank','rr']};
+  for(const [id,keys] of Object.entries(extras)){
+    const modules=document.querySelectorAll('#page-'+id+' .modules .module');
+    keys.forEach((topic,i)=>make(modules[i+1],topic,'module:'+id+':'+topic));
+  }
+  const demos = {
+    margin:'leverage', fair:'basisrate', book:'f-liquidity', fedwatch:'odds',
+    macro:'multiple', internals:'s-confirm', trin:'s-tick', parity:'o-parity', bs:'o-bs',
+    ivrank:'o-ivrank', devpoc:'a-developing', avwap:'a-avwap', footprint:'a-footprint',
+    stats:'stats', ruin:'p-ruin', monte:'p-montecarlo'
+  };
+  document.querySelectorAll('.demo[data-demo]').forEach(el=>{
+    make(el,demos[el.dataset.demo],'demo:'+el.closest('.page').id+':'+el.dataset.demo);
+  });
+  make(document.querySelector('#eventWorksheet'),'zscore','event');
+  const worksheet=['rates','fx','basisrate','m21','map','m28','m27'];
+  document.querySelectorAll('#page-daily .dailygrid .strip').forEach((el,i)=>{
+    make(el,worksheet[i],'worksheet:'+i,heading(el).replace(/^\d+/, '').trim());
+  });
+  make(document.querySelector('.macro-header > div:first-child'),'monitor','monitor');
+  document.querySelectorAll('.p3-lab-card').forEach(el=>make(el,labs[el.dataset.demo],'lab:'+el.dataset.demo));
+
+  // Only observe grids that replace their children. Keep a selected guide on
+  // refresh when its original topic is still present, even after a reorder.
+  function enhance(){
+    document.querySelectorAll('#roadmapGrid .road-card').forEach(el=>{
+      const id=el.querySelector('.chapter-open').dataset.open;
+      make(el,id,'road:'+id,el.querySelector('strong').textContent);
+    });
+    document.querySelectorAll('#p3FormGrid .p3-formula-card').forEach(el=>{
+      const name=heading(el);
+      make(el,formulas[name],'formula:'+name,name);
+    });
+    document.querySelectorAll('.macro-section,.macro-global,.macro-policy-card').forEach(el=>{
+      const h=heading(el);
+      make(el,macro[h],'macro:'+h,h);
+    });
     document.querySelectorAll('.macro-card:not(.macro-stock-card)').forEach(el=>{
       const code=el.querySelector('.macro-card-code')?.textContent;
       make(el,instruments[code],'instrument:'+code);
     });
-    document.querySelectorAll('.p3-calc').forEach(el=>{const d=el.querySelector('.p3-calc-meta');const n=Number(el.dataset.tool);if(!d||!calcWhen[n-1]||d.querySelector('.usage-when'))return;const p=document.createElement('p');p.className='usage-when';const b=document.createElement('strong');b.textContent='When to use: ';p.append(b,calcWhen[n-1]);d.querySelector('summary').textContent='How to use · Formula, example & limitations';d.querySelector('summary').after(p);});
-    document.querySelectorAll('.p3-lab-card').forEach(el=>{const n=Number(el.dataset.demo);make(el,labs[n],'lab:'+n);});
-    document.querySelectorAll('#learnBody .card,#p3LearningWrap .card').forEach(el=>{const h=heading(el);make(el,sections[h],'learning:'+h);});
-    // Reactive renders may replace the selected card and its parent grid.
-    // Reattach only the same open guide; never open sibling/duplicate guides.
+    document.querySelectorAll('#learnBody .card,#p3LearningWrap .card').forEach(el=>{
+      const h=heading(el);
+      make(el,sections[h],'learning:'+h,h);
+    });
     if(active){
       const entry=entries.get(active);
-      if(!entry?.button.isConnected)dismiss();
-      else if(!panel.isConnected||entry.button.getAttribute('aria-expanded')!=='true')show(entry,false);
-      else if(panel.classList.contains('usage-panel-float'))reposition();
+      if(!entry?.button.isConnected || entry.target.hidden)dismiss();
+      else if(!panel.isConnected || entry.button.getAttribute('aria-expanded')!=='true')show(entry,false);
+      else reposition();
     }
     for(const [key,entry] of entries)if(!entry.button.isConnected)entries.delete(key);
   }
-  const queue=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;enhance();});};
+  const queue=()=>{
+    if(queued)return;
+    queued=true;
+    requestAnimationFrame(()=>{queued=false;enhance();});
+  };
   enhance();
-  ['macroCards','dash','learnBody','page-mylearning','p3FlashBody','p3LabBody','p3FormBody','page-quizzes','page-calculators'].forEach(id=>{
-    const el=document.getElementById(id);if(el)new MutationObserver(queue).observe(el,{childList:true,subtree:true});
-  });
-  document.addEventListener('DOMContentLoaded',queue,{once:true});
+  const observer=new MutationObserver(queue);
+  for(const id of ['macroCards','roadmapGrid','page-mylearning','p3FormGrid']){
+    const el=document.getElementById(id);
+    if(el)observer.observe(el,{childList:true,subtree:true});
+  }
+  const grid=document.getElementById('p3CalcGrid');
+  if(grid)observer.observe(grid,{attributes:true,attributeFilter:['hidden'],subtree:true});
 })();
