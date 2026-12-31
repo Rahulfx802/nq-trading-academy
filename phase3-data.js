@@ -1,4 +1,4 @@
-/* NQ GDP Lab — Phase 3 Data: Flashcards, Formula Library & Comprehensive Quiz Bank.
+/* Skew — Phase 3 Data: Flashcards, Formula Library & Comprehensive Quiz Bank.
    Educational data only. No ICT / Smart Money Concepts. */
 window.P3_DATA = (() => {
   const FLASHCARDS = [

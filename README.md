@@ -1,4 +1,4 @@
-# NQ GDP Lab & Trading Academy
+# Skew
 
 Free, responsive, multi-theme (**Violet · Obsidian · Synex · Light**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
 
@@ -22,7 +22,7 @@ Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen 
 - **11. Screenshots Decoded & 22-Q Quiz** — All 7 uploaded terminal pages decoded + 22-scenario final quiz.
 
 ## Disclaimer
-Educational content only — not financial advice. Always respect prop-firm rules and manage risk carefully.
+Educational material only — not financial advice. Always respect prop-firm rules and manage risk carefully.
 
 ## Files
 

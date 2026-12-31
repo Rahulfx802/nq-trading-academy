@@ -1,0 +1,9 @@
+{
+  "name": "Skew",
+  "short_name": "Skew",
+  "description": "Study Nasdaq futures with Skew. Explore macro data, bonds, volatility, options and order flow through guided lessons, calculators and quizzes.",
+  "theme_color": "#050a14",
+  "icons": [
+    { "src": "skew.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

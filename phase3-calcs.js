@@ -1,4 +1,4 @@
-/* NQ GDP Lab — Phase 3: 22 Professional Trading Calculators
+/* Skew — Phase 3: 22 Professional Trading Calculators
    Pure client-side maths, zero external APIs. Every calculator includes
    inputs, units, formula, explanation, worked example, limitations, and Reset. */
 (() => {

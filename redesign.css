@@ -128,10 +128,11 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 
 /* phones and tablets */
 .tabbar { display: none; }
-.menu-btn { display: none; }
+.menu-btn, .mobile-brand { display: none; }
 @media (max-width: 960px) {
   .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
   .collapse-btn { display: none; }
+  .mobile-brand { display: inline; font-size: 16px; letter-spacing: -0.02em; }
   .topbar { padding: 8px 12px; }
   .sidebar { visibility: hidden; transition: transform .22s, visibility .22s; }
   .sidebar.open { visibility: visible; }
@@ -145,6 +146,11 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
   .study-grid { grid-template-columns: 1fr; }
   .site-footer { padding-bottom: 96px; }
   .search input, .calc input, .field input { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .topbar { gap: 6px; }
+  .topbar .search input { padding-inline: 6px; }
+  .topbar .search input::placeholder { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

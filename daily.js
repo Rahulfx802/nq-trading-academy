@@ -49,7 +49,7 @@ const routine='0–1 min · Verify events and contract. 1–2 · Read rates and 
 const profile=JSON.parse(document.getElementById('academy-state')?.textContent||'{}').email||'local';
 const etDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
 page.innerHTML=`<div class="daily-screen">
- <div class="dayhead"><div><span class="eyebrow">NQ · SESSION WORKSHEET</span><h2>Daily Macro + NQ Dashboard</h2></div>
+ <div class="dayhead"><div><span class="eyebrow">Skew · NQ · Session worksheet</span><h2>Daily Macro + NQ Dashboard</h2></div>
  <label>New York date <input type="date" id="dayDate" value="${etDate()}"></label>
  <button class="btn" id="loadMarket">Fill blanks from Home</button><button class="btn solid" id="dayPrint">Print one page</button></div>
  <p class="small muted" id="dailyStatus" role="status"></p>
@@ -166,7 +166,7 @@ function printSheet(){
   const e=data.events[i];return [events[e.event]||'Event',e.time||'__:__',units[e.event]||'',e.consensus,e.actual,e.mean,e.sd,e.count,tr.querySelector('.diff').textContent,tr.querySelector('.z').textContent].map(v=>esc(v||'—')).join(' · ');
  });
  const out=$('#printDay');
- out.innerHTML='<h2>Daily Macro + NQ · '+esc(date.value)+' ET</h2><h3>Event · ET · unit · consensus · actual · prior mean · SD · n · surprise · Z</h3><div class="printEvents">'+list.map(l=>'<span>'+l+'</span>').join('')+'</div><div class="printBoxes">'+boxes.join('')+'</div><p>Manual and dated inputs · Check timestamps. Dealer levels are estimates. Risk arithmetic is illustrative. Gaps can exceed planned losses.</p>';
+ out.innerHTML='<h2>Skew — Daily Macro + NQ Dashboard · '+esc(date.value)+' ET</h2><h3>Event · ET · unit · consensus · actual · prior mean · SD · n · surprise · Z</h3><div class="printEvents">'+list.map(l=>'<span>'+l+'</span>').join('')+'</div><div class="printBoxes">'+boxes.join('')+'</div><p>Manual and dated inputs · Check timestamps. Dealer levels are estimates. Risk arithmetic is illustrative. Gaps can exceed planned losses.</p>';
 }
 window.addEventListener('beforeprint',()=>{if(page.classList.contains('active'))printSheet();});
 $('#dayPrint').onclick=()=>{printSheet();window.print();};

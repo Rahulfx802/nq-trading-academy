@@ -1,4 +1,4 @@
-/* NQ GDP Lab — Phase 3: Visual Learning Lab (14 Interactive Visualisations)
+/* Skew — Phase 3: Visual Learning Lab (14 Interactive Visualisations)
    All series are ILLUSTRATIVE / SIMULATED DATA for learning only. */
 (() => {
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

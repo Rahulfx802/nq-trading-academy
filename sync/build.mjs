@@ -16,7 +16,7 @@ function transform(name,changes) {
 }
 transform('index.html',[
   ['src="macro-monitor.js"','src="macro-monitor.js?v=market3"'],
-  ['Progress saved locally.','<span id="sync-status" role="status">Loading account…</span>'],
+  ['Progress saved locally.','<span id="sync-status" role="status">Loading Skew account…</span>'],
   ['Progress saved on this device.','Progress follows your signed-in account.'],
   ['<script src="app.js','<!--ACADEMY_STATE--><script src="/account.js"></script>\n<script src="app.js'],
   [/(src="(?:app|platform|phase3-learning)\.js)[^"]*"/g,'$1?v=account-sync3"']

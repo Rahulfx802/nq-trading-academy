@@ -11,7 +11,7 @@
   }
   function backup(values) {
     const a = document.createElement('a')
-    a.download = 'academy-backup-'+Date.now()+'.json'
+    a.download = 'skew-backup-'+Date.now()+'.json'
     a.href = URL.createObjectURL(new Blob([JSON.stringify({keys:values})],{type:'application/json'}))
     a.click()
     setTimeout(()=>URL.revokeObjectURL(a.href),5000)

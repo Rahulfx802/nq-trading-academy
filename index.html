@@ -3,12 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NQ GDP Lab & Trading Academy — Bonds, Macro, Vol, DEX/GEX, Greeks & AMT</title>
-  <meta name="description" content="Complete step-by-step NQ 9:30 AM ET trading cockpit and academy: commerce basics, bonds, yields, Treasury auctions, MOVE, Fed funds, repo, rate cycles, central banks, yen carry, balance sheet, credit spreads, VIX, VXN, VRP, DEX, GEX, 1st/2nd/3rd order Greeks, AMT, CVD, and prop-firm risk." />
+  <title>Skew — NQ Trading Academy</title>
+  <meta name="description" content="Study Nasdaq futures with Skew. Explore macro data, bonds, volatility, options and order flow through guided lessons, calculators and quizzes." />
+  <meta name="application-name" content="Skew" />
+  <meta name="apple-mobile-web-app-title" content="Skew" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Skew" />
+  <meta property="og:title" content="Skew — NQ Trading Academy" />
+  <meta property="og:description" content="Study Nasdaq futures with Skew. Explore macro data, bonds, volatility, options and order flow through guided lessons, calculators and quizzes." />
+  <link rel="manifest" href="assets/skew.webmanifest" crossorigin="use-credentials" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d16'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23a78bfa'%3ENQ%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="assets/skew.svg" />
   <link rel="stylesheet" href="style.css?v=three11" />
   <link rel="stylesheet" href="redesign.css?v=glass1" />
   <link rel="stylesheet" href="phase3.css?v=sync3" />
@@ -25,8 +32,8 @@
     <div class="sidebar-brand">
       <div class="brand-top">
         <div class="brand-title">
-          <span class="brand-icon">NQ</span>
-          <span>GDP Lab</span>
+          <span class="brand-icon" aria-hidden="true">S</span>
+          <span>Skew</span>
         </div>
         <button id="closeDrawer" class="close-drawer" aria-label="Close menu">×</button>
       </div>
@@ -85,8 +92,9 @@
     <header class="topbar">
       <button id="menuBtn" class="menu-btn" type="button" aria-label="Open menu">☰</button>
       <button id="collapseBtn" class="collapse-btn" type="button" aria-label="Collapse or expand sidebar" aria-controls="sidebar">⇔</button>
+      <strong class="mobile-brand">Skew</strong>
       <div class="search" role="search">
-        <input id="search" type="search" placeholder="Search lessons and concepts  ( / )" autocomplete="off" aria-label="Search lessons and concepts" aria-controls="results" aria-expanded="false" />
+        <input id="search" type="search" placeholder="Search Skew" title="Search Skew lessons and concepts ( / )" autocomplete="off" aria-label="Search Skew lessons and concepts" aria-controls="results" aria-expanded="false" />
         <div id="results" class="results" hidden></div>
       </div>
     </header>
@@ -114,7 +122,7 @@
           <div id="macroCards" class="macro-body"></div>
           <noscript><p class="macro-note">Enable JavaScript to load the market data.</p></noscript>
           <footer class="macro-note">
-            <span id="macroStatus" role="status" aria-live="polite">Loading macro snapshot…</span>
+            <span id="macroStatus" role="status" aria-live="polite">Loading Skew market data…</span>
             <span id="macroFreshness"></span>
             <span>30s auto-check · latest available observations</span>
           </footer>
@@ -1801,7 +1809,7 @@
     </main>
 
     <footer class="site-footer">
-      <div><strong>NQ GDP Lab & Trading Academy</strong> · Left-sidebar multi-theme cockpit (Institutional Dark / Ocean / Daylight / Liquid Glass) · Progress saved locally.</div>
+      <div><strong>Skew</strong> · Progress saved locally.</div>
       <div>Educational material only — not financial advice. Always respect prop-firm rules & risk limits.</div>
     </footer>
   </div>

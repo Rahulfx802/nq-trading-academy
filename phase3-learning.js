@@ -1,4 +1,4 @@
-/* NQ GDP Lab — Phase 3: Personal Learning System, Flashcards (SM-2),
+/* Skew — Phase 3: Personal Learning System, Flashcards (SM-2),
    Formula Library, Enhanced Quizzes, Notes & Export/Import.
    Preserves all existing localStorage keys and features untouched. */
 (() => {
@@ -186,7 +186,7 @@
     // Export JSON
     document.getElementById('p3ExportBtn').onclick = () => {
       const payload = {
-        app: 'NQ GDP Lab', version: '3.0', exportedAt: new Date().toISOString(),
+        app: 'Skew', version: '3.0', exportedAt: new Date().toISOString(),
         keys: {
           nq_cockpit_done_v3: load('nq_cockpit_done_v3', {}),
           nq_lab_bookmarks: load('nq_lab_bookmarks', []),
@@ -202,7 +202,7 @@
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = `nq-gdp-lab-backup-${todayISO()}.json`; a.click();
+      const a = document.createElement('a'); a.href = url; a.download = `skew-backup-${todayISO()}.json`; a.click();
       URL.revokeObjectURL(url);
       document.getElementById('p3IoStatus').textContent = 'Backup downloaded!';
     };

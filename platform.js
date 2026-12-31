@@ -155,8 +155,8 @@
     $('#dash').innerHTML = `
       ${card('Learning statistics', stats)}
       <div class="hero card">
-        <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning</h2>
-        <p>Macro, volatility, options and orderflow for Nasdaq futures, in ${MODS.length} chapters in Phase 0 and six study phases.</p>
+        <div><span class="eyebrow">YOUR LEARNING PATH</span><h2>Continue learning with Skew</h2>
+        <p>Study macro, volatility, options and order flow for Nasdaq futures across ${MODS.length} chapters in seven phases.</p>
         <button type="button" class="btn solid" data-open="${next.id}">Continue · ${next.label} · ${esc(next.title)} →</button></div>
         <div class="ring" style="--p:${pct}" role="img" aria-label="${pct}% complete"><span>${pct}%</span></div>
       </div>
@@ -175,7 +175,7 @@
     }).join('');
 
     $('#learnBody').innerHTML = card('Your statistics', stats) +
-      `<div class="grid g-2">${card('Bookmarks', rows(marks, 'No bookmarks yet.'))}${card('Recently studied', rows(recent, 'Nothing yet.'))}</div>` +
+      `<div class="grid g-2">${card('Bookmarks', rows(marks, 'Your Skew bookmarks will appear here.'))}${card('Recently studied', rows(recent, 'Nothing yet.'))}</div>` +
       card('Completed lessons', rows(MODS.filter(m => isDone(m.id)).map(m => m.id), 'Use the completion checkbox at the end of each lesson.')) +
       card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
   }
@@ -332,7 +332,7 @@
       .sort((a,b)=>score(b)-score(a)||idx(a.id)-idx(b.id))
       .filter(x=>!seen.has(x.id) && seen.add(x.id))
       .slice(0, 8);
-    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}${h.w===3||!h.w?'':' · '+label(h.id)}</small>`, 'result')).join('') || '<p class="small muted">No matches.</p>';
+    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}${h.w===3||!h.w?'':' · '+label(h.id)}</small>`, 'result')).join('') || '<p class="small muted">No matches in Skew.</p>';
     results.hidden = false; input.setAttribute('aria-expanded', 'true');
   }
   input.addEventListener('input', search);
@@ -388,8 +388,11 @@
   $('#tabSearch').onclick = e => { e.stopPropagation(); input.focus(); };
 
   // ---------- page tracking ----------
+  const homeTitle = document.title;
   function onPage(id) {
     const i = idx(id);
+    const pageTitle = MODS[i]?.title || $('.nav-item[aria-current="page"]')?.title;
+    document.title = id === 'home' || !pageTitle ? homeTitle : `Skew — ${pageTitle}`;
     if (i >= 0) {
       recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); save('nq_lab_recent', recent);
       const today = new Date().toLocaleDateString('en-CA');

@@ -21,7 +21,7 @@ export default {
   async scheduled(event,env){await futures(env.DB,true)},
   async fetch(request, env) {
     const email = await identity(request,env).catch(()=>null)
-    if (!email) return new Response('Academy sign-in required. Check Cloudflare Access for this address and sign in again.',{status:403,headers})
+    if (!email) return new Response('Skew sign-in required. Check Cloudflare Access for this address and sign in again.',{status:403,headers})
     const url = new URL(request.url)
     try {
       if(url.pathname==='/api/futures'){
