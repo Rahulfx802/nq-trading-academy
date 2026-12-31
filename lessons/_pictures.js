@@ -56,11 +56,9 @@
     const card = document.createElement('div');
     card.className = 'card picture-example';
     card.innerHTML = `<h3>${title}</h3><svg class="fig" viewBox="0 0 360 ${h}" role="img" aria-label="${title}" style="max-width:520px">${body}</svg><p class="small muted">${note} Made-up prices.</p>`;
-    const before = page.querySelector('.grid-lesson, .step-footer');
-    const table = page.querySelector('table');
-    const anchor = table && table.closest('.card');
+    // its own part of the lesson, right after the short explanation
+    const anchor = page.querySelector(':scope > .glance');
     if (anchor) anchor.after(card);
-    else if (before) before.before(card);
-    else page.append(card);
+    else page.querySelector('.step-footer')?.before(card);
   });
 })();
