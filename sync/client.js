@@ -86,6 +86,7 @@
   } catch {message('Could not read browser backup. Original storage retained.',true)}
   const localKey = k => !state.owner && state.memberId && k.startsWith('nq_explain_v1_') ? state.memberId+'.'+k : k
   window.academyStore={
+    canSave(k,value){return !stopped && JSON.stringify({...data,[k]:value}).length<865000},
     getItem(k){return keys.includes(k)?JSON.stringify(data[k])??null:localStorage.getItem(localKey(k))},
     setItem(k,v){
       if(!keys.includes(k))return localStorage.setItem(localKey(k),v)

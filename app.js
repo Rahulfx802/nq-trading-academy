@@ -39,7 +39,7 @@
   MODS.forEach((m, i) => {
     m.num = window.LAB.byId[m.id].number;
     m.step = window.LAB.byId[m.id].step;
-    m.label = 'Lesson ' + m.step + ' · Ref Ch ' + m.num;
+    m.label = 'Lesson ' + m.step;
     m.lv = window.CURRICULUM.find(c => c.ids.includes(m.id));
     m.short = window.OLD_LABELS[m.id] || window.LAB.byId[m.id].short;
   });
@@ -475,21 +475,21 @@
   ['sgGex', 'sgLoc', 'sgCvd', 'sgVix'].forEach(id => document.getElementById(id).addEventListener('change', grade)); grade();
 
   // ============ M10: PROP SIZER & CHECKLIST ============
-  function updProp() {
-    const dd = +document.getElementById('pfTier').value, dll = +document.getElementById('pfDll').value;
-    const pct = +document.getElementById('pfRiskPct').value, sl = +document.getElementById('pfSlPts').value;
-    const mod = +document.getElementById('pfRegime').value;
-    const valid = ['pfRiskPct','pfSlPts','pfDll'].every(id=>{const el=document.getElementById(id); return el.value!=='' && el.validity.valid;});
-    const risk = valid ? Math.floor(Math.min(dll,dd * (pct / 100) * mod)) : 0;
-    const mnq = risk ? Math.floor(risk / (sl * 2)) : 0, nq = risk ? Math.floor(risk / (sl * 20)) : 0;
-    document.getElementById('pfRiskUsd').textContent = '$' + risk.toLocaleString();
-    document.getElementById('pfRiskSub').textContent = valid ? `Lower of daily room or ${pct}% DD × ${mod}` : "Enter valid amounts";
-    document.getElementById('pfMnq').textContent = mnq + ' MNQ';
-    document.getElementById('pfNq').textContent = nq + ' NQ';
-    document.getElementById('pfNqWarn').textContent = !valid ? "Check the inputs" : nq === 0 ? `One NQ needs $${sl * 20} before costs` : `$${nq * sl * 20} before costs`;
-    document.getElementById('pfLosses').textContent = risk ? `${Math.floor(dd / risk)} / ${Math.floor(dll / risk)}` : "—";
+  const pfKeys=['Tier','Dll','RiskPct','SlPts','Regime','Floor','Open','Fees','Ticks'];
+  function updProp(){
+    const fields=pfKeys.map(k=>document.getElementById('pf'+k));
+    const [dd,daily,pct,stop,mod,left,open,fees,ticks]=fields.map(el=>Number(el.value));
+    const plan={risk:dd*pct*mod/100,daily,floor:Math.min(dd,left),stop,open,fees,ticks};
+    const fit=point=>fields.every(el=>el.value!==''&&el.validity.valid)&&ResearchMath.size({...plan,point});
+    const m=fit(2), n=fit(20);
+    const show=(k,v)=>document.getElementById('pf'+k).textContent=v;
+    show('RiskUsd',m?'$'+m.budget.toFixed(2):'—');
+    show('RiskSub',m?'After daily, floor and open-risk limits':'Check amounts and tick increments');
+    show('Mnq',m?m.quantity+' MNQ':'—'); show('Nq',n?n.quantity+' NQ':'—');
+    show('NqWarn',n?'Per contract incl. costs · $'+m.unit.toFixed(2)+' MNQ / $'+n.unit.toFixed(2)+' NQ':'Invalid inputs');
+    show('Losses',m&&m.budget?[plan.floor,daily].map(x=>Math.floor(Math.max(0,x-open)/m.budget)).join(' / '):'—');
   }
-  ['pfTier', 'pfDll', 'pfRiskPct', 'pfSlPts', 'pfRegime'].forEach(id => document.getElementById(id).addEventListener('input', updProp)); updProp();
+  pfKeys.forEach(k=>document.getElementById('pf'+k).addEventListener('input',updProp));updProp();
 
   const chks = [
     'Check CPI/NFP/PCE/Claims, 10:00 ISM & 1:00 PM ET Treasury auction',

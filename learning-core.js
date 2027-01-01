@@ -35,6 +35,7 @@
       last: right,
       total,
       best: Math.max(right, s.best || 0),
+      bestPct: Math.max(pct, s.bestPct || (s.total ? Math.round(100*(s.best||0)/s.total) : 0)),
       at: now,
       attempts: (s.attempts || 0) + 1,
       history: [...history, [now, pct, confidence]].slice(-24),
@@ -73,7 +74,7 @@
     ['m8', /treasury auction|bid.to.cover/i],
     ['p-execution', /slippage|late entry|chased/i],
   ];
-  function suggest(rows) {
+  function suggest(rows, matches) {
     if (!Array.isArray(rows)) throw Error('Expected a Kairo backup');
     const counts = new Map();
     for (const row of rows) {
@@ -82,14 +83,17 @@
         p.errors,
         row?.mistakes,
         row?.mistake,
-        row?.postTrade,
+        String(row?.postTrade||'').split(/[.,;!\n]/).filter(s=>/mistake|ignored|missed|broke|misread|chased|too (big|large)|overtrad|failed to|breach|wrong|violat|panic|tilt|fomo/i.test(s)&&!/(no |avoided |without |did not |didn't )(tilt|fomo|breach|chase|mistake|panic)/i.test(s)).join(' '),
         p.control === 'Tilted' && 'tilt',
         p.limit === 'No' && 'risk breach',
         p.setupOK === 'No' && 'invalid setup',
         /^(no|false|broken|mostly)$/i.test(row?.follow ?? row?.followed_plan ?? row?.followedPlan) &&
           'plan broken',
       ].join(' ');
-      for (const [id, pattern] of tags) if (pattern.test(words)) counts.set(id, (counts.get(id) || 0) + 1);
+      for (const [id, pattern] of tags) if (pattern.test(words)) {
+        counts.set(id, (counts.get(id) || 0) + 1);
+        if(matches)matches[id]=words.match(pattern)[0];
+      }
     }
     return [...counts].sort((a, b) => b[1] - a[1]);
   }

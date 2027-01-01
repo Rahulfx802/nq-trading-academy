@@ -10,7 +10,7 @@ const sections=[
  ['NQ futures mechanics','4 7 8 6 69','nq NQ price|cash NDX cash|rate Funding %|div Dividend %|days Days to expiry|symbol Contract / roll|oh Overnight high|ol Overnight low|cashopen Cash open / prior close|globex Globex notes','basis Actual basis|fair Fair NQ · ACT/365|gap NQ vs fair'],
  ['Options & dealer estimates','47 48 50 51 52 53 55 56 57 58 59 60','wall GEX walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Expected move · NQ pts|vrp IV − RV · vol pts'],
  ['Volume Profile, VWAP & CVD','42 43 62 63 64 67 68 69 70 71 72','poc POC|vah VAH|val VAL|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
- ['Red-folder playbook & risk','36 37 63 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Remaining floor room $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
+ ['Red-folder playbook & risk','36 37 63 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Floor room after open risk $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
  ['Five-minute routine & journal','73 86 87 88','plan Base case / opposite case|invalid What disproves it?|reaction +5 / +15 min notes|after Post-market · What changed?|review Rule followed / next test|week Weekly event vs normal review','']
 ];
 
@@ -52,9 +52,9 @@ const etDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).
 page.innerHTML=`<div class="daily-screen">
  <div class="dayhead"><div><span class="eyebrow">Skew · NQ · Session worksheet</span><h2>Daily Macro + NQ Dashboard</h2></div>
  <label>New York date <input type="date" id="dayDate" value="${etDate()}"></label>
- <button class="btn" id="loadMarket">Fill blanks from Home</button><button class="btn solid" id="dayPrint">Print one page</button></div>
+ <button class="btn" id="loadMarket">Fill blanks from Market Monitor</button><button class="btn solid" id="dayPrint">Print one page</button></div>
  <p class="small muted" id="dailyStatus" role="status"></p>
- <p class="xs muted">Manual calendar · Choose a release and enter its ET time. Saved in this browser by date. Home imports show observation dates and can be delayed. Check matching times before interpreting spreads. All sizes are hypothetical.</p>
+ <p class="xs muted">Manual calendar · Choose a release and enter its ET time. Saved in this browser by date. Market Monitor imports show observation dates and can be delayed. Check matching times before interpreting spreads. All sizes are hypothetical.</p>
  <section class="card releases" id="eventWorksheet">${header(1,'Event & release calendar')}
  <div class="between"><p class="small muted">Add scheduled releases in ET. Forecast = pre-release consensus. Use the same units for actual. Use earlier surprises only.</p><button class="btn" id="addEvent">+ Release</button></div>
  <div class="dayTable"><table><thead><tr>${['Event','ET','Unit','Forecast','Actual','Prior mean','Prior SD','Prior n','Surprise','Z',''].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div>
@@ -115,9 +115,9 @@ function compute(){
  metric('move',iv!==null&&iv>=0&&n('nq')>0?n('nq')*iv/100/Math.sqrt(252):null);
  metric('vrp',iv!==null&&iv>=0&&ok('rv')&&n('rv')>=0?iv-n('rv'):null);
  const contract=get('contract').value;
- const loss=ok('slip','fees')&&n('stop')>0&&n('slip')>=0&&n('fees')>=0?(n('stop')+n('slip')/4)*Study.points[contract]+n('fees'):null;
- const cap=ok('max','loss','floor','budget')&&['max','loss','floor','budget'].every(k=>n(k)>=0)?Math.max(0,Math.min(n('budget'),n('max')-n('loss'),n('floor'))):null;
- metric('per',loss);metric('size',cap!==null&&loss>0?Math.floor(cap/loss):null);metric('r',n('budget')>0&&ok('pnl')?n('pnl')/n('budget'):null);
+ const cost=ok('slip','fees','stop')?ResearchMath.size({risk:0,point:Study.points[contract],stop:n('stop'),fees:n('fees'),ticks:n('slip')}):null;
+ const plan=cost&&ok('max','loss','floor','budget')&&n('loss')>=0&&n('max')>=0?ResearchMath.size({risk:n('budget'),daily:Math.max(0,n('max')-n('loss')),floor:n('floor'),stop:n('stop'),fees:n('fees'),ticks:n('slip'),point:Study.points[contract]}):null;
+ metric('per',cost?.unit??null);metric('size',plan?.quantity??null);metric('r',n('budget')>0&&ok('pnl')?n('pnl')/n('budget'):null);
 }
 date.onchange=load;
 page.addEventListener('input',e=>{
@@ -145,16 +145,16 @@ $('tbody').onclick=e=>{
  data.events.splice(i,1);if(!data.events.length)data.events.push({});rows();compute();save();
 };
 $('#loadMarket').onclick=()=>{
- if(date.value!==etDate()){status.textContent='Home imports are available only for the current New York date.';return;}
+ if(date.value!==etDate()){status.textContent='Market Monitor imports are available only for the current New York date.';return;}
  let snap;try{snap=JSON.parse(localStorage.getItem('nq_macro_snapshot_v1'));}catch{}
  snap=observations||snap;
  let count=0;
  for(const k of ['us2y','us10y','real10y','sofr','nq','vix','vxn','dxy']){
   const s=snap?.series?.[k],last=s?.points?.at(-1);
   if(!last||!Number.isFinite(last[1])||get(k).value)continue;
-  data.fields[k]=get(k).value=String(last[1]);data.times[k]='Home · '+(s.as_of||last[0])+(s.status==='carried'?' · retained':'');count++;
+  data.fields[k]=get(k).value=String(last[1]);data.times[k]='Market Monitor · '+(s.as_of||last[0])+(s.status==='carried'?' · retained':'');count++;
  }
- compute();save();status.textContent+=count?' · Imported '+count+' dated observations. Check timestamps.':' · No blank matches. Refresh Home or enter values manually.';
+ compute();save();status.textContent+=count?' · Imported '+count+' dated observations. Check timestamps.':' · No blank matches. Refresh Market Monitor or enter values manually.';
 };
 function printSheet(){
  const boxes=sections.map(([title,refs,fields,outputs],i)=>{

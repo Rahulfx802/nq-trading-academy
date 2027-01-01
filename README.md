@@ -1,51 +1,24 @@
-# Skew
+# Skew · NQ Trading Academy
 
-Free, responsive, multi-theme (**Violet · Obsidian · Synex · Light**) step-by-step web academy with a **left sidebar**, **top live macro ticker strip**, **6 custom click-to-zoom picture diagrams**, interactive calculators, **Dec 28, 2026 dashboard data**, and a **22-question mastery quiz**.
+Skew is a personal learning application with 88 lessons, 88 two-path teaching replays, 652 flashcards, 352 chapter questions, a 45-minute learning desk and a private account on Cloudflare Workers.
 
-## Live Website
-**https://rahulfx802.github.io/nq-trading-academy/**
+## Books & Research
 
-Works seamlessly on **phone (slide-over drawer), tablet, laptop, and widescreen monitors**!
+- Find 28 books and a research paper, including a ten-month reading path. Search by author or title, track reading status, record chapter notes and jump to related lessons. The catalog links to libraries and authorized free sources.
+- Forecast 120 historical sessions without seeing the date or outcome. The original ten guided events are also available. Compare forecasts with outcomes in the calibration view. Scores for historical, imported and simulated series are kept separate.
+- Import local NQ/MNQ CSV data in Eastern time. Use a single session, one contract and chronological rows with a header. Bar format is `time,open,high,low,close,volume` with optional `,delta`. Trade format is `time,price,volume,side` with B or S for the aggressor. Use ISO dates and 24-hour times. Tick files produce a developing profile and minute footprints. Raw files stay in browser memory. Reloading clears them.
+- Work through 18 written cases and record hypotheses, changes to rules, baselines, sample sizes and results. Export research separately or use the full account backup.
 
-## Ordered Learning Path (00 → 11)
-- **00. Commerce Basics** — Discount rate, stocks, futures, NQ/MNQ ticks, inflation, GDP, monetary vs fiscal, P/E, expectancy.
-- **01. Bonds, Treasuries & All Types** — Bond/Treasury/Yield definitions, T-Bills to TIPS/Junk/JGB, inflation impact, Dec 28 curve.
-- **02. Fed Funds, Repo & Rate Cycles** — EFFR, SOFR/Repo, ON RRP, 5 rate cycles, Real Yield Curve, 4 curve movers.
-- **03. Treasury Auctions & MOVE Index** — MOVE bond volatility, Indirects/Directs/Dealers, Tail vs Stop-Through, Dec 10 30Y example.
-- **04. Central Banks & Yen Carry Trade** — Fed, BOJ, ECB (>57% DXY), PBOC, Yen value & worked carry-unwind math.
-- **05. Fed Balance Sheet & Credit Spreads** — QE/QT pumping liquidity, H.4.1 Net Liq sandbox, HY OAS (355bp), correlations & COT.
-- **06. CPI, Unemployment & News Movers** — Full ET/IST calendar & interactive news-to-NQ ripple simulator.
-- **07. VIX, VXN, VVIX & VRP** — Daily/weekly VIX & VXN use, Volatility Risk Premium (VRP), Contango/Backwardation, Rule of 16.
-- **08. DEX, GEX & ALL Greeks** — Delta vs Gamma Exposure, **1st, 2nd & 3rd-order Greeks** (Vanna, Charm, Vomma, Color, Speed, Zomma), GEX ladder & NDX/QQQ→NQ converter.
-- **09. AMT, Volume Profile & CVD** — Profile shapes, 4 opening types, reading map, setup grader.
-- **10. Daily/Weekly Routine & Prop Firms** — ET/IST schedule, 10 beginner traps, MNQ/NQ prop sizer, checklist & journal.
-- **11. Screenshots Decoded & 22-Q Quiz** — All 7 uploaded terminal pages decoded + 22-scenario final quiz.
+## Run and verify
 
-## Disclaimer
-Educational material only — not financial advice. Always respect prop-firm rules and manage risk carefully.
+Use Node 24. Run `npm install`, `npm test` and `node sync/build.mjs`. Serve the repository root locally to study with isolated local storage. The generated dist directory requires the signed-in Worker to supply account state. Leave private exports and raw trading data outside the repository.
 
-## Files
+The production entry point configured in wrangler.jsonc is sync/release-worker.mjs, recovered from the deployed Cloudflare version cf4ec157-bb12-4905-9a6d-efa610ee05f3. The original modular Worker sources in sync predate its account safeguards. Keep the recovered entry point until a replacement has demonstrated parity. Keep the existing Access policy, secret bindings, JOURNAL, rate limits, schedule and D1 binding. Validate with a Wrangler dry run before deployment. A front-end update requires no database initialization or migration.
 
-| File | What it holds |
-|---|---|
-| `index.html` | Page shell and lesson content |
-| `content.js` | Study notes, quizzes, glossary and sources |
-| `app.js` | Navigation, progress and the interactive lesson tools |
-| `platform.js` | Home dashboard, search, bookmarks, calculators |
-| `style.css`, `redesign.css` | Base layout, then themes and visual design |
+Progress continues to use account revisions and the existing storage keys. Research is stored under nq_desk_v1.research. Existing lesson IDs, card IDs and dated mastery history remain intact. Export study data from My Learning periodically. An account conflict offers a download before reloading.
 
-No build step and no dependencies. Progress is stored in the browser (localStorage).
+## Data and interpretation
 
-## Curriculum (29 Dec 2026)
+Daily cases are derived from [NASDAQ100](https://fred.stlouisfed.org/series/NASDAQ100), [DGS2](https://fred.stlouisfed.org/series/DGS2) and [DGS10](https://fred.stlouisfed.org/series/DGS10) via FRED. Event dates come from the [CPI](https://www.bls.gov/bls/news-release/cpi.htm), [Employment Situation](https://www.bls.gov/bls/news-release/empsit.htm) and [FOMC](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) archives. Dates in 2021–25 were sampled within event groups using seed 408. Selected cases require data at the prior close, five sessions before that close and the session close. The archive excludes the original guided cases. Other sessions can contain unrelated news. The data describes daily cash performance and yield changes. Intraday reaction requires separate observations.
 
-88 lessons in six levels: Market Foundations, Macroeconomics and Bonds, Institutional Market Structure, Options and Volatility, Auction Market Theory and Order Flow, Professional Trading and Statistics.
-
-| File | What it holds |
-|---|---|
-| `lessons/level1.js` to `level6.js` | New lessons, one file per level |
-| `lessons/_data.js` | Level order, sources, glossary terms |
-| `lessons/_build.js` | Builds lesson pages and diagrams |
-| `lessons/_demos.js` | Interactive demos (sample data is made up) |
-| `lessons/_kit.js` | Helper used by the level files |
-
-The original 30 lessons keep their ids, so saved progress, bookmarks and quiz scores still work.
+All trading examples are educational. Historical associations and simulated outcomes do not establish an edge or guarantee fills.

@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="desk.css" />
   <link rel="stylesheet" href="lessons.css?v=teach1" />
   <link rel="stylesheet" href="replays.css" />
+<link rel="stylesheet" href="research.css">
 </head>
 <body data-theme="institutional">
 <a class="skip" href="#main">Skip to content</a>
@@ -50,6 +51,8 @@
     <nav class="sidebar-nav" aria-label="Main">
       <button class="nav-item" type="button" data-go="home" title="Home"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌂</span><span class="nav-label">Home</span></span></button>
       <button class="nav-item" type="button" data-go="studio" title="Study Studio"><span class="nav-left"><span class="nav-num" aria-hidden="true">✎</span><span class="nav-label">Study Studio</span></span></button>
+      <button class="nav-item" type="button" data-go="research" title="Books &amp; Research"><span class="nav-left"><span class="nav-num" aria-hidden="true">◧</span><span class="nav-label">Books & Research</span></span></button>
+      <button class="nav-item" type="button" data-go="monitor" title="Market Monitor"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌁</span><span class="nav-label">Market Monitor</span></span></button>
       <button class="nav-item" type="button" data-go="replay" title="Historical Replay"><span class="nav-left"><span class="nav-num" aria-hidden="true">◷</span><span class="nav-label">Historical Replay</span></span></button>
       <button class="nav-item" type="button" data-go="markets" title="Intermarket Relationships"><span class="nav-left"><span class="nav-num" aria-hidden="true">⇄</span><span class="nav-label">Intermarket Relationships</span></span></button>
       <button class="nav-item" type="button" data-go="daily" title="Daily Macro + NQ Dashboard"><span class="nav-left"><span class="nav-num" aria-hidden="true">◫</span><span class="nav-label">Daily Macro + NQ Dashboard</span></span></button>
@@ -112,8 +115,21 @@
       <section id="page-studio" class="page desk"></section>
       <section id="page-markets" class="page desk"></section>
       <section id="page-replay" class="page desk"></section>
+      <section id="page-research" class="page desk">
+        <header class="page-header"><h2>Books &amp; Research</h2><p>Read a chapter, put a claim to the test and check your forecasts.</p></header>
+        <nav id="study-tabs" class="desk-tabs" aria-label="Study tools"></nav><div id="study-notice" role="status"></div><div id="study-work"></div>
+      </section>
       <section id="page-home" class="page active">
         <div id="learning-desk" class="desk"></div>
+        <div class="desk card study-quick"><h3>Continue learning</h3><div class="desk-tabs">
+        <button type="button" class="btn" data-study="tab:shelf">Book library</button>
+        <button type="button" class="btn" data-study="tab:cases">120 blind sessions</button>
+        <button type="button" class="btn" data-study="tab:tape">Intraday replay</button>
+        <button type="button" class="btn" data-study="tab:projects">Field studies</button>
+        <button type="button" class="btn" data-open="monitor">Market Monitor →</button></div></div>
+        <div id="dash"></div>
+      </section>
+      <section id="page-monitor" class="page">
         <section class="macro-monitor" aria-labelledby="macroMonitorTitle">
           <header class="macro-header">
             <div>
@@ -138,7 +154,6 @@
             <span>30s auto-check · latest available observations</span>
           </footer>
         </section>
-        <div id="dash"></div>
         <details class="macro-data-notes" id="macroDataNotes"><summary>Data notes</summary><div id="macroDataNotesBody"></div></details>
       </section>
 
@@ -150,7 +165,7 @@
             <h3 data-guide="study">Your learning path</h3>
             <span id="courseTotal" class="badge pri"></span>
           </div>
-          <p class="muted">Follow Lessons 01–88 in order. Ref Ch keeps your original chapter numbers. Search “Lesson 10” or “Ch 43” to open the same lesson. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
+          <p class="muted">Follow Lessons 01–88 in order. Search “Lesson 10” or “Ch 43” to open the same lesson. Start with the opening question. Work through the example, close your notes and teach the idea in your own words. Change one number and try again. Return tomorrow and a week later to see what you can still explain.</p>
           <div id="partNav" aria-label="Choose a phase"></div>
           <div id="roadmapGrid" class="grid g-3"></div>
         </div>
@@ -208,7 +223,7 @@
           <h2>Stocks, Futures &amp; Why Rates Matter</h2>
           <p>What you trade and why interest rates move it.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
             <h3 data-guide="f-products">Stocks, Indexes & Futures (What You Trade)</h3>
@@ -262,7 +277,7 @@
           <h2>Economy, Valuation &amp; Risk/Reward</h2>
           <p>The basic ideas behind every market move.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-2">
           <div class="card">
@@ -305,7 +320,7 @@
           <h2>Bonds, Treasuries &amp; Yield</h2>
           <p>What a bond is and how yield works.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-2">
           <div class="card left-primary">
@@ -353,7 +368,7 @@
           <h2>Bond Price vs Yield &amp; Bond Types</h2>
           <p>How price and yield move, and the types of bonds.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <div class="between">
@@ -406,7 +421,7 @@
           <h2>Inflation and the Treasury Curve</h2>
           <p>How inflation hits bonds, and a dated curve snapshot.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card left-warn">
           <h3 data-guide="m4">How Inflation Affects Bonds (Simple Example!)</h3>
@@ -454,7 +469,7 @@
           <h2>Interest Rates, Fed Funds &amp; Repo</h2>
           <p>The overnight price of money.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-3">
           <div class="card">
@@ -489,7 +504,7 @@
           <h2>The Rate Cycle</h2>
           <p>Hiking, holding and cutting.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="m6">Five Rate Cycle Phases — Possible Effects & Examples</h3>
@@ -525,7 +540,7 @@
           <h2>Yield Curve &amp; Real Yields</h2>
           <p>The shape of rates across maturities.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <div class="between">
@@ -579,7 +594,7 @@
           <h2>Treasury Auctions &amp; MOVE</h2>
           <p>Bond volatility and weekly debt sales.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-2">
           <div class="card left-primary">
@@ -663,7 +678,7 @@
           <h2>Central Banks</h2>
           <p>Who sets the price of money.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card left-primary">
           <h3 data-guide="m9">What Are Central Banks & What Do They Actually Do?</h3>
@@ -699,7 +714,7 @@
           <h2>Yen Carry Trade &amp; the Dollar</h2>
           <p>How currency moves can hit NQ.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card left-bad">
           <div class="between">
@@ -750,7 +765,7 @@
           <h2>Liquidity &amp; Credit Spreads</h2>
           <p>Money in the system and credit stress.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="e-balance">How the Fed Pumps (QE) or Drains (QT) Liquidity</h3>
@@ -836,7 +851,7 @@
           <h2>Monetary Policy</h2>
           <p>What the Fed is doing now.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <figure class="figure">
           <img loading="lazy" decoding="async" src="assets/images/macro-news-chain.jpg" alt="Macro News to NQ Flowchart" class="zoomable" />
@@ -846,15 +861,15 @@
         <div class="card">
           <h3 data-guide="m12">1. What is Monetary Policy?</h3>
           <p class="small">How a central bank controls the cost and amount of money. In the US that is the Federal Reserve. Its two goals are stable prices (2% inflation) and maximum employment. <strong>Hawkish</strong> = tighter (higher rates). <strong>Dovish</strong> = easier (lower rates).</p>
-          <p class="small"><strong>Now:</strong> the US is in a tightening phase.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Easier policy usually helps stocks. Tighter policy makes borrowing dearer and future profits worth less today, which hits growth stocks in NQ hardest.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> The example assumes tightening.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Easier policy usually helps stocks. Tighter policy makes borrowing dearer and future profits worth less today, which hits growth stocks in NQ hardest.</p>
         </div>
 
         <div class="card">
           <h3 data-guide="m6">2. Historical Monetary Policy Example (December 2026)</h3>
           <p class="small">On 9 Dec 2026 the Fed raised rates by 0.25% in a 12-0 vote.</p>
-          <p class="small"><strong>Now:</strong> target range <strong>4.00–4.25%</strong>. Markets were pricing two more hikes in 2027. The next meeting is 26–27 January 2027.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> A headwind. NQ reacts most when expectations change: more hikes expected is bad, fewer is good.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> target range <strong>4.00–4.25%</strong>. Markets were pricing two more hikes in 2027. The next scheduled meeting in this example was 26–27 January 2027.</p>
+          <p class="small"><strong>Market hypothesis</strong> · A headwind. NQ reacts most when expectations change: more hikes expected is bad, fewer is good.</p>
         </div>
 
         <div class="step-footer" data-footer="m12"></div>
@@ -867,20 +882,20 @@
           <h2>Federal Funds Rate &amp; FOMC</h2>
           <p>The meeting that moves markets.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="effr">3. Federal Funds Rate</h3>
           <p class="small">The overnight rate banks charge each other to lend reserves. The Fed sets a range for it, and loans, mortgages and bond yields price off it. <span data-lref="m5"></span> goes deeper.</p>
-          <p class="small"><strong>Now:</strong> range 4.00–4.25%, effective rate about 4.14%.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Higher rate → higher yields → usually lower NQ. A change everyone expected may barely move it.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> range 4.00–4.25%, effective rate about 4.14%.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Higher rate → higher yields → usually lower NQ. A change everyone expected may barely move it.</p>
         </div>
 
         <div class="card">
           <h3 data-guide="m13">4. FOMC and the FOMC Statement</h3>
           <p class="small">The <strong>FOMC</strong> is the Fed committee that sets rates, eight times a year. The <strong>statement</strong> is its short written decision, released at 2:00 PM ET, followed by the Chair's press conference at 2:30.</p>
-          <p class="small"><strong>Now:</strong> the December statement said activity is expanding strongly, job gains are keeping pace with the workforce and inflation remains elevated. That wording is hawkish.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Traders compare the words with the last statement. The first spike often reverses during the press conference.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> the December statement said activity is expanding strongly, job gains are keeping pace with the workforce and inflation remains elevated. That wording is hawkish.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Traders compare the words with the last statement. The first spike often reverses during the press conference.</p>
         </div>
 
         <div class="step-footer" data-footer="m13"></div>
@@ -893,27 +908,27 @@
           <h2>CPI Inflation</h2>
           <p>Reading the most watched inflation report.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="m14">5. CPI (Consumer Price Index)</h3>
           <p class="small">The price of the basket a household buys: food, rent, fuel and more. It is the main inflation report, released monthly at 8:30 AM ET.</p>
-          <p class="small"><strong>Now:</strong> November CPI (released 10 Dec): −0.1% m/m and 3.7% y/y.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Hotter than forecast → more hikes expected → yields up → NQ down. Cooler than forecast usually helps.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> November CPI (released 10 Dec): −0.1% m/m and 3.7% y/y.</p>
+          <p class="small"><strong>Market hypothesis</strong> · A hot surprise can lift expected policy rates and pressure NQ. Check which component moved, what was priced in and whether breadth confirms. Earnings news or positioning can outweigh this channel.</p>
         </div>
 
         <div class="card">
           <h3 data-guide="e-pce">6. m/m and y/y in CPI</h3>
           <p class="small"><strong>m/m</strong> (month on month) is the change from last month. <strong>y/y</strong> (year on year) is the change from the same month a year ago. Example: an index of 100 last month and 100.3 now is +0.3% m/m. If it was 97 a year ago, it is about +3.4% y/y.</p>
-          <p class="small"><strong>Now:</strong> m/m −0.1% shows prices dipped that month; y/y 3.7% shows they are still well above a year ago.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> m/m shows the fresh direction, so markets often react to it first. y/y shows the bigger trend against the 2% longer-run headline PCE goal (not a CPI target).</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> m/m −0.1% shows prices dipped that month; y/y 3.7% shows they are still well above a year ago.</p>
+          <p class="small"><strong>Market hypothesis</strong> · m/m shows the fresh direction, so markets often react to it first. y/y shows the bigger trend against the 2% longer-run headline PCE goal (not a CPI target).</p>
         </div>
 
         <div class="card">
           <h3 data-guide="e-pce">7. Core CPI vs Headline CPI</h3>
           <p class="small"><strong>Headline</strong> CPI includes everything. <strong>Core</strong> CPI removes food and energy, which jump around, to show the underlying trend. The Fed’s official 2% longer-run target uses headline PCE; core PCE helps assess trends.</p>
-          <p class="small"><strong>Now:</strong> core was +0.2% m/m and 2.9% y/y, against headline 3.7% y/y.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> If headline and core disagree, traders usually give core more weight. A 0.1% miss in core m/m can move NQ sharply.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> core was +0.2% m/m and 2.9% y/y, against headline 3.7% y/y.</p>
+          <p class="small"><strong>Market hypothesis</strong> · If headline and core disagree, traders usually give core more weight. A 0.1% miss in core m/m can move NQ sharply.</p>
         </div>
 
         <div class="step-footer" data-footer="m14"></div>
@@ -926,27 +941,27 @@
           <h2>PPI, ADP &amp; NFP</h2>
           <p>Producer prices and the jobs reports.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="ppi">8. PPI (Producer Price Index)</h3>
           <p class="small">Prices that producers receive, before goods reach shoppers. It can hint at future CPI.</p>
-          <p class="small"><strong>Now:</strong> November PPI (15 Dec): −0.1% m/m and 5.7% y/y. Excluding food, energy and trade services: +0.4% m/m and 4.9% y/y.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Hot PPI raises inflation worry: bad for NQ. It usually moves less than CPI.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> November PPI (15 Dec): −0.1% m/m and 5.7% y/y. Excluding food, energy and trade services: +0.4% m/m and 4.9% y/y.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Hot PPI raises inflation worry: bad for NQ. It usually moves less than CPI.</p>
         </div>
 
         <div class="card">
           <h3 data-guide="adp">9. NFE: ADP Non-Farm Employment Change</h3>
           <p class="small">A private payroll company's estimate of new <em>private</em> jobs, out before the official report. Calendars also use "Non-Farm Employment Change" for NFP, so check for the "ADP" label.</p>
-          <p class="small"><strong>Now:</strong> November (2 Dec): +76,000 against 80,000 expected.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Usually a smaller move. It is only a rough preview: two days later the official total was −6,000.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> November (2 Dec): +76,000 against 80,000 expected.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Usually a smaller move. It is only a rough preview: two days later the official total was −6,000.</p>
         </div>
 
         <div class="card">
           <h3 data-guide="m15">10. NFP (Non-Farm Payrolls)</h3>
           <p class="small">The official count of jobs added or lost outside farming, with the unemployment rate and wages. Usually the first Friday of the month at 8:30 AM ET.</p>
-          <p class="small"><strong>Now:</strong> November (4 Dec): −6,000 jobs, unemployment 4.0%. Next report: 8 January 2027.</p>
-          <p class="small"><strong>Effect on NQ and stocks:</strong> Very strong jobs can mean more hikes (NQ down). Very weak jobs can mean recession fear (also down). A moderate number with calm wages is usually friendliest.</p>
+          <p class="small"><strong>December 2026 snapshot ·</strong> November (4 Dec): −6,000 jobs, unemployment 4.0%. Next report: 8 January 2027.</p>
+          <p class="small"><strong>Market hypothesis</strong> · Very strong jobs can mean more hikes (NQ down). Very weak jobs can mean recession fear (also down). A moderate number with calm wages is usually friendliest.</p>
         </div>
 
         <div class="step-footer" data-footer="m15"></div>
@@ -959,7 +974,7 @@
           <h2>How News Reaches NQ</h2>
           <p>Putting the reports together.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="m16">11. The Chain: How It All Reaches NQ</h3>
@@ -1035,7 +1050,7 @@
           <h2>VIX, VXN &amp; Risk Premium</h2>
           <p>Reading fear.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-2">
           <div class="card left-primary">
@@ -1078,7 +1093,7 @@
           <h2>Term Structure &amp; Expected Move</h2>
           <p>Turning volatility into a daily range.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-asym">
           <div class="card">
@@ -1131,7 +1146,7 @@
           <h2>IV, Skew &amp; Open Interest</h2>
           <p>Options basics (steps 1–3).</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
           <h3 data-guide="m19">Step 1. Implied Volatility (IV)</h3>
@@ -1191,7 +1206,7 @@
           <h2>Gamma &amp; Dealer Positioning</h2>
           <p>Why dealers hedge (steps 4–6).</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
           <h3 data-guide="gamma">Step 4. Gamma</h3>
@@ -1243,7 +1258,7 @@
           <h2>GEX, Gamma Flip &amp; Walls</h2>
           <p>Key option levels (steps 7–10).</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
           <h3 data-guide="gex">Step 7. Gamma Exposure (GEX)</h3>
@@ -1256,8 +1271,8 @@
           </ul>
           <h4>How to use it</h4>
           <ul class="clean small">
-            <li>Positive total: expect rotation and failed breakouts.</li>
-            <li>Negative total: expect larger, faster swings and cut size.</li>
+            <li>Positive estimated dealer gamma can damp moves if hedges are rebalanced. Check for actual rotation before inferring any effect.</li>
+            <li>Negative estimated dealer gamma can reinforce moves. Test sensitivity to inventory signs and liquidity.</li>
             <li>Vendors use different signs and units, so stick to one.</li>
           </ul>
         </div>
@@ -1273,8 +1288,8 @@
           <h4>How to use it</h4>
           <ul class="clean small">
             <li>Above the estimated flip, test whether an edge holds under sustained activity. A change in dealer positioning could change the estimate.</li>
-            <li>Price below it: trade breaks and retests; do not catch knives.</li>
-            <li>A cross of the flip means change playbook, not enter.</li>
+            <li>Below a root, verify the modeled sign. Check whether price returns inside value or sustains the break.</li>
+            <li>A crossing alone establishes neither hedge flows nor a trading edge.</li>
           </ul>
         </div>
 
@@ -1338,7 +1353,7 @@
           <h2>Vanna &amp; Gamma Squeeze</h2>
           <p>Fast hedging flows (steps 11–12).</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card opt-step">
           <h3 data-guide="m22">Step 11. Vanna Exposure</h3>
@@ -1382,7 +1397,7 @@
           <h2>Using Options Levels</h2>
           <p>Put it together before the open (step 13).</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="m23">Step 13. Put It Together Before 9:30</h3>
@@ -1458,7 +1473,7 @@
           <h2>Volume Profile &amp; VWAP</h2>
           <p>Where business was done.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <figure class="figure">
           <svg class="fig" viewBox="0 0 560 300" role="img" aria-label="Illustration: price probes below value low, is absorbed, and returns inside value"><rect x="60" y="55.0" width="490" height="65.25" class="box"/><path d="M60 55.0H550" class="axis" stroke-dasharray="5 4"/><text x="52" y="59.0" text-anchor="end">VAH</text><path d="M60 86.9H550" class="axis" stroke-dasharray="5 4"/><text x="52" y="90.9" text-anchor="end">POC</text><path d="M60 120.25H550" class="axis" stroke-dasharray="5 4"/><text x="52" y="124.25" text-anchor="end">VAL</text><polyline fill="none" stroke="var(--primary)" stroke-width="3" points="70,110.10000000000001 82,104.3 94,95.60000000000001 106,98.5 118,107.2 130,101.4 142,95.60000000000001 154,98.5 166,86.9 178,78.2 190,84.0 202,92.7 214,86.9 226,75.3 238,69.5 250,78.2 262,84.0 274,81.10000000000001 286,98.5 298,115.9 310,133.3 322,118.8 334,110.10000000000001 346,118.8 358,124.60000000000001 370,113.0 382,95.60000000000001 394,78.2 406,60.80000000000001 418,49.20000000000002 430,60.80000000000001 442,55.0 454,66.6 466,60.80000000000001 478,55.0 490,63.70000000000002 502,57.900000000000006 514,46.30000000000001 526,40.5 538,31.80000000000001"/><circle cx="310" cy="133.3" r="7" fill="none" stroke="var(--warning)" stroke-width="2"/><text x="310" y="155.3" text-anchor="middle">Probe below value fails</text><text x="60" y="228">Cumulative volume delta</text><polyline fill="none" stroke="var(--success)" stroke-width="2.5" points="70,284.0 82,282.4 94,280.8 106,281.6 118,282.4 130,279.2 142,277.6 154,278.4 166,274.4 178,272.8 190,273.6 202,275.2 214,272.8 226,269.6 238,268.8 250,270.4 262,271.2 274,269.6 286,271.2 298,272.8 310,274.4 322,269.6 334,264.8 346,264.0 358,264.8 370,260.0 382,253.6 394,248.8 406,245.6 418,242.4 430,244.0 442,241.6 454,243.2 466,240.8 478,239.2 490,241.6 502,240.0 514,237.6 526,236.8 538,234.4"/></svg>
@@ -1526,11 +1541,11 @@
           <h2>Market Profile &amp; Day Types</h2>
           <p>Reading the auction by time.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="tpo">Market Profile (TPO): Read the Auction by Time</h3>
-          <p class="small muted">Each 30-minute period gets a letter (A = 9:30–10:00, B = 10:00–10:30, …). A letter printed at a price is one <strong>TPO</strong> (Time Price Opportunity). Volume Profile shows <em>how much</em> traded at a price; TPO shows <em>how long</em> price stayed there.</p>
+          <p class="small muted">Each 30-minute period gets a letter (A = 9:30–10:00, B = 10:00–10:30, …). A letter printed at a price is one <strong>TPO</strong> (Time Price Opportunity). Volume Profile shows <em>how much</em> traded at a price; TPO counts <em>brackets that visited</em> the price. A one-second visit and a twenty-minute visit can each earn one mark.</p>
           <div class="table-wrap">
             <table>
               <thead><tr><th>Term</th><th>Meaning</th><th>How to use it on NQ</th></tr></thead>
@@ -1583,7 +1598,7 @@
           <h2>Orderflow &amp; the 9:30 Playbook</h2>
           <p>From level to trigger.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="a-footprint">Orderflow Basics: Delta, Footprint & DOM</h3>
@@ -1676,7 +1691,7 @@
           <h2>Routine &amp; Checklist</h2>
           <p>Your day and week.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="grid g-2">
           <div class="card">
@@ -1742,23 +1757,27 @@
           <h2>Prop Firm Risk</h2>
           <p>Sizing and account rules.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <div class="between"><h3 data-guide="m28">Practice sizing · MNQ and NQ</h3><span class="badge pri">MNQ $2/pt · NQ $20/pt</span></div>
           <p class="small">These are made-up account limits and volatility multipliers. Compare the two alternatives separately. This illustration excludes slippage, fees and trailing limits. A gap can exceed your planned stop. Reaching a floor can end an evaluation.</p>
           <div class="grid g-5 small" style="margin:10px 0;">
             <label class="field"><span>Account Tier</span><select id="pfTier"><option value="2000">$50k ($2k DD)</option><option value="3000" selected>$100k ($3k DD)</option><option value="4500">$150k ($4.5k DD)</option></select></label>
-            <label class="field"><span>Daily room left ($)</span><input id="pfDll" type="number" value="1000" min="0" step="any"/></label>
+            <label class="field"><span>Daily room before open risk ($)</span><input id="pfDll" type="number" value="1000" min="0" step="any"/></label>
             <label class="field"><span>Risk % of Max DD</span><input id="pfRiskPct" type="number" value="10" min="2" max="25"/></label>
-            <label class="field"><span>Stop Loss (NQ pts)</span><input id="pfSlPts" type="number" value="25" min="5" max="100"/></label>
-            <label class="field"><span>VIX / Macro Regime</span><select id="pfRegime"><option value="1">Normal Contango (1.0×)</option><option value="0.65">Elevated / Data (0.65×)</option><option value="0.4">Backwardation (0.4×)</option></select></label>
+            <label class="field"><span>Stop Loss (NQ pts)</span><input id="pfSlPts" type="number" value="25" min="0.25" step="0.25"/></label>
+            <label class="field"><span>Room above trailing floor ($)</span><input id="pfFloor" type="number" value="3000" min="0" step=".01"></label>
+            <label class="field"><span>Open risk and reserves ($)</span><input id="pfOpen" type="number" value="0" min="0" step=".01"></label>
+            <label class="field"><span>Round-trip fee per contract ($)</span><input id="pfFees" type="number" value="0" min="0" step=".01"></label>
+            <label class="field"><span>Total slippage (ticks)</span><input id="pfTicks" type="number" value="0" min="0" step="1"></label>
+            <label class="field"><span>Scenario multiplier</span><select id="pfRegime"><option value="1">Normal Contango (1.0×)</option><option value="0.65">Elevated / Data (0.65×)</option><option value="0.4">Backwardation (0.4×)</option></select></label>
           </div>
           <div class="grid g-4 num">
             <div class="subcard"><div class="xs dim">Adjusted Risk / Trade</div><div id="pfRiskUsd" class="kpi-val pri">$300</div><div id="pfRiskSub" class="xs muted"></div></div>
             <div class="subcard"><div class="xs dim">MNQ ($2/pt)</div><div id="pfMnq" class="kpi-val ok">6 MNQ</div><div class="xs muted">Zero means no contract fits.</div></div>
             <div class="subcard"><div class="xs dim">Or NQ ($20/pt)</div><div id="pfNq" class="kpi-val">0 NQ</div><div id="pfNqWarn" class="xs warn"></div></div>
-            <div class="subcard"><div class="xs dim">Whole budgets in drawdown / daily room</div><div id="pfLosses" class="kpi-val">10 / 3</div><div class="xs muted">Example assumes full drawdown room.</div></div>
+            <div class="subcard"><div class="xs dim">Whole budgets in drawdown / daily room</div><div id="pfLosses" class="kpi-val">10 / 3</div><div class="xs muted">Enter room before open risk. A gap can exceed planned risk.</div></div>
           </div>
         </div>
 
@@ -1789,7 +1808,7 @@
           <h2>Decoder &amp; Quiz</h2>
           <p>Test what you know.</p>
         </div>
-        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
+        <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Market Monitor and linked official sources for current data.</p>
 
         <div class="card">
           <h3 data-guide="m29">Interactive Decoder (All 7 Uploaded Terminal Pages)</h3>
@@ -1829,6 +1848,7 @@
 
 <!-- Lightbox Zoom -->
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed diagram"><img id="lightboxImg" src="" alt="Trading diagram" /></div>
+<script src="research-core.js"></script>
 <script src="learning-core.js"></script>
 <script src="content.js?v=audit8"></script>
 <script src="lessons/_kit.js"></script>
@@ -1855,6 +1875,7 @@
   <script src="lessons/replay-macro.js"></script>
   <script src="lessons/replay-practice.js"></script>
   <script src="lessons/tutor.js?v=replay1"></script>
+  <script src="lessons/decisions.js"></script>
   <script src="study-index.js?v=teach1"></script>
   <script src="platform.js?v=sync3"></script>
   <script src="daily.js?v=sync3"></script>
@@ -1867,5 +1888,9 @@
   <script src="lessons/_pictures.js?v=1"></script>
   <script src="desk-data.js"></script>
   <script src="desk.js"></script>
+  <script src="sessions.js"></script>
+  <script src="library.js"></script>
+  <script src="studies.js"></script>
+  <script src="research.js"></script>
 </body>
 </html>

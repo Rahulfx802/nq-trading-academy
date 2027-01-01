@@ -96,27 +96,22 @@
   const CALCS = [
     {
       id: 'p3c-pos', cat: 'Risk & Stats', title: '1. Position size from a risk percentage', lesson: 'm28',
-      formula: 'Contracts = floor(Risk_$ ÷ (Stop_pts × PointValue))',
-      explain: 'Sizes futures contracts off your dollar risk (or % of max drawdown buffer) and stop distance.',
-      example: '$300 risk, 25-pt stop → MNQ ($2/pt): 300 ÷ 50 = 6 MNQ. NQ ($20/pt): 0 NQ (too big!).',
-      limits: 'Excludes exchange/broker commissions (~$1.20–$4.50 RT) and fast-market slippage.',
-      inputs: [
-        { k: 'bal', l: 'Account / DD Buffer ($)', v: 3000 },
-        { k: 'pct', l: 'Risk % of Buffer', v: 10 },
-        { k: 'sl', l: 'Stop Loss (pts)', v: 25 },
+      formula:'Contracts = floor(available budget / loss per contract including costs)',
+      explain:'Cap percentage risk by daily and floor room after subtracting open risk from each.',
+      example:'$40 available and a 25-point MNQ stop at $2/point means zero contracts.',
+      limits:'Use pre-reserve room for both limits. Gaps may exceed planned loss.',
+      inputs:[
+        {k:'bal',l:'Remaining floor buffer ($)',v:3000},{k:'pct',l:'Risk % of buffer',v:10},
+        {k:'sl',l:'Stop (points)',v:25},{k:'daily',l:'Daily room ($)',v:1000},
+        {k:'open',l:'Open risk and reserves ($)',v:0},{k:'fees',l:'Round-trip fees ($)',v:0},
+        {k:'ticks',l:'Total slippage (ticks)',v:0},
         { k: 'inst', l: 'Instrument', type: 'select', v: 'MNQ', opts: [['MNQ', 'MNQ ($2/pt)'], ['NQ', 'NQ ($20/pt)'], ['MES', 'MES ($5/pt)'], ['ES', 'ES ($50/pt)']] }
       ],
       run: v => {
         if(v.bal<=0||v.pct<0||v.pct>100||v.sl<=0)return invalid;
-        const mult = Study.points[v.inst];
-        const riskUsd = v.bal * (v.pct / 100);
-        const perC = v.sl * mult;
-        const qty = perC > 0 ? Math.floor(riskUsd / perC) : 0;
-        const actual = qty * perC;
-        const micro = {NQ:'MNQ',ES:'MES'}[v.inst];
-        const smaller = micro && Math.floor(riskUsd/(v.sl*Study.points[micro]));
-        return `<div class="kpi-row">${kpi('Target Risk', money(riskUsd))}${kpi('Risk / Contract', money(perC))}${kpi('Max Contracts', `${qty} ${v.inst}`, qty > 0 ? 'ok' : 'warn')}${kpi('Actual Risk', money(actual))}</div>
-          <div class="xs muted">${qty === 0 ? (smaller ? `At the same stop and risk, compare ${smaller} ${micro}.` : 'No whole contract fits this risk budget.') : `Allows ${Math.floor(v.bal / actual)} consecutive max-risk losses before exhausting the buffer.`}</div>`;
+        const fit=ResearchMath.size({...v,risk:v.bal*v.pct/100,floor:v.bal,stop:v.sl,point:Study.points[v.inst]});
+        if(!fit)return invalid;
+        return `<div class="kpi-row">${kpi('Budget',money(fit.budget,2))}${kpi('Per contract',money(fit.unit,2))}${kpi('Max contracts',fit.quantity+' '+v.inst)}${kpi('Planned loss',money(fit.total,2))}</div>${fit.quantity?'':'No whole contract fits this budget.'}`;
       }
     },
     {

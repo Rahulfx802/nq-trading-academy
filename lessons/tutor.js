@@ -166,6 +166,8 @@ document.addEventListener('click',e=>{
   }
   if(btn.dataset.jump){
     const target=btn.closest('.page').querySelector(btn.dataset.jump);
+    if(!target)return;
+    for(let ancestor=target.parentElement;ancestor;ancestor=ancestor.parentElement)if(ancestor.tagName==='DETAILS')ancestor.open=true;
     target.tabIndex=-1;
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start'});

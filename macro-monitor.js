@@ -1,7 +1,7 @@
 /* Native macro monitor. Only reads a small, public, independently collected JSON snapshot.
  * No embeds, external chart library, client-side API credentials, or learning-state changes. */
 (() => {
-  const home = document.getElementById('page-home');
+  const home = document.getElementById('page-monitor');
   const root = document.getElementById('macroCards');
   const status = document.getElementById('macroStatus');
   const freshness = document.getElementById('macroFreshness');
@@ -95,7 +95,7 @@
   const dateFormat = new Intl.DateTimeFormat('en-US',{...zone,weekday:'short',month:'short',day:'numeric'});
   const timeFormat = new Intl.DateTimeFormat('en-US',{...zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
   function updateClock(){
-    clock.hidden=!home.classList.contains('active');
+    clock.hidden=!home.classList.contains('active') && !document.getElementById('page-home').classList.contains('active');
     clock.style.display=clock.hidden?'none':'flex';
     if(clock.hidden || document.hidden)return;
     const now=new Date();
@@ -497,7 +497,7 @@
   }));
   refresh.addEventListener('click', () => sync(true));
   document.addEventListener('nq:page', e => {
-    if (e.detail === 'home') {
+    if (e.detail === 'monitor') {
       redraw();
       if (Date.now() - lastChecked >= POLL_MS) sync();
     }

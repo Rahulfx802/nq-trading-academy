@@ -102,10 +102,13 @@
     const id = box.dataset.quiz, out = $('.mq-score', box);
     const prediction = $('.forecast',box);
     const sets = byId[id].quiz;
+    const reasoning=document.createElement('details');
+    reasoning.innerHTML=`<summary>Challenge · reason before seeing choices</summary><p>${esc(TUTORS[id].cases.at(-1)[1])}</p><label>What would disprove your view?<textarea rows="3" maxlength="600" placeholder="Scratch work for this attempt"></textarea></label><details><summary>Compare the worked reasoning</summary><p>${esc(TUTORS[id].cases.at(-1)[2])}</p></details>`;
+    box.querySelector('h3').after(reasoning);
     function show() {
       prediction.disabled = false;
       prediction.value = '';
-      out.textContent = scores[id]?.total ? `Latest ${scores[id].last} / ${scores[id].total} · Best ${scores[id].best}` : '';
+      out.textContent = scores[id]?.total ? `Latest ${scores[id].last} / ${scores[id].total} · Best ${scores[id].bestPct ?? Math.round(100*scores[id].best/scores[id].total)}%` : '';
       $('.question-set',box).innerHTML = Learning.shuffle(sets).map(Learning.shuffled).map((x,n)=>`<fieldset class="mq" data-a="${x.a}">
         <legend>${n+1}. ${esc(x.t)}</legend>
         ${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
@@ -231,8 +234,8 @@
   const field = (id, label, val, step = 'any') => `<label class="field"><span>${label}</span><input type="number" id="${id}" value="${val}" step="${step}" inputmode="decimal"></label>`;
   const calc = (id, title, note, inputs, lesson) => `<div class="card calc" id="${id}"><h3>${title}</h3><p class="small muted">${note}</p><div class="calc-in">${inputs}</div><output class="calc-out" aria-live="polite"></output>${related(lesson)}</div>`;
   $('#calcList').innerHTML =
-    calc('c-size', 'Position size', 'Contracts = risk ÷ (stop × point value), rounded down. Fees and slippage not included.',
-      field('sRisk', 'Risk ($)', 200) + field('sStop', 'Stop (points)', 25), 'm28') +
+    calc('c-size', 'Position size', 'Enter remaining room before open risk. Each result assumes one instrument at a time. Costs are per contract.',
+      field('sRisk', 'Risk ($)', 200) + field('sStop', 'Stop (points)', 25) + field('sDaily','Daily room ($)',1000)+field('sFloor','Floor room ($)',3000)+field('sOpen','Open risk and reserves ($)',0)+field('sFees','Round-trip fees ($)',0)+field('sTicks','Total slippage (ticks)',0,1), 'm28') +
     calc('c-move', 'Expected move', 'Price × IV/100 × √(trading days / 252). VXN is a Nasdaq proxy, not a guaranteed range.',
       field('mPx', 'Price', 21000) + field('mIv', 'IV / VXN (%)', 20) + field('mD', 'Trading days', 1, 1), 'm18') +
     calc('c-exp', 'Expectancy', 'Average result per trade in R, before costs.',
@@ -254,12 +257,14 @@
   };
   const RUN = {
     'c-size'() {
-      const r = v('sRisk'), s = v('sStop'); if (!(r > 0 && s > 0)) return bad('c-size');
-      const sizes = Object.entries(Study.points).map(([symbol,pv])=>{
-        const qty=Math.floor(r/(s*pv));
-        return `<b>${qty} ${symbol}</b> · $${pv}/pt · $${(qty*s*pv).toFixed(2)} at risk`;
+      const plan={risk:v('sRisk'),stop:v('sStop'),daily:v('sDaily'),floor:v('sFloor'),open:v('sOpen'),fees:v('sFees'),ticks:v('sTicks')};
+      const m=ResearchMath.size({...plan,point:2});
+      if(!m)return bad('c-size');
+      const sizes=Object.entries(Study.points).map(([symbol,point])=>{
+        const fit=ResearchMath.size({...plan,point});
+        return `<b>${fit.quantity} ${symbol}</b> · $${fit.unit.toFixed(2)} per contract · $${fit.total.toFixed(2)} at risk`;
       });
-      if(r<s*20) sizes.push(r>=s*2?'One NQ exceeds the budget. Compare MNQ at the same stop.':'Neither NQ nor MNQ fits this budget.');
+      if(!m.quantity)sizes.push('Neither NQ nor MNQ fits this budget.');
       out('c-size', sizes.join('<br>'));
     },
     'c-move'() {
@@ -342,7 +347,9 @@
       .sort((a,b)=>score(b)-score(a)||idx(a.id)-idx(b.id))
       .filter(x=>!seen.has(x.id) && seen.add(x.id))
       .slice(0, 8);
-    results.innerHTML = hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}${h.w===3||!h.w?'':' · '+label(h.id)}</small>`, 'result')).join('') || '<p class="small muted">No matches in Skew.</p>';
+    const bookHits=(window.SkewBooks||[]).map((b,i)=>({i,b})).filter(({b})=>words.every(w=>normalize(b.slice(0,6).join(' ')).includes(w))).slice(0,3)
+      .map(({b,i})=>`<button class="result" type="button" data-study="book:${i}"><span>${esc(b[1])}</span><small>Book library</small></button>`).join('');
+    results.innerHTML = bookHits + hits.map(h => link(h.id, `<span>${esc(h.title)}</span><small>${h.kind}${h.w===3||!h.w?'':' · '+label(h.id)}</small>`, 'result')).join('') || '<p class="small muted">No matches in Skew.</p>';
     results.hidden = false; input.setAttribute('aria-expanded', 'true');
   }
   input.addEventListener('input', search);
@@ -364,7 +371,7 @@
 
   // ---------- global clicks ----------
   document.addEventListener('click', e => {
-    if (!e.target.closest('.search')) closeSearch();
+    if (!e.target.closest('.search')||e.target.closest('[data-study]')) closeSearch();
     const open = e.target.closest('[data-open]');
     if (open) { closeSearch(); input.blur(); goTo(open.dataset.open); }
     const bm = e.target.closest('[data-bm]');
@@ -375,10 +382,10 @@
     }
     const c = e.target.closest('[data-calc]');
     if (c) { goTo('calculators'); setTimeout(() => $('#' + c.dataset.calc).scrollIntoView({ behavior: 'smooth' }), 350); }
-    if (e.target.id === 'resetAll' && confirm('Clear written answers, exam and replay history, progress, bookmarks and quiz scores on this device? Study notes, journal mistakes and flashcards stay saved.')) {
+    if (e.target.id === 'resetAll' && confirm('Clear written answers, exam and replay history, progress, bookmarks and quiz scores on this device? Study notes, research records, journal mistakes and flashcards stay saved.')) {
       ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2', 'nq_p3_quiz_history'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
       const desk = load('nq_desk_v1', {});
-      save('nq_desk_v1', {notes:desk.notes || [],mistakes:desk.mistakes || []});
+      save('nq_desk_v1', {notes:desk.notes || [],mistakes:desk.mistakes || [],research:desk.research});
       save('nq_cockpit_done_v3', {});
       MODS.forEach(m => { try { localStorage.removeItem('nq_explain_v1_'+m.id); } catch {} });
       location.reload();

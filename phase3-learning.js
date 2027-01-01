@@ -246,7 +246,7 @@
         if(focusLesson && c.lesson!==focusLesson) return false;
         if (activeCat !== 'All' && c.cat !== activeCat) return false;
         if (activeDiff !== 'all' && c.diff !== activeDiff) return false;
-        if (onlyDue && fcState[c.id] && fcState[c.id].due > now) return false;
+        if (onlyDue && (!fcState[c.id] || fcState[c.id].due > now)) return false;
         return true;
       });
       // Review overdue material before introducing untouched cards.
@@ -258,7 +258,7 @@
       if (currentIdx >= pool.length) currentIdx = 0;
       const card = pool[currentIdx];
       const known = FLASHCARDS.filter(c => fcState[c.id]?.known).length;
-      const due = FLASHCARDS.filter(c => !fcState[c.id] || fcState[c.id].due <= Date.now()).length;
+      const due = FLASHCARDS.filter(c => fcState[c.id]?.due <= Date.now()).length;
       const doneToday = fcHist.filter(x => x.ts.startsWith(todayISO())).length;
 
       host.innerHTML = `
@@ -266,7 +266,7 @@
           <div class="stats" style="margin-bottom:12px;">
             <div class="stat"><strong>${FLASHCARDS.length}</strong><span>Total Cards</span></div>
             <div class="stat"><strong>${known}</strong><span>Marked Known</span></div>
-            <div class="stat"><strong>${due}</strong><span>Due for Review</span></div>
+            <div class="stat"><strong>${due}</strong><span>Due · ${FLASHCARDS.filter(c=>!fcState[c.id]).length} new</span></div>
             <div class="stat"><strong>${doneToday}/${goals.cardsPerDay}</strong><span>Today’s Target</span></div>
           </div>
           <label class="field" id="teach-focus">Choose a lesson ${Teach.pick(focusLesson,true)}</label><div class="p3-tabs" id="fcCatTabs">

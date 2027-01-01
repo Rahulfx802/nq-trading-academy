@@ -43,6 +43,15 @@
       alert('Study changes could not be saved. Export a backup before closing.');
     }
   };
+  // Share the existing progress object so subsequent desk writes preserve study records.
+  window.skewWork={
+    read:()=>data.research||{},
+    write(next){
+      const json=JSON.stringify({...data,research:next});
+      if(json.length>700000||store.canSave?.(key,JSON.parse(json))===false)return false;
+      try {store.setItem(key,json);data.research=next;return true} catch {return false}
+    }
+  };
   const button = (action, label, strong = false) =>
     `<button class="btn${strong ? ' solid' : ''}" type="button" data-desk="${esc(action)}">${label}</button>`;
   const open = (id) => button('read:' + id, title(id) + ' →');
@@ -126,7 +135,8 @@
     const lesson = recent || all.find((t) => !isDone(t.id))?.id || queued[0]?.id || 'm0';
     const target = queued[0] || all.find((t) => t.id === lesson);
     const cards = load('nq_p3_flashcards');
-    const due = P3_DATA.FLASHCARDS.filter((c) => !cards[c.id] || cards[c.id].due <= Date.now()).length;
+    const unseen=P3_DATA.FLASHCARDS.filter(c=>!cards[c.id]).length;
+    const due = P3_DATA.FLASHCARDS.filter((c) => cards[c.id]?.due <= Date.now()).length;
     const eligible = all.filter(
       (t) =>
         t.s.week ||
@@ -139,12 +149,12 @@
       [pct(all.filter((t) => isDone(t.id)).length, all.length), 'Course read', 'read:lessons'],
       [pct(mastered, all.length), 'Mastery', 'mastery'],
       [pct(eligible.filter((t) => t.s.week).length, eligible.length), 'Retention', 'mastery'],
-      [due, 'Cards due', 'due'],
+      [due, 'Due · '+P3_DATA.FLASHCARDS.filter(c=>!cards[c.id]).length+' new', due?'due':'read:flashcards'],
       [weak.length, 'Weak lessons', 'weak'],
       [streak() + 'd', 'Study streak', 'read:mylearning'],
     ];
     const plan = [
-      [5, due ? 'Review due flashcards' : 'Practise a formula', due ? 'due' : 'formula'],
+      [5, due ? 'Review due flashcards' : unseen?'Learn new flashcards':'Practise a formula', due ? 'due' : unseen?'read:flashcards':'formula'],
       [15, 'Read · ' + title(lesson), 'read:' + lesson],
       [
         10,
@@ -562,6 +572,7 @@
       };
   }
 
+  const matchedWords=Object.create(null);
   function journal() {
     const misses = [...new Set(data.practice.filter((x) => !x.correct && has(x.id)).map((x) => x.id))];
     body(`<div class="desk-split">${panel(
@@ -570,7 +581,7 @@
     <label class="btn">Choose Kairo JSON<input type="file" id="import-journal" accept="application/json,.json" hidden></label>
     <p class="muted">Analysis runs in this tab. Only the topic and count you approve are saved. Mentions can be false positives. P&amp;L is excluded from all scores.</p>
     <p id="journal-notice" role="status">${esc(notice)}</p>
-    ${suggestions.map(([id, n]) => `<div class="between"><span>${title(id)} · ${n} ${n === 1 ? 'entry' : 'entries'}</span><div class="desk-tabs">${button('accept:' + id, 'Approve')}${button('skip:' + id, 'Skip')}</div></div>`).join('')}`,
+    ${suggestions.map(([id, n]) => `<div class="between"><span>${title(id)} · ${n} ${n === 1 ? 'entry' : 'entries'} · matched “${esc(matchedWords[id])}”</span><div class="desk-tabs">${button('accept:' + id, 'Approve')}${button('skip:' + id, 'Skip')}</div></div>`).join('')}`,
     )}
     ${panel(
       'Log a mistake',
@@ -586,7 +597,7 @@
       suggestions = [];
       try {
         const rows = JSON.parse(await file.text());
-        suggestions = Learning.suggest(Array.isArray(rows) ? rows : rows.trades);
+        suggestions = Learning.suggest(Array.isArray(rows) ? rows : rows.trades,matchedWords);
         notice = suggestions.length
           ? 'Check each suggested topic before approving.'
           : 'No matching process tags or review terms found. Try a manual entry.';
@@ -751,7 +762,7 @@
     const recap = (label, text) => `<h4>${label}</h4><p>${esc(text)}</p>`;
     const step = log.review ? 4 : log.revised ? 3 : log.view ? 2 : 1;
     $('page-replay').innerHTML =
-      shell(
+      '<div class="desk-tabs"><button class="btn" data-study="tab:cases">120 blind sessions</button><button class="btn" data-study="tab:tape">Intraday CSV replay</button></div>'+shell(
         'Historical Replay',
         'Work forward from the prior close. Commit each answer before the next reveal.',
       ) +
