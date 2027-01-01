@@ -145,19 +145,15 @@ code {
   letter-spacing: -0.015em;
 }
 .brand-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   flex-shrink: 0;
 }
+.brand-word { display: flex; flex-direction: column; line-height: 1.2; }
+.brand-word b { font-size: 16px; font-weight: 800; letter-spacing: 0.22em; }
+.brand-word small { font-size: 10px; font-weight: 500; letter-spacing: 0.02em; color: var(--dim); }
+.foot-mark { vertical-align: middle; border-radius: 5px; }
 .brand-meta {
   font-size: 11px;
   color: var(--dim);

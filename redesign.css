@@ -132,7 +132,7 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 @media (max-width: 960px) {
   .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
   .collapse-btn { display: none; }
-  .mobile-brand { display: inline; font-size: 16px; letter-spacing: -0.02em; }
+  .mobile-brand { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; letter-spacing: 0.18em; }
   .topbar { padding: 8px 12px; }
   .sidebar { visibility: hidden; transition: transform .22s, visibility .22s; }
   .sidebar.open { visibility: visible; }

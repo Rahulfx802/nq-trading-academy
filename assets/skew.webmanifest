@@ -4,6 +4,20 @@
   "description": "Study Nasdaq futures with Skew. Explore macro data, bonds, volatility, options and order flow through guided lessons, calculators and quizzes.",
   "theme_color": "#050a14",
   "icons": [
-    { "src": "skew.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "skew.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "skew192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "skew512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }
