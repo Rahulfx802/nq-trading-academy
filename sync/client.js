@@ -109,6 +109,7 @@
     },
     reload(){if(!dirty)return location.reload();reload=true;flush()}
   }
+  /* CHAT */
   if(state.memberId){
     const links=document.createElement('div')
     links.style.cssText='display:flex;gap:10px;justify-content:space-between;margin-top:9px'
@@ -140,6 +141,28 @@
           inbox.textContent=title+(unread?' ('+unread+')':'')
         }
       }catch{}
+    }
+    if(!state.owner){
+      const openMessages=()=>openMemberChat({
+        site:'Skew',title:'Message the admin',owner:false,closed:()=>presence(),
+        async request(op,data){
+          const r=await fetch('/messages/'+op,{method:'POST',redirect:'manual',signal:AbortSignal.timeout(12000),
+            headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,memberId:state.memberId,email:state.email})})
+          if(!r.ok){
+            if(r.status===403||r.type==='opaqueredirect')presence()
+            throw Error(r.status===429?'Please wait a minute.':'Unable to connect. Please retry.')
+          }
+          inbox.textContent=title
+          return r.json()
+        }
+      })
+      inbox.onclick=e=>{e.preventDefault();openMessages()}
+      const url=new URL(location.href)
+      if(url.searchParams.get('messages')==='open'){
+        url.searchParams.delete('messages')
+        history.replaceState(history.state,'',url)
+        openMessages()
+      }
     }
     presence(true)
     setInterval(()=>presence(),60000)

@@ -1,10 +1,11 @@
+import {chat} from './chat.mjs'
 import {cpSync,readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs'
 mkdirSync('dist',{recursive:true})
 for(const name of readdirSync('.')) {
   if(['assets','lessons','macro-bootstrap.json'].includes(name)||/\.(css|js)$/.test(name))
     cpSync(name,'dist/'+name,{recursive:true})
 }
-cpSync('sync/client.js','dist/account.js')
+writeFileSync('dist/account.js',readFileSync('sync/client.js','utf8').replace('/* CHAT */',()=>chat))
 function transform(name,changes) {
   let text=readFileSync(name,'utf8')
   for(const [from,to] of changes) {

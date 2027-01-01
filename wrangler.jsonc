@@ -11,6 +11,7 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  "services": [{"binding":"JOURNAL","service":"nq-journal","entrypoint":"JournalDesk"}],
   "d1_databases": [
     {
       "binding": "DB",

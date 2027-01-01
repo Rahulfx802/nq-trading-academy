@@ -77,3 +77,37 @@ test('OTP alone never grants academy, student or admin data',async()=>{
   assert.equal(env.DB.prepare("SELECT count(*) n FROM learning").first().n,0)
   assert.equal(env.DB.prepare("SELECT count(*) n FROM skew_messages").first().n,0)
 })
+
+import {academyTask} from './membership.mjs'
+import {desk,portal} from './portal.mjs'
+test('shared desk verifies owner, site, origin and action before crossing services',async()=>{
+  const env=fixture(),email='owner@example.org'
+  const calls=[]
+  env.JOURNAL={dispatch(owner,task){calls.push({owner,task});return Response.json({members:[],events:[]})}}
+  const submit=(sub,b,origin='https://test.org')=>serve(new Request('https://test.org/admin/hub',{
+    method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(b)
+  }),env,{email:sub+'@example.org',sub})
+  const skew={site:'skew',op:'list'},kairo={site:'kairo',op:'list'}
+  assert.equal((await academyTask(env.DB,'guest@example.org',skew)).status,403)
+  assert.equal((await academyTask(env.DB,email,kairo)).status,403)
+  assert.equal((await submit('owner',kairo,'https://other.org')).status,403)
+  assert.equal((await submit('owner',{op:'list',site:'unknown'})).status,403)
+  assert.equal((await submit('guest',kairo)).status,403)
+  assert.equal(calls.length,0)
+  await submit('owner',kairo)
+  assert.deepEqual(calls,[{owner:email,task:kairo}])
+  env.DB.prepare("INSERT INTO skew_members(uid,email,subject,status) VALUES('id','guest@example.org','guest','pending')").run()
+  const edit={op:'change',action:'approve',uid:'id',version:1}
+  await submit('owner',{...edit,site:'kairo'})
+  assert.equal((await (await submit('owner',skew)).json()).members[0].status,'pending')
+  assert.equal((await academyTask(env.DB,email,{...edit,site:'skew'})).status,200)
+  assert.equal((await submit('guest',kairo)).status,403)
+  const msg={site:'skew',op:'send',uid:'id',body:'Private reply'}
+  assert.equal((await submit('guest',msg)).status,403)
+  assert.equal((await academyTask(env.DB,email,msg)).status,200)
+  assert.equal((await (await submit('owner',skew)).json()).members[0].lastBody,'Private reply')
+  assert.equal(calls.length,2)
+  for(const doc of [desk('kairo'),desk('skew'),portal])new Function(doc.split('<script>')[1].split('</script>')[0])
+  assert(!portal.includes('/admin/hub'))
+  assert(desk('skew').includes('openMemberChat'))
+})

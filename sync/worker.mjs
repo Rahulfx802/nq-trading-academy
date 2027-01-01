@@ -1,6 +1,7 @@
+import {WorkerEntrypoint} from 'cloudflare:workers'
 import {futures} from './futures.mjs'
 import {createRemoteJWKSet, jwtVerify} from 'jose'
-import {serve,headers} from './membership.mjs'
+import {serve,headers,academyTask} from './membership.mjs'
 
 const providers = new Map()
 async function identity(request, env) {
@@ -24,5 +25,15 @@ export default {
     try {return await serve(request,env,who)} catch {
       return new Response('Progress service unavailable. Refresh to retry. Your saved data has not been reset.',{status:503,headers})
     }
+  }
+}
+
+// Named service binding only. Public traffic always enters through the JWT check above.
+export class AcademyDesk extends WorkerEntrypoint {
+  async dispatch(email,task){
+    return academyTask(this.env.DB,email,task)
+  }
+  async panel(email){
+    return academyTask(this.env.DB,email,{site:'skew',op:'panel'})
   }
 }

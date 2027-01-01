@@ -1,4 +1,4 @@
-import {portal} from './portal.mjs'
+import {portal,desk} from './portal.mjs'
 import {profile} from './profile.mjs'
 import {futures} from './futures.mjs'
 
@@ -15,7 +15,9 @@ async function roster(db) {
     (SELECT count(*) FROM json_each(l.data,'$.nq_cockpit_done_v3') WHERE type='true') AS lessons,
     (SELECT count(*) FROM json_each(l.data,'$.nq_lab_quiz') WHERE type='object') AS quizzes,
     (SELECT count(*) FROM skew_messages WHERE uid=m.uid AND sender='guest' AND unread=1) AS unread,
-    (SELECT max(at) FROM skew_messages WHERE uid=m.uid) AS latest
+    (SELECT substr(body,1,120) FROM skew_messages WHERE uid=m.uid ORDER BY id DESC LIMIT 1) AS lastBody,
+    (SELECT sender FROM skew_messages WHERE uid=m.uid ORDER BY id DESC LIMIT 1) AS lastSender,
+    (SELECT at FROM skew_messages WHERE uid=m.uid ORDER BY id DESC LIMIT 1) AS latest
     FROM skew_members m LEFT JOIN learning l ON l.email='member:'||m.uid
     WHERE m.uid!='owner' ORDER BY m.status='pending' DESC,m.created DESC`).all()
   const {results:events}=await db.prepare(`SELECT e.action,e.at,m.email FROM skew_events e
@@ -52,6 +54,16 @@ async function thread(db,owner,member,path,b){
   if(results.length)await db.prepare('UPDATE skew_messages SET unread=0 WHERE uid=? AND sender<>? AND unread=1 AND id<=?').bind(uid,sender,results[0].id).run()
   return json(results.reverse())
 }
+export async function academyTask(db,email,task){
+  if(!email||!await db.prepare("SELECT 1 FROM skew_members WHERE uid='owner' AND status='active' AND email=?").bind(email).first())return deny()
+  if(task?.site!=='skew')return deny()
+  const op=task.op
+  if(op==='panel')return html(desk('kairo'))
+  if(op==='list')return roster(db)
+  if(op==='change'||op==='delete')return manage(db,'/admin/'+op,task)
+  if(op==='send'||op==='read')return thread(db,true,null,'/messages/'+op,task)
+  return deny()
+}
 export async function serve(request,env,{email,sub}){
   const url=new URL(request.url), path=url.pathname, method=request.method, db=env.DB
   const post=method==='POST'
@@ -70,6 +82,11 @@ export async function serve(request,env,{email,sub}){
     const raw=await request.text()
     if(raw.length>10000)return deny(413)
     try{b=JSON.parse(raw)}catch{return deny(400)}
+    if(path==='/admin/hub'&&owner){
+      if(b?.site==='kairo')return env.JOURNAL.dispatch(email,b)
+      if(b?.op==='panel')return deny()
+      return academyTask(db,email,b)
+    }
     if(!b||b.email!==email||b.memberId!==uid)return deny()
   }
   if(path==='/access/request'&&post){
@@ -83,12 +100,16 @@ export async function serve(request,env,{email,sub}){
     if(method==='GET'&&path==='/assets/skew.svg')return assetResponse(await env.ASSETS.fetch(request))
     return deny()
   }
-  if(['/admin','/messages'].includes(path)&&method==='GET')return html(portal)
+  if(path==='/admin'&&method==='GET'&&owner)return html(desk('skew'))
+  if(path==='/messages'&&method==='GET')return new Response(null,{status:302,headers:{...headers,Location:owner?'/admin':'/?messages=open'}})
   if(path==='/admin/read'&&method==='GET')return roster(db)
   if(post&&['/admin/change','/admin/delete'].includes(path))return manage(db,path,b)
   if(post&&['/messages/read','/messages/send'].includes(path))return thread(db,owner,member,path,b)
   if(path==='/access/presence'&&post){
     await db.prepare("UPDATE skew_members SET seen=unixepoch(),views=views+? WHERE uid=? AND status='active'").bind(b.visit===true?1:0,uid).run()
+    if(!owner&&b.visit===true)await db.prepare(`INSERT INTO skew_events(uid,action)
+      SELECT uid,'Academy opened' FROM skew_members WHERE uid=? AND status='active'
+      AND NOT EXISTS(SELECT 1 FROM skew_events WHERE uid=? AND action='Academy opened' AND at>unixepoch()-120)`).bind(uid,uid).run()
     const {unread}=await (owner
       ? db.prepare("SELECT count(*) AS unread FROM skew_messages JOIN skew_members USING(uid) WHERE sender='guest' AND unread=1 AND status='active'")
       : db.prepare("SELECT count(*) AS unread FROM skew_messages WHERE uid=? AND sender='owner' AND unread=1").bind(uid)).first()
