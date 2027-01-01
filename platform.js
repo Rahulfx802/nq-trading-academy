@@ -53,7 +53,7 @@
     const header = $('.page-header', page);
     header.insertAdjacentHTML('beforeend',
       `<div class="lesson-meta"><button type="button" class="btn" data-open="lessons">Chapter guide</button><button type="button" class="btn bm" data-bm="${m.id}" aria-pressed="false">☆ Bookmark</button></div>
-      ${previous.length ? '<p class="prereq muted">Prerequisites · '+previous.map(chapterLink).join(', ')+'</p>' : '<p class="prereq muted">Prerequisites · None</p>'}
+      ${previous.length ? '<p class="prereq muted">Prerequisites · '+previous.map(chapterLink).join(', ')+'</p>' : '<p class="prereq muted">Start here · No previous lessons needed</p>'}
       ${related.length ? '<p class="prereq muted">Explore later · '+related.map(chapterLink).join(', ')+'</p>' : ''}`);
     header.insertAdjacentHTML('afterend', `${window.courseBlocks(l)}<article class="card chapter-reader">
       <div><h3>${esc(lessonCase.question)}</h3><p>${esc(lessonCase.idea)}</p>
@@ -105,7 +105,7 @@
     function show() {
       prediction.disabled = false;
       prediction.value = '';
-      out.textContent = scores[id]?.total ? `Latest ${scores[id].last} / ${sets.length} · Best ${scores[id].best}` : '';
+      out.textContent = scores[id]?.total ? `Latest ${scores[id].last} / ${scores[id].total} · Best ${scores[id].best}` : '';
       $('.question-set',box).innerHTML = Learning.shuffle(sets).map(Learning.shuffled).map((x,n)=>`<fieldset class="mq" data-a="${x.a}">
         <legend>${n+1}. ${esc(x.t)}</legend>
         ${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
@@ -191,7 +191,7 @@
       return link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${s?.total ? s.last + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
     }).join('');
 
-    $('#learnBody').innerHTML = card('Your statistics', stats) +
+    $('#learnBody').innerHTML = card('Your statistics', stats) + card('Review from memory',(recent.length?recent:[MODS[0].id]).slice(0,3).map(id=>Teach.recap(id)).join('')) +
       `<div class="grid g-2">${card('Bookmarks', rows(marks, 'Your Skew bookmarks will appear here.'))}${card('Recently studied', rows(recent, 'Nothing yet.'))}</div>` +
       card('Completed lessons', rows(MODS.filter(m => isDone(m.id)).map(m => m.id), 'Use the completion checkbox at the end of each lesson.')) +
       card('Reset', '<p class="small muted">Progress is saved only in this browser.</p><button type="button" class="btn" id="resetAll">Clear my progress</button>');
@@ -202,7 +202,7 @@
     phase.ids.map(id => {
       const {m, heads} = concepts[idx(id)];
       const tags = [...new Map([...(topics.get(id)||[]), ...heads.map(h=>Study.display(h.text)), byId[id].chapter.question].map(t=>[normalize(t),t])).values()];
-      return `<div class="concept"><strong>${link(id, m.label+' · '+esc(m.title), 'inline-link')}</strong><div class="chips">${tags.map(t=>link(id,esc(t),'chip')).join('')}</div></div>`;
+      return `<div class="concept"><strong>${link(id, m.label+' · '+esc(m.title), 'inline-link')}</strong><p class="small">${esc(byId[id].tutor.plain)}</p><div class="chips">${tags.map(t=>link(id,esc(t),'chip')).join('')}</div></div>`;
     }).join(''))).join('');
 
   const gl = [...glossary].sort((a, b) => a[0].localeCompare(b[0]));
@@ -311,8 +311,12 @@
   MODS.forEach((m, i) => {
     const l = lessons[i];
     index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'Chapter', text: `${m.label} Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
+    if(REPLAYS[m.id]){
+      const r=REPLAYS[m.id];
+      index.push({id:m.id,title:'Replay · '+r[0],kind:'Interactive replay',text:[m.title,'replay',...r.flat(3)].join(' '),w:2});
+    }
     concepts[i].heads.forEach(h => index.push({ id: m.id, title: h.text, kind: 'Concept', text: h.text.toLowerCase(), w: 2 }));
-    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'In lesson text', text: $('#page-' + m.id).textContent.toLowerCase(), w: 0 });
+    index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'In lesson text', text: ($('#page-' + m.id).textContent+' '+[l.tutor.story,...l.tutor.steps.flat(),...l.tutor.cases.flat(),...l.tutor.flow.flat(),l.tutor.memory,...l.tutor.trap].join(' ')).toLowerCase(), w: 0 });
   });
   glossary.forEach(([t, d, i]) => index.push({ id: i, title: t, kind: 'Glossary', text: (t + ' ' + d).toLowerCase(), w: 1 }));
 
@@ -321,7 +325,7 @@
   const input = $('#search'), results = $('#results');
   const closeSearch = () => { results.hidden = true; input.setAttribute('aria-expanded', 'false'); };
   function search() {
-    const query = normalize(input.value);
+    const query = normalize(input.value).replace(/\babsor(?:b|bs|p)tion\b/g,'absorption');
     const words = query.split(/\s+/).filter(Boolean);
     if (!words.length || words.join('').length < 2) return closeSearch();
     const direct = input.value.trim().match(/^(lesson|step|(?:ref\s*)?ch(?:apter)?\.?)\s*0*(\d+)$/i);

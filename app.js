@@ -142,7 +142,7 @@
       b.className = 'road-card' + (ok ? ' done' : '');
       const lesson = window.LAB.byId[m.id];
       b.innerHTML = `<button type="button" class="chapter-open" data-open="${m.id}"><span class="road-top"><span class="step-tag">Lesson ${m.step} <small class="ref-ch">Ref Ch ${m.num}</small></span><span>${ok?'✓ DONE':'OPEN →'}</span></span><strong>${esc(m.title)}</strong><span class="muted">${esc(lesson.chapter.question)}</span></button>
-        <span class="course-phase">Phase ${level.n}</span><span class="pretag">Prerequisites · ${lesson.required.map(id=>'Ch. '+window.LAB.byId[id].number).join(', ')||'None'}</span>
+        <span class="course-phase">${TUTORS[m.id].cases.length} examples · Replay · 2 diagrams</span><span class="pretag">Prerequisites · ${lesson.required.map(id=>'Ch. '+window.LAB.byId[id].number).join(', ')||'None'}</span>
         ${window.courseSources(lesson)}`;
       grid.appendChild(b);
     });
@@ -186,6 +186,7 @@
   }
   document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => goTo(b.dataset.go));
   renderRoadmap(); renderFooters();
+  document.addEventListener('DOMContentLoaded',renderRoadmap,{once:true});
   window.NQ = { MODS, goTo, isDone: id => !!done[id] };
 
   // ============ M1: BOND SEESAW ============
@@ -304,7 +305,7 @@
 
   // ============ M6: NEWS RIPPLE SIMULATOR ============
   const newsMap = {
-    cpiHot: { title: 'CPI Prints HOT (3.3% vs 2.9% est.)', cls: 'bad', y2: '↑↑ Surges', y10: '↑↑ Spikes', dxy: '↑↑ Jumps', vix: '↑ Rises', nq: '↓↓ Drops hard', tip: 'Do NOT blindly catch the first red candle. Wait for 9:35–9:45 ET after yields settle & CVD shows absorption.' },
+    cpiHot: { title: 'CPI Prints HOT (3.3% vs 2.9% est.)', cls: 'bad', y2: '↑↑ Surges', y10: '↑↑ Spikes', dxy: '↑↑ Jumps', vix: '↑ Rises', nq: '↓↓ Drops hard', tip: 'Sample outcome only. Compare the next two intervals of yields, signed trades and price movement. CVD alone cannot establish absorption.' },
     cpiCool: { title: 'CPI Prints COOL (2.6% vs 2.9% est.)', cls: 'ok', y2: '↓↓ Crashes', y10: '↓↓ Drops', dxy: '↓↓ Falls', vix: '↓↓ Vol crush', nq: '↑↑ Explosive rally', tip: 'Vanna tailwind! Pullbacks to LVN / opening-drive LVN often hold cleanly.' },
     unempSpike: { title: 'Unemployment Spikes (4.0% → 4.5%)', cls: 'warn', y2: '↓↓ Drops fast', y10: '↓ Safety bid', dxy: '↓ Weakens', vix: '↑↑ Backwardation', nq: '↓→ Growth panic', tip: 'Bad jobs hurt earnings faster than cuts help! Cut prop size immediately.' },
     nfpStrong: { title: 'NFP Strong (+290k vs +160k est.)', cls: 'warn', y2: '↑ Firms up', y10: '↑ Creeps up', dxy: '↑ Higher', vix: '→ Calm', nq: '↔ Tug-of-war', tip: 'In inflation fear, strong jobs = hawkish pressure. Let AMT Open Type decide!' },
@@ -414,10 +415,10 @@
   // ============ M9: AMT, VP, OPEN TYPES & GRADER ============
   let activeVp = 'd';
   const vpMap = {
-    d: { t: 'D-Shape (Balanced)', bars: [6,12,22,42,68,92,100,90,66,40,20,10,5], poc: 6, val: 3, vah: 9, d: 'Buyers & sellers agree on value (70% volume inside VAH–VAL).', p: 'Fade edges back to POC — especially in +GEX!' },
-    p: { t: 'P-Shape (Short Covering)', bars: [6,8,9,10,14,24,52,85,100,88,62,30,12], poc: 8, val: 6, vah: 10, d: 'Thin tail below + fat bell high. Shorts squeezed out.', p: 'Hold above LVN neck = bullish; lose stem = full fill.' },
-    b: { t: 'b-Shape (Liquidation)', bars: [12,30,64,92,100,82,48,22,12,9,8,6,5], poc: 4, val: 2, vah: 6, d: 'Sharp drop leaving thin tail above, volume pools low.', p: 'Short weak bounces to LVN/VAH or wait for CVD absorption low.' },
-    dd: { t: 'Double Distribution (Trend)', bars: [18,56,88,72,32,12,10,13,36,82,100,74,22], poc: 10, val: 8, vah: 12, d: 'Two bells linked by thin LVN single-print bridge.', p: 'Trade with trend; thin LVN bridge is line in the sand!' }
+    d: { t: 'D-Shape (Balanced)', bars: [6,12,22,42,68,92,100,90,66,40,20,10,5], poc: 6, val: 3, vah: 9, d: 'Buyers & sellers agree on value (70% volume inside VAH–VAL).', p: 'Test whether the edges reject price or trading starts building outside. A gamma estimate alone cannot decide this.' },
+    p: { t: 'P-Shape (Short Covering)', bars: [6,8,9,10,14,24,52,85,100,88,62,30,12], poc: 8, val: 6, vah: 10, d: 'More volume at the top, less below. Short covering is one possible cause.', p: 'Compare a rotation in the upper cluster with a return down the thin region.' },
+    b: { t: 'b-Shape (Liquidation)', bars: [12,30,64,92,100,82,48,22,12,9,8,6,5], poc: 4, val: 2, vah: 6, d: 'Sharp drop leaving thin tail above, volume pools low.', p: 'Compare selling at the low with how far price moved. Check traded volume and bid replenishment.' },
+    dd: { t: 'Double Distribution (Trend)', bars: [18,56,88,72,32,12,10,13,36,82,100,74,22], poc: 10, val: 8, vah: 12, d: 'Two areas of heavy trade linked by a thinner area. Check a time profile separately for single prints.', p: 'Check whether trading begins to build between the two clusters.' }
   };
   function drawVp() {
     const c = document.getElementById('vpCanvas');
@@ -440,7 +441,7 @@
       ctx.setLineDash([]); ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(txt, w - pad.r + 8, y + 4);
     };
     lr(d.vah, 'VAH (Top)', va); lr(d.poc, 'POC (Max)', poc); lr(d.val, 'VAL (Bot)', va);
-    document.getElementById('vpInfo').innerHTML = `<h4>${d.t}</h4><p class="muted">${d.d}</p><div class="example"><strong>Playbook:</strong> ${d.p}</div><p class="xs dim" style="margin-top:8px;">HVN = fat magnets. LVN = thin, fast areas.</p>`;
+    document.getElementById('vpInfo').innerHTML = `<h4>${d.t}</h4><p class="muted">${d.d}</p><div class="example"><strong>Playbook:</strong> ${d.p}</div><p class="xs dim" style="margin-top:8px;">Compare the high-volume regions (HVN) and low-volume regions (LVN). A profile alone cannot identify who traded.</p>`;
   }
   document.querySelectorAll('#vpBtns button').forEach(b => b.onclick = () => {
     activeVp = b.dataset.vp;
@@ -449,15 +450,15 @@
   });
 
   const openMap = {
-    od: { n: 'Open-Drive (Strongest)', p: 'M15,92 L45,74 L80,52 L115,34 L152,18', c: 'Vertical CVD from the bell — never revisits open.', a: 'DO NOT fade! Join pullbacks to first LVN.' },
-    otd: { n: 'Open-Test-Drive (Test & Go)', p: 'M15,62 L40,90 L58,66 L98,42 L152,20', c: 'Tests an edge → heavy CVD absorption → rockets back!', a: 'A classic auction setup. Enter reclaim across open.' },
-    orr: { n: 'Open-Rejection-Reverse', p: 'M15,62 L48,24 L72,42 L106,72 L152,95', c: 'Hits wall, stalls, flips CVD hard against first push.', a: 'Enter on loss of open + CVD flip to prior POC.' },
-    oa: { n: 'Open-Auction (Balanced Chop)', p: 'M15,58 L42,40 L68,72 L96,46 L124,68 L152,55', c: 'Flat messy zig-zag CVD around prior POC.', a: 'Wait for Initial Balance (9:30–10:30), then fade edges!' }
+    od: { n: 'Open drive', p: 'M15,62 L45,55 L80,41 L115,34 L152,18', c: 'In this illustration, price moves away from the open without a meaningful return.', a: 'Check whether continued participation supports the move. A return through the open would weaken it.' },
+    otd: { n: 'Open-Test-Drive (Test & Go)', p: 'M15,62 L40,90 L58,66 L98,42 L152,20', c: 'Price tests an edge, stalls, then returns through the open.', a: 'Compare the return through the open with a second test that fails.' },
+    orr: { n: 'Open-Rejection-Reverse', p: 'M15,62 L48,24 L72,42 L106,72 L152,95', c: 'Hits wall, stalls, flips CVD hard against first push.', a: 'Look for renewed business inside the range after the first push fails.' },
+    oa: { n: 'Open-Auction (Balanced Chop)', p: 'M15,58 L42,40 L68,72 L96,46 L124,68 L152,55', c: 'Flat messy zig-zag CVD around prior POC.', a: 'Mark the first hour’s range, then compare a brief test with sustained trading outside.' }
   };
   function renderOpen(k) {
     const o = openMap[k];
     document.querySelectorAll('#openBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.openingType === k ? 'true' : 'false'));
-    document.getElementById('openOut').innerHTML = `<div class="subcard"><svg viewBox="0 0 165 108" style="width:100%;height:auto;"><line x1="10" y1="62" x2="155" y2="62" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="12" y="57" font-size="11" fill="var(--muted)">Open</text><path d="${o.p}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="subcard"><h4>${o.n}</h4><p class="muted"><strong>CVD:</strong> ${o.c}</p></div><div class="subcard"><div class="example" style="margin:0;"><strong>Action:</strong> ${o.a}</div></div>`;
+    document.getElementById('openOut').innerHTML = `<div class="subcard"><svg viewBox="0 0 165 108" style="width:100%;height:auto;"><line x1="10" y1="62" x2="155" y2="62" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="12" y="57" font-size="11" fill="var(--muted)">Open</text><path d="${o.p}" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round"/></svg></div><div class="subcard"><h4>${o.n}</h4><p class="muted"><strong>Observation</strong> · ${o.c}</p></div><div class="subcard"><div class="example" style="margin:0;"><strong>Check</strong> · ${o.a}</div></div>`;
   }
   document.querySelectorAll('#openBtns button').forEach(b => b.onclick = () => renderOpen(b.dataset.openingType)); renderOpen('od');
 
@@ -475,16 +476,18 @@
 
   // ============ M10: PROP SIZER & CHECKLIST ============
   function updProp() {
-    const dd = +document.getElementById('pfTier').value, dll = +document.getElementById('pfDll').value || 1000;
-    const pct = +document.getElementById('pfRiskPct').value || 10, sl = +document.getElementById('pfSlPts').value || 25;
+    const dd = +document.getElementById('pfTier').value, dll = +document.getElementById('pfDll').value;
+    const pct = +document.getElementById('pfRiskPct').value, sl = +document.getElementById('pfSlPts').value;
     const mod = +document.getElementById('pfRegime').value;
-    const risk = Math.round(dd * (pct / 100) * mod), mnq = Math.max(1, Math.floor(risk / (sl * 2))), nq = Math.floor(risk / (sl * 20));
+    const valid = ['pfRiskPct','pfSlPts','pfDll'].every(id=>{const el=document.getElementById(id); return el.value!=='' && el.validity.valid;});
+    const risk = valid ? Math.floor(Math.min(dll,dd * (pct / 100) * mod)) : 0;
+    const mnq = risk ? Math.floor(risk / (sl * 2)) : 0, nq = risk ? Math.floor(risk / (sl * 20)) : 0;
     document.getElementById('pfRiskUsd').textContent = '$' + risk.toLocaleString();
-    document.getElementById('pfRiskSub').textContent = `${pct}% DD × ${mod}×`;
+    document.getElementById('pfRiskSub').textContent = valid ? `Lower of daily room or ${pct}% DD × ${mod}` : "Enter valid amounts";
     document.getElementById('pfMnq').textContent = mnq + ' MNQ';
     document.getElementById('pfNq').textContent = nq + ' NQ';
-    document.getElementById('pfNqWarn').textContent = nq === 0 ? `Use MNQ ($${sl * 20}/NQ > $${risk})` : `$${nq * sl * 20} risk`;
-    document.getElementById('pfLosses').textContent = `${Math.max(1, Math.floor(dd / risk))} / ${Math.max(1, Math.floor(dll / risk))}`;
+    document.getElementById('pfNqWarn').textContent = !valid ? "Check the inputs" : nq === 0 ? `One NQ needs $${sl * 20} before costs` : `$${nq * sl * 20} before costs`;
+    document.getElementById('pfLosses').textContent = risk ? `${Math.floor(dd / risk)} / ${Math.floor(dll / risk)}` : "—";
   }
   ['pfTier', 'pfDll', 'pfRiskPct', 'pfSlPts', 'pfRegime'].forEach(id => document.getElementById(id).addEventListener('input', updProp)); updProp();
 
@@ -497,7 +500,7 @@
     'Mark DEX/GEX Walls & Zero Gamma (basis-converted to NQ)',
     'Mark Volume Profile VAH / POC / VAL, ONH/ONL & HTF LVNs',
     'Set MNQ contract size off Max Drawdown × today’s VIX regime',
-    '9:30–9:35 ET (8:00–8:05 IST): HANDS OFF — spot AMT Open Type!',
+    'Watch 09:30–09:35 New York time. In India this begins at 19:00 during US daylight time or 20:00 during standard time.',
     'Take only A+ confluence & obey 2-loss hard daily lockout!'
   ];
   let chkState = {}; try { chkState = JSON.parse(localStorage.getItem(K_CHK) || '{}'); } catch (e) {}
@@ -561,7 +564,15 @@
     { q: 'A dealer starts delta neutral and is net long gamma. Spot rises slightly with other inputs fixed. Which trade restores neutrality?', o: ['Sell some underlying', 'Buy more underlying', 'No adjustment because initial delta was zero'], a: 0, e: 'Positive gamma increases position delta on a rise. The hedge offsets this change.' },
     { q: 'A trailing loss threshold is $98,500 and equity is $99,100. How much room remains before fees and further threshold changes?', o: ['$600', '$1,500', '$900'], a: 0, e: 'Use current equity minus the binding threshold. Verify how the provider treats open positions.' }
   ];
-  let mixed = Learning.shuffle(quiz).map(Learning.shuffled);
+  // Keep a 22-question exam. Rotate one worked scenario from each phase into every run.
+  function finalQuestions(){
+    const fresh=CURRICULUM.map(c=>{
+      const [q,a,b,d,e]=TUTORS[Learning.shuffle(c.ids)[0]].check;
+      return {q,o:[a,b,d],a:0,e};
+    });
+    return Learning.shuffle([...Learning.shuffle(quiz).slice(0,22-fresh.length),...fresh]).map(Learning.shuffled);
+  }
+  let mixed = finalQuestions();
   let qAns = {}, best = 0; try { best = +localStorage.getItem(K_BEST) || 0; } catch (e) {}
   function renderQuiz() {
     const box = document.getElementById('quizBox'); box.innerHTML = ''; let s = 0;
@@ -592,7 +603,7 @@
     document.getElementById('quizScore').textContent = `Score: ${s} / ${quiz.length}`;
     document.getElementById('quizBest').textContent = `Best: ${best} / ${quiz.length}`;
   }
-  document.getElementById('quizReset').onclick = () => { qAns = {}; mixed = Learning.shuffle(quiz).map(Learning.shuffled); renderQuiz(); }; renderQuiz();
+  document.getElementById('quizReset').onclick = () => { qAns = {}; mixed = finalQuestions(); renderQuiz(); }; renderQuiz();
 
   function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); }
 

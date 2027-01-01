@@ -120,7 +120,7 @@ const sources = {
   ],
   "ismp": [
     "ISM · About This Report, diffusion indexes and composites",
-    "https://www.ismworld.org/globalassets/pub/research-and-surveys/rob/pmi/de4d202509pmi.pdf#page=4"
+    "https://www.ismworld.org/globalassets/pub/research-and-surveys/rob/pmi/r4in202610pmi.pdf#page=4"
   ],
   "adp": [
     "ADP · National Employment Report methodology",

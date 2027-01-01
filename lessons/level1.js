@@ -94,17 +94,17 @@ read: ['cmeSpec', 'settle'] });
 
 L('f-limits', 1, 'Intermediate', ['f-sessions'], 'Halts & Price Limits', 'Circuit Breakers and Price Limits', {
 what: 'Price limits are the furthest a futures contract may trade from a reference price. Circuit breakers are market-wide halts triggered by large index falls.',
-how: ['Overnight (5:00 PM to 8:30 AM CT), US equity index futures are limited to 7% up or down from the reference fixing.', 'During the day (8:30 AM to 2:25 PM CT) there are downside limits of 7%, 13% and 20%. From 2:25 to 3:00 PM CT only the 20% limit applies. From 3:00 to 4:00 PM CT the ±7% band resumes, subject to the 20% downside floor.', 'The stock market-wide breakers are based on the S&P 500: Level 1 (7%) and Level 2 (13%) pause trading for 15 minutes if hit before 3:25 PM ET; Level 3 (20%) ends the day.'],
+how: ['Overnight from 5:00 PM to 8:30 AM Chicago time (CT), the NQ band is centred on the 3:00 PM CT futures fixing. Each side spans 7% of the cash Nasdaq-100 index at that time. A separate dynamic circuit breaker can interrupt trading inside that band.', 'From 8:30 AM to 2:25 PM CT, successive downside limits apply at 7%, 13% and 20%. From 2:25 to 3:00 PM CT only the 20% limit applies. From 3:00 to 4:00 PM CT the ±7% band resumes, subject to the 20% downside floor.', 'The stock market uses the S&P 500 decline from the previous close. On a normal full day the first 7% and 13% crossings before 3:25 PM Eastern time trigger 15-minute stock pauses. A 20% drop ends the session. Futures can have a different reopening time.'],
 why: 'At a limit you may be unable to exit at any price you expect.',
-math: ['Limit down price = reference × (1 − limit %).', 'Reference 21,000: overnight band 19,530 to 22,470.'],
-eg: 'With a reference of 20,000 the day-session levels are 18,600, 17,400 and 16,000.',
-nq: 'Nasdaq futures limits are coordinated with the S&P 500 contract, so a broad selloff can halt NQ too.',
-use: 'Know the levels on extreme days and reduce exposure before weekends in a crisis.',
+math: ['Overnight NQ edges ≈ futures fixing ± (0.07 × cash index). Use published exchange levels for the actual session.', 'If both numbers are 21,000, the width on each side is 1,470 points. The band runs from 19,530 to 22,470.'],
+eg: 'If the futures fixing and the index are both 20,000, the illustrative day-session downside levels are 18,600, 17,400 and 16,000.',
+nq: 'A broad S&P 500 cash market halt can pause NQ too. NQ can separately reach its own price limits.',
+use: 'In replay, test how a gap after a halt changes your assumed exit price.',
 myth: 'A limit is not a support level or a guaranteed bounce.',
 limits: 'The exact reference and rounding rules are in the CME rulebook.',
 fails: 'A stop order cannot protect you through a locked-limit market or a weekend gap.',
-ex: 'Reference 19,000. Where is the first day-session limit?', ans: '19,000 × 0.93 = 17,670.',
-quiz: [['Overnight equity index limit', ['±7%', '±2%', 'None'], 0, 'Seven percent each way.'], ['A Level 3 breaker (20%)', ['Pauses 15 minutes', 'Ends trading for the day', 'Does nothing'], 1, 'Market closes.']],
+ex: 'Both reference values are 19,000. Where is the first day-session downside limit before rounding?', ans: '19,000 − (0.07 × 19,000) = 17,670.',
+quiz: [['How far does the NQ overnight band extend either side of the fixing, as a percentage of the cash index?', ['±7%', '±2%', 'None'], 0, 'Each side spans 7% of the 3 PM CT index level.'], ['A Level 3 stock market breaker (20%)', ['Pauses 15 minutes', 'Ends trading for the day', 'Does nothing'], 1, 'The S&P 500 decline triggers a market-wide closure.']],
 read: ['limits'] });
 
 L('f-liquidity', 1, 'Beginner', ['f-family'], 'Liquidity & Orders', 'Liquidity, Spreads, Slippage and Order Types', {

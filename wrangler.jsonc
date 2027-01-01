@@ -1,6 +1,6 @@
 {
   "name": "nq-trading-academy",
-  "main": "sync/worker.mjs",
+  "main": "sync/release-worker.mjs",
   "compatibility_date": "2026-01-01",
   "keep_vars": true,
   "build": {
@@ -11,7 +11,13 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  "services": [{"binding":"JOURNAL","service":"nq-journal","entrypoint":"JournalDesk"}],
+  "services": [
+    {
+      "binding": "JOURNAL",
+      "service": "nq-journal",
+      "entrypoint": "JournalDesk"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -28,5 +34,32 @@
     "crons": [
       "* * * * *"
     ]
-  }
+  },
+  "no_bundle": true,
+  "ratelimits": [
+    {
+      "name": "READ_LIMIT",
+      "namespace_id": "821310",
+      "simple": {
+        "limit": 360,
+        "period": 60
+      }
+    },
+    {
+      "name": "WRITE_LIMIT",
+      "namespace_id": "821311",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "SENSITIVE_LIMIT",
+      "namespace_id": "821312",
+      "simple": {
+        "limit": 12,
+        "period": 60
+      }
+    }
+  ]
 }

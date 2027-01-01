@@ -1,0 +1,56 @@
+/* Shared lesson and lab replay player. */
+.rp {scroll-margin-top:84px;container-type:inline-size;min-width:0;color:var(--fg);}
+.rp .rp-body {padding:clamp(12px,2.1cqw,22px);background:var(--card-2);border:1px solid var(--border);border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;}
+.rp .rp-options,.rp .rp-nav {display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.rp .rp-key {font-size:13px;line-height:1.4;font-weight:650;}
+.rp .rp-k0 {color:var(--sea);}
+.rp .rp-k1 {color:var(--ink);}
+.rp .btn {min-height:38px;white-space:normal;max-width:100%;line-height:1.4;height:auto;text-align:center;overflow-wrap:anywhere;}
+.rp [aria-pressed=true],.rp [aria-pressed=true]:hover {background:var(--wash);box-shadow:inset 0 0 0 1px var(--ink);color:var(--fg);}
+.rp .rp-stage {display:contents;}
+.rp .rp-unit,.rp .rp-stage-name {font-size:13px;font-weight:650;line-height:1.4;color:var(--muted);}
+.rp .rp-stage-name {color:var(--fg);}
+.rp .rp-viz {min-width:0;align-self:center;}
+.rp .rp-plot {display:block;width:100%;height:auto;color:var(--muted);overflow:visible;margin:5px 0 9px;}
+.rp .rp-plot text {fill:currentColor;font:12px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;}
+.rp .rp-stops {display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr));}
+.rp .rp-stops button {min-height:54px;min-width:0;overflow-wrap:anywhere;padding:6px 5px;cursor:pointer;border:1px solid var(--border);border-radius:8px;color:var(--fg);background-color:var(--card);font:500 13px/1.3 Inter,system-ui,sans-serif;}
+.rp .rp-stops button small {display:block;color:var(--ink);font-weight:700;font-size:11px;margin-bottom:2px;}
+.rp .rp-describe {min-width:0;display:grid;gap:9px;align-content:start;}
+.rp .rp-path {border-top:1px solid var(--border-strong);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;padding-top:10px;min-width:0;}
+.rp .rp-path strong {font-size:clamp(16px,2.3cqw,21px);font-variant-numeric:tabular-nums;}
+.rp .rp-path p,.rp .rp-think {grid-column:1/-1;color:var(--fg);font-size:15px;line-height:1.55;margin:0;}
+.rp .rp-think,.rp .rp-finish {font-size:14px;line-height:1.6;color:var(--ink);}
+.rp .rp-nav {grid-row:3;}
+.rp .rp-nav label {font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-left:auto;}
+.rp .rp-nav select {width:auto;min-width:0;padding:7px 6px;font-size:14px;background:var(--card);border:1px solid var(--border-strong);border-radius:6px;color:var(--fg);}
+.rp .btn:disabled {opacity:.52;cursor:default;}
+.rp .btn[data-rp=play],.teach-actions .btn[data-jump=".rp"] {background:var(--ink);color:var(--bg);border-color:transparent;font-weight:700;}
+.rp .rp-deeper {padding-top:20px;}
+.rp .rp-deeper h4 {font-size:17px;color:var(--sea);}
+.rp .rp-deeper .reading {margin:0;}
+#teach-gallery .rp {padding-bottom:22px;border-bottom:1px solid var(--border);}
+@container (min-width:790px) {
+ .rp .rp-body {grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);column-gap:24px;}
+ .rp .rp-options,.rp .rp-nav,.rp .rp-finish,.rp .rp-think {grid-column:1/-1;}
+ .rp .rp-viz {grid-column:1;grid-row:2;}
+ .rp .rp-describe {grid-column:2;grid-row:2;align-self:start;}
+ .rp .rp-plot {max-height:290px;}
+}
+@container (max-width:580px) {
+ .rp .btn {min-height:40px;padding:8px 10px;}
+ .rp .rp-options {display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:stretch;}
+ .rp .rp-options [data-rp=mode2] {grid-column:1/-1;}
+ .rp .rp-nav {display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;}
+ .rp .rp-nav label {grid-column:2/-1;}
+ .rp .rp-stops button {font-size:12px;}
+ .rp .rp-plot text {font-size:14px;}
+ .rp .rp-path p {font-size:14px;}
+ .rp .rp-path {grid-template-columns:minmax(0,1fr) minmax(0,auto);}
+}
+@media (prefers-reduced-motion:no-preference) {
+ .rp .rp-k0 .rp-new {stroke-dasharray:100;animation:rp-trace .38s ease-out both;}
+ .rp .rp-k1 .rp-new {animation:rp-fade .38s ease-out both;}
+ @keyframes rp-trace {from {stroke-dashoffset:100} to {stroke-dashoffset:0}}
+ @keyframes rp-fade {from {opacity:.1} to {opacity:1}}
+}

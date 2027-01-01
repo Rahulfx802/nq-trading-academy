@@ -46,7 +46,7 @@ read: ['dalton'], demo: 'devpoc' });
 
 L('a-nodes', 5, 'Intermediate', ['m25'], 'Nodes & Excess', 'HVN, LVN, Single Prints, Poor Highs/Lows and Excess', {
 what: 'HVN and LVN are high and low volume areas. Single prints are prices touched by only one TPO period. A poor high or low is flat, with several TPOs at the extreme. Excess is a sharp rejection tail.',
-how: ['HVNs show prior agreement; price often slows there.', 'LVNs and single prints show fast movement with little trade.', 'Excess suggests the auction finished at that end; a poor extreme suggests it may not have.'],
+how: ['An HVN records relatively heavy trading in a price region. Later reactions vary.', 'An LVN has relatively little volume. A single print records one time bracket, which can include many contracts.', 'Excess suggests the auction finished at that end; a poor extreme suggests it may not have.'],
 why: 'They describe where trade was efficient and where it was not.',
 math: ['A tail is usually counted when at least two single TPOs sit at an extreme.'],
 eg: 'Low touched by three periods at exactly the same price: a poor low. Low with a 40-point single-print tail: excess.',
@@ -92,14 +92,14 @@ read: ['cmeFaq'], demo: 'footprint' });
 
 L('a-absorb', 5, 'Advanced', ['a-footprint'], 'Absorption & Traps', 'Absorption, Exhaustion and Trapped Traders', {
 what: 'Absorption is aggressive volume met by passive orders without price progress. Exhaustion is aggression drying up. Trapped traders may have entered a break that failed and may exit; identities and future actions are inferred.',
-how: ['Absorption: large delta, little movement.', 'Exhaustion: each new extreme comes with less volume and delta.', 'Trap: break of a level, heavy entry, quick return; stops fuel the reverse move.'],
+how: ['Absorption: large delta, little movement.', 'Exhaustion: each new extreme comes with less volume and delta.', 'A break and quick return may leave recent entrants under pressure. Their exits could add to a reverse move.'],
 why: 'These describe the moment one side’s effort stops working.',
-math: ['Effort versus result: Absolute price move ÷ absolute nonzero delta can be a rough effort/result proxy; normalize by context and skip near-zero delta.'],
+math: ['For equal windows, divide 100 times the absolute midpoint move in ticks by absolute delta. A smaller result means less movement per 100 net contracts. Skip small or nearly balanced samples.'],
 eg: '1,500 net buy delta at the high adds 2 points, after 1,500 earlier moved 25. Then price drops below the break: some breakout buyers may be trapped.',
-nq: 'Most useful at overnight extremes and value edges.',
+nq: 'In replay, compare tests at overnight extremes and value edges with equally active periods in the middle of the range.',
 use: 'Require the price response, not only the footprint.',
 myth: 'Big volume at a high is not always absorption; it can precede continuation.',
-limits: 'Visible only in hindsight until price responds.',
+limits: 'A stall can be observed as it happens. Subsequent trading helps distinguish a pause from rejection.',
 fails: 'The passive side can be overrun and the trend continues.',
 ex: 'New high on much lower volume and delta. Which pattern?', ans: 'Possible exhaustion.',
 quiz: [['NQ tests yesterday’s high. CVD rises sharply for three minutes but price barely moves. Which interpretation fits best?', ['Resting offers may be absorbing market buys', 'Buyers have established value above the high', 'Aggressive buyers are withdrawing as the high approaches'], 0, 'Buyers are still crossing the spread. Watch for replenishment and rejection before inferring a trap.'], ['Which observation most challenges the trapped-long thesis after a breakout?', ['Volume builds above the high and a retest holds', 'Price closes back inside the prior range', 'Heavy buying produces a second stalled push'], 0, 'Sustained acceptance is stronger counterevidence than a brief print.']],

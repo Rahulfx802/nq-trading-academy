@@ -91,6 +91,13 @@
     title.textContent=entry.title;
     warning.textContent=entry.warning;
     list.replaceChildren();
+    const t=LAB.byId[entry.button.dataset.topic]?.tutor;
+    if(t){
+      for(const [heading,body] of [['In plain English',t.plain],['Remember',t.memory]]){
+        const dt=document.createElement('dt'),dd=document.createElement('dd');
+        dt.textContent=heading; dd.textContent=body; list.append(dt,dd);
+      }
+    }
     labels.forEach((label,i)=>{
       const dt=document.createElement('dt'),dd=document.createElement('dd');
       dt.textContent=label;

@@ -24,6 +24,8 @@
   <link rel="stylesheet" href="daily.css?v=steps2" />
   <meta name="theme-color" content="#050a14" />
   <link rel="stylesheet" href="desk.css" />
+  <link rel="stylesheet" href="lessons.css?v=teach1" />
+  <link rel="stylesheet" href="replays.css" />
 </head>
 <body data-theme="institutional">
 <a class="skip" href="#main">Skip to content</a>
@@ -142,7 +144,7 @@
 
       <section id="page-daily" class="page"></section>
       <section id="page-lessons" class="page">
-        <div class="page-header"><h2>Lessons</h2><p>7 phases · 88 lessons · Practice with simulated prices and historical examples.</p></div>
+        <div class="page-header"><h2>Lessons</h2><p>7 phases · 88 lessons · Start with an everyday example, play two scenarios side by side and solve a new case.</p></div>
         <div class="card">
           <div class="between" style="margin-bottom:10px;">
             <h3 data-guide="study">Your learning path</h3>
@@ -165,7 +167,7 @@
       </section>
 
       <section id="page-quizzes" class="page">
-        <div class="page-header"><h2>Quizzes</h2><p>Every lesson quiz and your best score. The 22-question final quiz is in <span data-lref="m29"></span>.</p></div>
+        <div class="page-header"><h2>Quizzes</h2><p>Practise a phase, take a lesson quiz or try the mixed final quiz in <span data-lref="m29"></span>.</p></div>
         <div class="card"><div id="quizList"></div></div>
       </section>
 
@@ -190,7 +192,7 @@
       </section>
 
       <section id="page-visuallab" class="page">
-        <div class="page-header"><h2>Visual Learning Lab</h2><p>Interactive simulations for bonds, yields, Greeks, IV surface, GEX, skew, Volume/TPO Profile, CVD, footprint, DOM, breadth, and Monte Carlo. <strong>All series are illustrative / simulated data — never live market quotes.</strong></p></div>
+        <div class="page-header"><h2>Visual Learning Lab</h2><p>Choose any lesson to replay two examples. Select a step, press Play or use Compare both to see the difference. Explore the simulations below for bonds, yields, Greeks, IV surface, GEX, skew, Volume/TPO Profile, CVD, footprint, DOM, breadth, and Monte Carlo. <strong>All series are illustrative / simulated data — never live market quotes.</strong></p></div>
         <div id="p3LabBody"></div>
       </section>
 
@@ -280,7 +282,7 @@
               <li><strong>P/E Ratio:</strong> Share Price ÷ Annual Profit per Share. High P/E (30×–50×) tech stocks get hit hardest when yields jump.</li>
               <li><strong>Cap-Weight Concentration:</strong> Just ~6–7 giants (NVDA, AAPL, MSFT, AMZN, META, GOOGL, AVGO) drive <strong>~40%+ of NQ!</strong></li>
               <li><strong>Bid / Ask / Spread / Slippage:</strong> Bid = highest passive buyer; Ask = lowest passive seller. Gap = Spread. Slippage = worse fill during fast news.</li>
-              <li><strong>Limit vs Market Orders:</strong> <em>Limit</em> sits passively (adds liquidity, creates absorption!). <em>Market</em> executes instantly (removes liquidity, drives <strong>CVD Delta</strong>!).</li>
+              <li><strong>Limit vs Market Orders:</strong> A limit order sets a price boundary. If it crosses an available quote, it can execute immediately. Otherwise it may wait in the book. A market order seeks a prompt fill, with the price subject to available liquidity and venue protections.</li>
             </ul>
           </div>
         </div>
@@ -1270,7 +1272,7 @@
           </ul>
           <h4>How to use it</h4>
           <ul class="clean small">
-            <li>Price above the flip: fade value edges with absorption.</li>
+            <li>Above the estimated flip, test whether an edge holds under sustained activity. A change in dealer positioning could change the estimate.</li>
             <li>Price below it: trade breaks and retests; do not catch knives.</li>
             <li>A cross of the flip means change playbook, not enter.</li>
           </ul>
@@ -1301,7 +1303,7 @@
           </ul>
           <h4>How to use it</h4>
           <ul class="clean small">
-            <li>Dip below it, then absorption and a reclaim: possible long.</li>
+            <li>After a dip, look for heavy selling with limited movement and a return above the line. A second break weakens the recovery case.</li>
             <li>Acceptance below it: selling can speed up, so do not average down.</li>
           </ul>
         </div>
@@ -1655,7 +1657,7 @@
           <summary>Detailed version: what happens in real life</summary>
           <div class="deep-body">
             <h4>A morning walked through (example numbers, not real trades)</h4>
-            <p>Yesterday: VAH 21,630, POC 21,620, VAL 21,600. Today opens at 21,585, below value. By 9:42 price pokes to 21,570: sellers hit hard (delta −1,800) but price stops falling. That is absorption. It reclaims 21,600 and CVD turns up.</p>
+            <p>Yesterday: VAH 21,630, POC 21,620, VAL 21,600. Today opens at 21,585, below value. By 9:42 price pokes to 21,570: sellers hit hard (delta −1,800) but price stops falling. That is consistent with waiting buyers absorbing sells. Check for bid replenishment. Price reclaims 21,600 and CVD turns up.</p>
             <h4>The trade</h4>
             <p>Entry 21,603 on the retest of VAL. Stop 21,567, below the failed low (36 points). Target POC 21,620 pays only 17 points, less than the risk, so either skip it or plan for VAH 21,630 and beyond with a tighter, structure-based stop. Checking reward against risk before entry is part of the setup.</p>
             <h4>What usually goes wrong</h4>
@@ -1743,19 +1745,20 @@
         <p class="xs muted">Study note: dated figures are historical or illustrative snapshots, not live quotes; scenario reactions and thresholds are hypotheses, not guaranteed signals. Check the Home monitor and linked official sources for current data.</p>
 
         <div class="card">
-          <div class="between"><h3 data-guide="m28">Prop Firm Risk & MNQ / NQ Sizer</h3><span class="badge pri">MNQ $2/pt · NQ $20/pt</span></div>
+          <div class="between"><h3 data-guide="m28">Practice sizing · MNQ and NQ</h3><span class="badge pri">MNQ $2/pt · NQ $20/pt</span></div>
+          <p class="small">These are made-up account limits and volatility multipliers. Compare the two alternatives separately. This illustration excludes slippage, fees and trailing limits. A gap can exceed your planned stop. Reaching a floor can end an evaluation.</p>
           <div class="grid g-5 small" style="margin:10px 0;">
             <label class="field"><span>Account Tier</span><select id="pfTier"><option value="2000">$50k ($2k DD)</option><option value="3000" selected>$100k ($3k DD)</option><option value="4500">$150k ($4.5k DD)</option></select></label>
-            <label class="field"><span>Daily Loss Limit ($)</span><input id="pfDll" type="number" value="1000" step="100"/></label>
+            <label class="field"><span>Daily room left ($)</span><input id="pfDll" type="number" value="1000" min="0" step="any"/></label>
             <label class="field"><span>Risk % of Max DD</span><input id="pfRiskPct" type="number" value="10" min="2" max="25"/></label>
             <label class="field"><span>Stop Loss (NQ pts)</span><input id="pfSlPts" type="number" value="25" min="5" max="100"/></label>
             <label class="field"><span>VIX / Macro Regime</span><select id="pfRegime"><option value="1">Normal Contango (1.0×)</option><option value="0.65">Elevated / Data (0.65×)</option><option value="0.4">Backwardation (0.4×)</option></select></label>
           </div>
           <div class="grid g-4 num">
             <div class="subcard"><div class="xs dim">Adjusted Risk / Trade</div><div id="pfRiskUsd" class="kpi-val pri">$300</div><div id="pfRiskSub" class="xs muted"></div></div>
-            <div class="subcard"><div class="xs dim">Use MNQ ($2/pt)</div><div id="pfMnq" class="kpi-val ok">6 MNQ</div><div class="xs muted">Best for scaling!</div></div>
+            <div class="subcard"><div class="xs dim">MNQ ($2/pt)</div><div id="pfMnq" class="kpi-val ok">6 MNQ</div><div class="xs muted">Zero means no contract fits.</div></div>
             <div class="subcard"><div class="xs dim">Or NQ ($20/pt)</div><div id="pfNq" class="kpi-val">0 NQ</div><div id="pfNqWarn" class="xs warn"></div></div>
-            <div class="subcard"><div class="xs dim">Equal losses to reach DD / daily limit</div><div id="pfLosses" class="kpi-val">10 / 3</div><div class="xs muted">Risk off Max DD!</div></div>
+            <div class="subcard"><div class="xs dim">Whole budgets in drawdown / daily room</div><div id="pfLosses" class="kpi-val">10 / 3</div><div class="xs muted">Example assumes full drawdown room.</div></div>
           </div>
         </div>
 
@@ -1796,7 +1799,7 @@
 
         <div class="card">
           <div class="between">
-            <div><h3 data-guide="review">Final Mastery Quiz (22 Scenarios)</h3><p class="xs muted">Goal: <strong>18 / 22+</strong> before risking live prop evaluation capital!</p></div>
+            <div><h3 data-guide="review">Final mastery quiz · 22 scenarios</h3><p class="xs muted">Aim for 18 of 22, then explain each missed answer. A quiz score cannot establish readiness to risk money.</p></div>
             <div style="display:flex;gap:8px;align-items:center;"><span id="quizScore" class="badge pri">Score: 0 / 22</span><span id="quizBest" class="badge ok">Best: 0 / 22</span><button id="quizReset" class="btn">Restart</button></div>
           </div>
           <div id="quizBox" class="grid g-2" style="margin-top:12px;"></div>
@@ -1839,10 +1842,20 @@
   <script src="lessons/_build.js"></script>
   <script src="chapters.js?v=1"></script>
   <script src="phases.js?v=steps2"></script>
+  <script src="lessons/tutor-order.js"></script>
+  <script src="lessons/tutor-practice.js"></script>
+  <script src="lessons/tutor-options.js"></script>
+  <script src="lessons/tutor-macro.js"></script>
   <script src="app.js?v=steps2"></script>
 <script src="lessons/_demos.js"></script>
   <script src="phase3-data.js?v=sync3"></script>
-  <script src="study-index.js?v=sync3"></script>
+  <script src="lessons/replays.js"></script>
+  <script src="lessons/replay-order.js"></script>
+  <script src="lessons/replay-options.js"></script>
+  <script src="lessons/replay-macro.js"></script>
+  <script src="lessons/replay-practice.js"></script>
+  <script src="lessons/tutor.js?v=replay1"></script>
+  <script src="study-index.js?v=teach1"></script>
   <script src="platform.js?v=sync3"></script>
   <script src="daily.js?v=sync3"></script>
   <script src="macro-monitor.js"></script>

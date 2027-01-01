@@ -61,7 +61,7 @@
           <h3>Personal Study Notes</h3>
           <span class="xs dim">Auto-saved in this browser</span>
         </div>
-        <textarea data-note-id="${m.id}" placeholder="Write key takeaways, questions, or chart observations for ${esc(m.title)}...">${esc(rec.text)}</textarea>
+        <textarea data-note-id="${m.id}" placeholder="${esc(m.title)} · What happened, why did it happen and what could change your mind?">${esc(rec.text)}</textarea>
         <div class="p3-note-meta">
           <span id="note-meta-${m.id}">${rec.updated ? `Saved ${rec.updated}` : 'No note saved yet'}</span>
           <span id="note-len-${m.id}">${(rec.text || '').length} chars</span>
@@ -233,15 +233,17 @@
     document.querySelector('#page-flashcards .page-header p').textContent = FLASHCARDS.length+' cards in lesson order · Flip with a click or Space.';
     if (!host) return;
     const cats = ['All', ...new Set(FLASHCARDS.map(c => c.cat))];
-    let activeCat = 'All', activeDiff = 'all', onlyDue = false, currentIdx = 0, flipped = false;
+    let focusLesson='', activeCat = 'All', activeDiff = 'all', onlyDue = false, currentIdx = 0, flipped = false;
     const resetBackupKey = 'nq_p3_flash_reset_backup';
     let resetBackup = load(resetBackupKey, {});
-    const clearFilters = () => { activeCat = 'All'; activeDiff = 'all'; onlyDue = false; currentIdx = 0; flipped = false; };
+    const clearFilters = () => { focusLesson=''; activeCat = 'All'; activeDiff = 'all'; onlyDue = false; currentIdx = 0; flipped = false; };
 
+    document.addEventListener('teach:deck',e=>{clearFilters(); focusLesson=e.detail;render();});
     document.addEventListener('desk:due', () => { clearFilters(); onlyDue=true; render(); });
     const getPool = () => {
       const now = Date.now();
       const pool = FLASHCARDS.filter(c => {
+        if(focusLesson && c.lesson!==focusLesson) return false;
         if (activeCat !== 'All' && c.cat !== activeCat) return false;
         if (activeDiff !== 'all' && c.diff !== activeDiff) return false;
         if (onlyDue && fcState[c.id] && fcState[c.id].due > now) return false;
@@ -267,7 +269,7 @@
             <div class="stat"><strong>${due}</strong><span>Due for Review</span></div>
             <div class="stat"><strong>${doneToday}/${goals.cardsPerDay}</strong><span>Today’s Target</span></div>
           </div>
-          <div class="p3-tabs" id="fcCatTabs">
+          <label class="field" id="teach-focus">Choose a lesson ${Teach.pick(focusLesson,true)}</label><div class="p3-tabs" id="fcCatTabs">
             ${cats.map(c => `<button type="button" class="p3-tab" data-fcat="${c}" aria-pressed="${c === activeCat}">${esc(c)}</button>`).join('')}
           </div>
           <div class="between" style="gap:8px;flex-wrap:wrap;">
@@ -366,7 +368,8 @@
         flipEl.onkeydown = e => { if (e.target !== flipEl) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
         revealButton.onclick = flip;
       }
-      host.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { activeCat = b.dataset.fcat; currentIdx = 0; flipped = false; render(); });
+      host.querySelector('#teach-focus select').onchange=e=>{const id=e.target.value;clearFilters();focusLesson=id;render();};
+      host.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { focusLesson=''; activeCat = b.dataset.fcat; currentIdx = 0; flipped = false; render(); });
       host.querySelectorAll('[data-fdiff]').forEach(b => b.onclick = () => { activeDiff = b.dataset.fdiff; currentIdx = 0; flipped = false; render(); });
       const dueBox = document.getElementById('fcOnlyDue'); if (dueBox) dueBox.onchange = e => { onlyDue = e.target.checked; currentIdx = 0; flipped = false; render(); };
       const prevBtn = document.getElementById('fcPrev'); if (prevBtn) prevBtn.onclick = () => { currentIdx = (currentIdx - 1 + pool.length) % pool.length; flipped = false; render(); };
@@ -421,7 +424,7 @@
 
     // Search the full current lesson text as well as standalone equations.
     const applied = MODS.map(m=>({
-      m, blocks: LAB.byId[m.id].blocks.map(b=>({detail:b.detail,text:Study.normalize([m.label,m.title,b.name,b.detail,b.simple].join(' '))}))
+      m, blocks: [...LAB.byId[m.id].blocks,...TUTORS[m.id].cases.map(([name,q,a,memo])=>({name,detail:q+" "+a,simple:memo}))].map(b=>({detail:b.detail,text:Study.normalize([m.label,m.title,b.name,b.detail,b.simple].join(' '))}))
     }));
 
     const draw = () => {
@@ -442,7 +445,7 @@
           <p class="xs muted"><strong>Example:</strong> ${esc(Study.display(f.eg))}</p>
           <details class="reading"><summary>Lesson definition &amp; sources</summary>
           <p class="small">${esc(Study.display(LAB.byId[f.lesson].blocks[f.block||0].detail))}</p>
-          ${courseSources(LAB.byId[f.lesson])}</details>
+          ${Teach.recap(f.lesson)}${courseSources(LAB.byId[f.lesson])}</details>
           ${Study.related(f.lesson)}
         </div>`).join('') : '<div class="card"><p class="muted">No matching formulas.</p></div>';
     };
@@ -487,7 +490,7 @@
         <div class="between">
           <div>
             <h3>Practice by phase</h3>
-            <p class="small muted">Every option explains why it is right or wrong, with a direct link back to the lesson.</p>
+            <p class="small muted">Answer to see the reasoning. Every lesson contributes a new scenario.</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <span class="badge pri">Score: ${right} / ${answered} (${pool.length} Q)</span>
@@ -507,9 +510,10 @@
                 const cls = picked !== undefined ? (oi === q.a ? 'correct' : oi === picked ? 'wrong' : '') : '';
                 return `<button type="button" class="p3-quiz-opt ${cls}" data-qid="${q.id}" data-oi="${oi}" ${picked !== undefined ? 'disabled' : ''}>
                   ${esc(opt)}
-                  ${picked !== undefined ? `<span class="p3-quiz-opt-why">${esc(q.w[oi])}</span>` : ''}
+                  ${picked !== undefined && !q.reason ? `<span class="p3-quiz-opt-why">${esc(q.w[oi])}</span>` : ''}
                 </button>`;
               }).join('')}
+              ${picked!==undefined&&q.reason?`<p class="teach-note">${esc(q.reason)}</p>${Teach.drill(q.lesson)}`:''}
             </div>`;
           }).join('')}
         </div>`;

@@ -37,7 +37,7 @@ function guide(s,strip,fields='',outputs=''){
  const links=lessons.map(m=>{
    const keys=mapping[m.num];
    const title=!keys?m.title:strip===1?keys:keys.split(' ').map(k=>names.get(k)).join(' · ');
-   return `<div><button type="button" class="inline-link" data-open="${m.id}">${m.label} · ${esc(title)}</button></div>`;
+   return `<div><button type="button" class="inline-link" data-open="${m.id}">${m.label} · ${esc(title)}</button><p class="small muted">${esc(LAB.byId[m.id].tutor.memory)}</p></div>`;
  });
  return `<details class="reading"><summary>Related lessons · Books and primary sources</summary>${links.join('')}${window.courseSources({refs})}</details>`;
 }

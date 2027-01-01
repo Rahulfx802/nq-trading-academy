@@ -2,7 +2,11 @@
   'use strict';
   const { MODS, goTo, isDone, streak } = NQ;
   const { DAY, shuffle, progress, shuffled, stages } = Learning;
-  const { events, markets, checked, facts } = DeskData;
+  const { events, markets, checked, facts: originalFacts } = DeskData;
+  const facts=[...originalFacts,...MODS.map(({id,title})=>{
+    const t=TUTORS[id];
+    return {type:'Lesson explanation',ids:[id],lesson:id,terms:[title,...t.terms.map(x=>x[0])].join(' · '),answer:t.plain,links:t.refs.map(x=>x[1])};
+  })];
   const store = window.academyStore || localStorage;
   const $ = (id) => document.getElementById(id);
   const esc = (s) =>
@@ -157,7 +161,7 @@
     $('learning-desk').innerHTML = `<div class="card overview">
     <div class="between"><div><span class="eyebrow">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span><h2>My Learning Desk</h2></div>${button('mastery', 'Study Studio →')}</div>
     <div class="indicators">${metrics.map(([v, n, a]) => `<button type="button" data-desk="${a}"><b>${v}</b>${n}</button>`).join('')}</div>
-    <div class="desk-split"><div><h3>Today’s 45 minutes</h3>${plan.map(([min, n, a]) => `<button type="button" class="plan" data-desk="${a}"><small>${min} min</small><span>${n}</span>→</button>`).join('')}</div>
+    <div class="desk-split"><div><h3>Today’s 45 minutes</h3>${Teach.recap(lesson)}${plan.map(([min, n, a]) => `<button type="button" class="plan" data-desk="${a}"><small>${min} min</small><span>${n}</span>→</button>`).join('')}</div>
     <div class="focus"><span class="eyebrow">Thinking challenge</span><p>${challenge()}</p>${button('challenge', 'Write my answer', true)}
     <div class="priorities"><h4>Revision queue</h4>${
       queued
@@ -330,6 +334,10 @@
     e,
     kind: i % 2 ? 'Contradictory evidence' : 'Scenario',
   }));
+  for(const {id} of MODS){
+    const [q,a,b,c,e]=TUTORS[id].check;
+    scenarios.push({id,q,o:[a,b,c],a:0,e,kind:'Lesson scenario'});
+  }
   function formulas() {
     const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
     const stop = rand(9, 34),
@@ -486,7 +494,8 @@
   function explain() {
     const c = by[topic].chapter;
     const isDaily = caseDraft?.daily;
-    const prompt = isDaily ? caseDraft.prompt : c.example + ' ' + c.prompt;
+    const example=TUTORS[topic].cases.at(-1);
+    const prompt = isDaily ? caseDraft.prompt : example[1]+' Explain each step and what would change your conclusion.';
     const history = data.cases.filter((x) => (isDaily ? x.daily : x.id === topic && !x.daily));
     const check = caseDraft?.text;
     const rubric = [
@@ -504,7 +513,7 @@
   ${
     check
       ? `<h4>Your reasoning</h4><p>${esc(check)}</p><h4>${isDaily ? 'Self-review' : 'Compare with the lesson'}</h4>
-    <p>${isDaily ? 'Separate observations from assumptions. Name the data series, comparison window and result that would change your mind.' : esc(c.answer)}</p>
+    <p>${isDaily ? 'Separate observations from assumptions. Name the data series, comparison window and result that would change your mind.' : esc(example[2]+' '+example[3])}</p>
     <form id="rubric">${rubric.map((label) => `<label class="pick"><input type="checkbox" name="criteria"> ${label}</label>`).join('')}
     ${submit('Record self-assessment')} ${button('rewrite', 'Edit explanation')}</form>`
       : `<form id="written">${textBox('Explain your view, confirmation, counterevidence and a reason to wait.', 'answer', caseDraft?.edit || '')}${confidence}${submit('Compare my reasoning')}</form>`
@@ -654,7 +663,11 @@
   const corpus = facts.map((f) => tokens(f.terms));
   const vocabulary = new Set(corpus.flat());
   function classify(s) {
-    const query = tokens(s).filter((w) => vocabulary.has(w));
+    const needle=Study.normalize(s).replace(/\babsor(?:b|bs|p)tion\b/g,'absorption');
+    const exact=facts.filter(f=>f.lesson).flatMap(f=>[names.get(f.lesson), ...TUTORS[f.lesson].terms.map(x=>x[0])].map(key=>[Study.normalize(key),f]))
+      .filter(([key])=>key.length>2&&(' '+needle.replace(/[^a-z0-9 ]/g,' ')+' ').includes(' '+key+' ')).sort((a,b)=>b[0].length-a[0].length);
+    if(exact.length) return exact[0][1];
+    const query = tokens(needle).filter((w) => vocabulary.has(w));
     if (!query.length) return;
     const scores = corpus.map((words, i) => ({
       i,
@@ -667,17 +680,17 @@
     return facts[scores.sort((a, b) => b.score - a.score)[0].i];
   }
   const factCard = (f) =>
-    `<span class="rank">${f.type}</span><p>${esc(f.answer)}</p><small>Reviewed point · ${checked} · ${sources(f)}</small>`;
+    `<span class="rank">${f.type}</span><p>${esc(f.answer)}</p>${f.lesson?`<p>${esc(TUTORS[f.lesson].story)}</p>${Teach.worked(TUTORS[f.lesson].cases[0],0)}`:''}<small>${f.lesson?'Lesson sources':'Reviewed point · '+checked} · ${sources(f)}</small>`;
   function tutor() {
     body(
       panel(
         'Ask the study tutor',
-        `<p>Local topic classifier · Answers come directly from ${facts.length} reviewed study cards. The tutor can match a topic, but cannot verify your personal assumptions or issue live trading calls.</p>
-  <form id="ask"><label>Your question<input name="question" required maxlength="250" placeholder="How does a gamma flip work?"></label>${submit('Find a reviewed answer')}</form>
+        `<p>Search ${facts.length} study cards and lesson explanations by topic. The tutor can match a topic, but cannot verify your personal assumptions or issue live trading calls.</p>
+  <form id="ask"><label>Your question<input name="question" required maxlength="250" placeholder="How does a gamma flip work?"></label>${submit('Find an explanation')}</form>
   <div id="reply" aria-live="polite"></div>`,
       ) +
         panel(
-          'Reviewed material',
+          'Topics and examples',
           facts
             .map(
               (f) =>
@@ -705,7 +718,7 @@
         'Connected concepts',
         `<label>Explore from<select id="node">${options(topic)}</select></label>
   <div class="node-map"><div><h4>Prerequisites</h4>${nodes(earlier)}</div>
-  <div class="focus"><small>Current lesson</small>${open(topic)}<p>${esc(l.what)}</p></div><div><h4>Builds toward</h4>${nodes(later)}</div></div>
+  <div class="focus"><small>Current lesson</small>${open(topic)}<p>${esc(l.tutor.plain)}</p>${Teach.drill(topic)}</div><div><h4>Builds toward</h4>${nodes(later)}</div></div>
   <p>Follow a connection to recenter the map.</p><div class="desk-tabs">${nodes(l.related)}${button('read:markets', 'Explore market relationships')}</div>`,
       ),
     );
@@ -728,7 +741,7 @@
       <div class="node-map"><div class="focus"><h2>${name} ↑</h2><p>${channel}</p></div>
       <div><span class="eyebrow">Hypothesis →</span><p>${rising ? up : down}</p></div>
       <div class="focus"><h2>NQ ${rising ? '↑' : '↓'}</h2><p>${test}</p></div></div>
-      <h3>When the relationship changes</h3><p>${rising ? down : up} Compare both instruments over the same window. A shared catalyst can move both without a direct causal link.</p>
+      ${Teach.recap(id)}<h3>When the relationship changes</h3><p>${rising ? down : up} Compare both instruments over the same window. A shared catalyst can move both without a direct causal link.</p>
       <div class="desk-tabs">${open(id)}${button('map:' + id, 'Connected concepts')}${button('notes:' + id, 'Log a hypothesis')}</div></article>`;
   }
   function replay() {
@@ -761,7 +774,7 @@
     }
     ${
       log.review
-        ? recap('Your debrief', log.review) +
+        ? recap('Your debrief', log.review) + Teach.recap(ev.id) +
           `<div class="desk-tabs">${open(ev.id)}${button('next-event', 'Next event', true)}${button('repeat', 'Retry session')}</div>`
         : `<form id="replay-form">${textBox(['', 'What is your hypothesis for the next close? What could disprove it?', 'How does the release change your interpretation?', 'Which evidence did you miss? What will you check next time?'][step])}
     ${step === 1 ? confidence : ''}${submit(['', 'Record & reveal event', 'Record & reveal close', 'Save debrief'][step])}</form>`
@@ -795,7 +808,7 @@
       box.className = 'desk evidence';
       header.after(box);
     }
-    const f = facts.find((x) => x.ids.includes(id));
+    const f = facts.find((x) => !x.lesson && x.ids.includes(id));
     const s = load('nq_lab_quiz')[id] || {},
       p = progress(s, isDone(id));
     box.innerHTML = `<div class="desk-tabs">${badge(p)}${button('quiz:' + id, 'Test recall')}${button('case:' + id, 'Explain & apply')}${button('map:' + id, 'Concept map')}${button('listen:' + id, '▷ Listen')}${button('stop', 'Stop')}</div>
@@ -813,7 +826,7 @@
     speechSynthesis.cancel();
     const l = by[id],
       msg = new SpeechSynthesisUtterance(
-        [names.get(id), l.what, l.why, l.chapter.idea, l.chapter.example, l.fails].join('. '),
+        [names.get(id), l.tutor.plain, l.tutor.story, ...l.tutor.steps.flat(), ...l.tutor.cases[0], l.tutor.memory].join('. '),
       );
     msg.lang = 'en-US';
     msg.onerror = () => {

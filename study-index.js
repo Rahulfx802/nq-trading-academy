@@ -133,6 +133,15 @@ window.Study = (() => {
       term(n,name,def+' '+eq);
     FORMULAS.push({name,cat:['Futures','Macro','Bonds','Options','Order Flow','Options','Risk'][l.phase],eq,vars:[def],eg:b.simple,ref,refName,lesson,block});
   });
+  // Preserve precise legacy definitions alongside any simpler explanation.
+  for(const {id} of MODS){
+    for(const [word,meaning] of TUTORS[id].terms){
+      const key=normalize(word),prev=glossary.get(key);
+      if(!prev) glossary.set(key,[word,meaning,id]);
+      else if(prev[2]===id) glossary.set(key,[word,meaning+(prev[1]!==meaning?' '+prev[1]:''),id]);
+      else glossary.set(key+' '+id,[word+' · '+ids.get(id).short,meaning,id]);
+    }
+  }
   for(const [t,,id] of glossary.values()){
     if(!ids.has(id)) throw Error('Orphan glossary entry '+t);
     if(!topics.has(id)) topics.set(id,[]);

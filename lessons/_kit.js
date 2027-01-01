@@ -2,6 +2,7 @@
    L(id, level, difficulty, [prerequisites], navLabel, title, {fields})
    Fields: what, how[], why, math[], eg, nq, use, myth, limits, fails, ex, ans,
    quiz[[question, [options], answerIndex, explanation]], read[], fig, table, demo */
+window.TUTORS = Object.create(null);
 window.NEW_LESSONS = [];
 window.L = (id, lv, diff, pre, short, title, o) => window.NEW_LESSONS.push(Object.assign({
   id, lv, level: diff, pre, short, title,
