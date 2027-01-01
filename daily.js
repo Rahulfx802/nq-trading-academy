@@ -46,7 +46,8 @@ const field=(id,title)=>{return `<label>${esc(title)}${input(id,title,numKeys.ha
 const pairs=s=>s?s.split('|').map(v=>[v.split(' ')[0],v.slice(v.indexOf(' ')+1)]):[];
 const header=(n,t)=>`<h3><span>0${n}</span> ${esc(t)}</h3>`;
 const routine='0–1 min · Verify events and contract. 1–2 · Read rates and dollar. 2–3 · Mark overnight range and value. 3–4 · Check volatility and dealer assumptions. 4–5 · Write both scenarios and the risk limit.';
-const profile=JSON.parse(document.getElementById('academy-state')?.textContent||'{}').email||'local';
+const account=JSON.parse(document.getElementById('academy-state')?.textContent||'{}');
+const profile=account.storageKey||account.email||'local';
 const etDate=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
 page.innerHTML=`<div class="daily-screen">
  <div class="dayhead"><div><span class="eyebrow">Skew · NQ · Session worksheet</span><h2>Daily Macro + NQ Dashboard</h2></div>

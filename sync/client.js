@@ -2,7 +2,7 @@
   const state = JSON.parse(document.getElementById('academy-state').textContent)
   const keys = ('nq_cockpit_done_v2 nq_cockpit_done_v3 nq_cockpit_chk_v2 nq_cockpit_best_v2 nq_lab_bookmarks nq_lab_recent nq_lab_quiz nq_lab_days nq_p3_notes nq_p3_quiz_history nq_p3_flashcards nq_p3_fc_history nq_p3_goals nq_p3_flash_reset_backup').split(' ')
   const status = document.getElementById('sync-status')
-  const cache = 'academy.pending.' + state.email
+  const cache = 'academy.pending.' + (state.storageKey||state.email)
   let {data,rev} = state
   let dirty=false, saving=false, stopped=false, timer, reload=false
   function message(s,warning=false) {
@@ -31,7 +31,7 @@
     status.append(btn)
   }
   function pending() {
-    return JSON.stringify({email:state.email,rev,data})
+    return JSON.stringify({email:state.email,memberId:state.memberId,rev,data})
   }
   function changed() {
     dirty=true
@@ -84,16 +84,17 @@
       }
     }
   } catch {message('Could not read browser backup. Original storage retained.',true)}
+  const localKey = k => !state.owner && state.memberId && k.startsWith('nq_explain_v1_') ? state.memberId+'.'+k : k
   window.academyStore={
-    getItem(k){return keys.includes(k)?JSON.stringify(data[k])??null:localStorage.getItem(k)},
+    getItem(k){return keys.includes(k)?JSON.stringify(data[k])??null:localStorage.getItem(localKey(k))},
     setItem(k,v){
-      if(!keys.includes(k))return localStorage.setItem(k,v)
+      if(!keys.includes(k))return localStorage.setItem(localKey(k),v)
       if(JSON.stringify(data[k])===String(v))return
       data[k]=JSON.parse(v)
       changed()
     },
     removeItem(k){
-      if(!keys.includes(k))return localStorage.removeItem(k)
+      if(!keys.includes(k))return localStorage.removeItem(localKey(k))
       delete data[k]
       changed()
     },
@@ -107,6 +108,43 @@
       this.reload()
     },
     reload(){if(!dirty)return location.reload();reload=true;flush()}
+  }
+  if(state.memberId){
+    const links=document.createElement('div')
+    links.style.cssText='display:flex;gap:10px;justify-content:space-between;margin-top:9px'
+    const item=(text,href)=>{
+      const link=document.createElement('a')
+      link.textContent=text
+      link.href=href
+      link.style.cssText='color:var(--fg);font:600 12px/1.5 system-ui;padding:5px 0'
+      links.append(link)
+      return link
+    }
+    const title=state.owner?'Member admin':'Messages'
+    const inbox=item(title,state.owner?'/admin':'/messages')
+    item('Sign out','/cdn-cgi/access/logout')
+    document.querySelector('.brand-meta').append(links)
+    async function presence(visit=false){
+      if(document.hidden)return
+      try{
+        const r=await fetch('/access/presence',{method:'POST',redirect:'manual',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({memberId:state.memberId,email:state.email,visit})})
+        if(r.status===403||r.type==='opaqueredirect'){
+          stopped=true
+          dirty=false
+          document.body.replaceChildren()
+          return location.replace('/')
+        }
+        if(r.ok){
+          const {unread}=await r.json()
+          inbox.textContent=title+(unread?' ('+unread+')':'')
+        }
+      }catch{}
+    }
+    presence(true)
+    setInterval(()=>presence(),60000)
+    document.addEventListener('visibilitychange',()=>presence())
+    addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
   }
   addEventListener('online',flush)
   addEventListener('pagehide',flush)
