@@ -102,7 +102,7 @@ myth: 'Big volume at a high is not always absorption; it can precede continuatio
 limits: 'Visible only in hindsight until price responds.',
 fails: 'The passive side can be overrun and the trend continues.',
 ex: 'New high on much lower volume and delta. Which pattern?', ans: 'Possible exhaustion.',
-quiz: [['Absorption shows', ['Effort without progress', 'No trades', 'A gap'], 0, 'Passive orders hold.'], ['Trapped longs add pressure by', ['Selling to exit', 'Buying more only', 'Waiting forever'], 0, 'Stops sell.']],
+quiz: [['NQ tests yesterday’s high. CVD rises sharply for three minutes but price barely moves. Which interpretation fits best?', ['Resting offers may be absorbing market buys', 'Buyers have established value above the high', 'Aggressive buyers are withdrawing as the high approaches'], 0, 'Buyers are still crossing the spread. Watch for replenishment and rejection before inferring a trap.'], ['Which observation most challenges the trapped-long thesis after a breakout?', ['Volume builds above the high and a retest holds', 'Price closes back inside the prior range', 'Heavy buying produces a second stalled push'], 0, 'Sustained acceptance is stronger counterevidence than a brief print.']],
 read: ['dalton'],
 fig: { type: 'line', title: 'Illustrative absorption: delta climbs, price stalls', x: ['1', '2', '3', '4', '5', '6', '7'], series: [['Price (scaled)', [10, 22, 34, 40, 41, 41, 33]], ['Cumulative delta (scaled)', [8, 18, 28, 38, 48, 58, 52]]] } });
 

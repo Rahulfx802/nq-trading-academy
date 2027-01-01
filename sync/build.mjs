@@ -20,7 +20,7 @@ transform('index.html',[
   ['Progress saved locally.','<span id="sync-status" role="status">Loading Skew account…</span>'],
   ['Progress saved on this device.','Progress follows your signed-in account.'],
   ['<script src="app.js','<!--ACADEMY_STATE--><script src="/account.js"></script>\n<script src="app.js'],
-  [/(src="(?:app|platform|phase3-learning)\.js)[^"]*"/g,'$1?v=account-sync3"']
+  [/(src="(?:app|platform|phase3-learning)\.js)[^"]*"/g,'$1?v=account-sync4"']
 ])
 const storage=[/localStorage\./g,'window.academyStore.']
 transform('app.js',[storage,['window.academyStore.setItem(K_DONE, JSON.stringify(done));','if (Object.keys(done).length) window.academyStore.setItem(K_DONE, JSON.stringify(done));']])

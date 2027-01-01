@@ -162,7 +162,7 @@
       const next = i < MODS.length - 1 ? MODS[i + 1].id : 'lessons';
       el.innerHTML = `
         <button class="btn" data-nav="${prev}">← ${i === 0 ? 'All chapters' : MODS[i - 1].label}</button>
-        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.step} Complete</label>
+        <label class="done-label"><input type="checkbox" ${done[m.id] ? 'checked' : ''} data-done="${m.id}"/> Mark Lesson ${m.step} Read</label>
         <button class="btn solid" data-nav="${next}">${i < MODS.length - 1 ? 'Next · ' + MODS[i + 1].label + ' →' : 'All chapters →'}</button>`;
       el.querySelectorAll('[data-nav]').forEach(b => b.onclick = () => goTo(b.dataset.nav));
       el.querySelector('[data-done]').onchange = e => {
@@ -273,15 +273,15 @@
 
   // ============ M3: AUCTIONS ============
   const aucMap = {
-    stop: { cls: 'ok', lbl: 'STRONG DEMAND', m: 'WI 4.983% → Cleared 4.968% (−1.5 bp)', t: 'Buyers bid so aggressively they accepted a lower yield! Yields fall → bullish tailwind for NQ.' },
+    stop: { cls: 'ok', lbl: 'STRONG DEMAND', m: 'WI 4.983% → Cleared 4.968% (−1.5 bp)', t: 'A stop-through suggests relatively strong bids. Check whether yields stay lower before inferring support for NQ.' },
     screws: { cls: 'pri', lbl: 'ON THE SCREWS', m: 'WI 4.719% → Cleared 4.719% (0.0 bp)', t: 'Cleared right at market expectations. Go straight back to AMT levels & CVD.' },
-    smallTail: { cls: 'warn', lbl: 'SLIGHTLY SOFT', m: 'WI 5.288% → Cleared 5.300% (+1.2 bp; illustrative)', t: 'Dec 10 30Y auction! BTC 2.57×, Indirects 70.8% (solid). 20m acceptance: FADED (+0.2 bp reversed!).' },
-    bigTail: { cls: 'bad', lbl: 'WEAK / DANGER', m: 'WI 5.270% → Cleared 5.305% (+3.5 bp)', t: 'Primary dealers stuck holding unwanted debt! Yields spike → NQ dumps sharply unless faded.' }
+    smallTail: { cls: 'warn', lbl: 'SLIGHTLY SOFT', m: 'WI 5.288% → Cleared 5.300% (+1.2 bp; illustrative)', t: 'A modest tail can coexist with high coverage. Compare the offer size, bidder mix and yield response.' },
+    bigTail: { cls: 'bad', lbl: 'WEAK / DANGER', m: 'WI 5.270% → Cleared 5.305% (+3.5 bp)', t: 'A tail suggests softer demand relative to the when-issued price. Check dealer awards and whether yields stay higher.' }
   };
   function renderAuc(k) {
     const a = aucMap[k];
     document.querySelectorAll('#aucBtns button').forEach(b => b.setAttribute('aria-pressed', b.dataset.auc === k ? 'true' : 'false'));
-    document.getElementById('aucOut').innerHTML = `<div class="subcard"><span class="badge ${a.cls}">${a.lbl}</span><div class="mono" style="margin-top:8px;font-weight:700;">${a.m}</div></div><div class="subcard" style="grid-column:span 2;"><strong>Plain English & NQ Reaction:</strong><p class="muted" style="margin:6px 0 0;">${a.t}</p></div>`;
+    document.getElementById('aucOut').innerHTML = `<div class="subcard"><span class="badge ${a.cls}">${a.lbl}</span><div class="mono" style="margin-top:8px;font-weight:700;">${a.m}</div></div><div class="subcard" style="grid-column:span 2;"><strong>Simulation · Possible interpretation</strong><p class="muted" style="margin:6px 0 0;">${a.t}</p></div>`;
   }
   document.querySelectorAll('#aucBtns button').forEach(b => b.onclick = () => renderAuc(b.dataset.auc)); renderAuc('stop');
 
@@ -292,13 +292,13 @@
     document.getElementById('walclOut').textContent = `$${w.toFixed(2)}T`;
     document.getElementById('tgaOut').textContent = `$${t}B`;
     document.getElementById('rrpOut').textContent = `$${r}B`;
-    const np = Math.max(20, (net / w) * 100), tp = Math.max(4, (t / 1000 / w) * 100), rp = Math.max(0, 100 - np - tp);
+    const np = (net / w) * 100, tp = (t / 1000 / w) * 100, rp = Math.max(0, 100 - np - tp);
     const nb = document.getElementById('liqNetBar'); nb.style.width = np + '%'; nb.textContent = `Net $${net.toFixed(2)}T`;
     const tb = document.getElementById('liqTgaBar'); tb.style.width = tp + '%'; tb.textContent = t >= 300 ? 'TGA' : '';
     const rb = document.getElementById('liqRrpBar'); rb.style.width = rp + '%'; rb.textContent = r >= 300 ? 'RRP' : '';
     document.getElementById('liqVerdict').textContent = r < 100
-      ? `ON RRP exhausted ($${r}B) — ZERO cushion left! Future TGA refills drain bank reserves directly.`
-      : `ON RRP cushion ($${r}B) absorbs TGA refills before hitting bank reserves.`;
+      ? `Model estimate · With $${r}B in ON RRP, there is less scope for runoff to offset a TGA increase. Reserve effects depend on funding sources.`
+      : `Model estimate · ON RRP ($${r}B) may fall if funds shift into bills. A TGA refill need not draw on ON RRP first.`;
   }
   ['walclSlider', 'tgaSlider', 'rrpSlider'].forEach(id => document.getElementById(id).addEventListener('input', updLiq)); updLiq();
 
@@ -358,14 +358,11 @@
 
   function updVixCalc() {
     const vix = +document.getElementById('vixCalcSlider').value, nq = +document.getElementById('nqPriceIn').value || 21500;
-    const pct = vix / 16, pts = Math.round(nq * (pct / 100) * 1.25);
+    const pct = vix / 16, pts = Math.round(nq * (pct / 100));
     document.getElementById('vixCalcOut').textContent = vix.toFixed(1);
     document.getElementById('esDailyPct').textContent = `±${pct.toFixed(2)}%`;
     document.getElementById('nqDailyPts').textContent = `±${pts} pts`;
-    document.getElementById('vixTip').textContent = vix < 15 ? 'Low vol (<15): Tighter grinds (~15–20 pt SL).'
-      : vix <= 20 ? 'Normal (15–20): Best prop zone (~20–30 pt SL).'
-      : vix <= 26 ? 'Elevated (20–26): Wide swings — use MNQ (~35–50 pt SL).'
-      : 'Crisis (>26): Huge candles! 1–2 MNQ max or paper trade.';
+    document.getElementById('vixTip').textContent = 'Simulation · VXN ÷ 16 scales annualized volatility to roughly one trading day. Actual moves can exceed this range. It does not prescribe a stop or position size.';
   }
   ['vixCalcSlider', 'nqPriceIn'].forEach(id => document.getElementById(id).addEventListener('input', updVixCalc)); updVixCalc();
 
@@ -396,26 +393,15 @@
       if (r.s === 21800) { ctx.fillStyle = pos; ctx.fillText('Call Wall', zx - 6, y + rh / 2 + 4); }
       if (r.s === 21200) { ctx.textAlign = 'left'; ctx.fillStyle = neg; ctx.fillText('Put Wall', zx + 6, y + rh / 2 + 4); }
     });
-    const frac = Math.max(0, Math.min(1, (spot - 21100) / 800)), sy = pad.t + ph - frac * ph;
+    const frac = Math.max(0, Math.min(1, (spot - 21100) / 800)), sy = pad.t + ph - rh/2 - frac * (ph-rh);
     ctx.strokeStyle = pri; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.moveTo(pad.l, sy); ctx.lineTo(w - pad.r, sy); ctx.stroke();
     ctx.fillStyle = pri; ctx.textAlign = 'right'; ctx.fillText(`SPOT ${spot}`, w - pad.r - 2, Math.max(16, sy - 5));
     ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText('← −GEX (Ice) | +GEX (Brakes) →', zx, 13);
 
     const badge = document.getElementById('gexBadge'), ro = document.getElementById('gexReadout');
-    if (spot >= 21750) {
-      badge.className = 'badge ok'; badge.textContent = 'AT CALL WALL';
-      ro.innerHTML = '<h4>Right at Call Wall (21,800)</h4><p class="muted">Dealers <strong>SELL rips</strong>. Fade short only with CVD divergence/exhaustion, or ride momentum on a clean break above!</p>';
-    } else if (spot >= 21400) {
-      badge.className = 'badge ok'; badge.textContent = '+GEX · Sticky Brakes';
-      ro.innerHTML = '<h4>Positive Gamma (Above 21,400 Flip)</h4><p class="muted">Dealers <strong>buy dips & sell rips</strong>. Expect mean-reversion, pinning & fake breakouts back to POC/VWAP.</p>';
-    } else if (spot >= 21225) {
-      badge.className = 'badge bad'; badge.textContent = '−GEX · Black Ice!';
-      ro.innerHTML = '<h4>Negative Gamma (Below 21,400 Flip)</h4><p class="muted">Dealers <strong>sell drops & buy rips</strong> — slippery trend moves! Respect momentum & LVN runs; avoid blind fades.</p>';
-    } else {
-      badge.className = 'badge warn'; badge.textContent = 'PUT WALL TEST';
-      ro.innerHTML = '<h4>Testing Put Wall (21,200)</h4><p class="muted">Bounce OR flush! Wait for <strong>a failed break with CVD absorption</strong> reclaim before entering long.</p>';
-    }
+    badge.className = 'badge'; badge.textContent = 'SIMULATION';
+    ro.textContent = Learning.strikeNote(gexRows, spot);
   }
   document.getElementById('gexSpotSlider').addEventListener('input', drawGex);
 
@@ -552,33 +538,34 @@
   shots.forEach(s => { const b = document.createElement('button'); b.className = 'btn'; b.dataset.id = s.id; b.textContent = s.t; b.onclick = () => rShot(s.id); sb.appendChild(b); }); rShot(1);
 
   const quiz = [
-    { q: 'NQ vs MNQ: value of 1 point?', o: ['NQ $20 / MNQ $2', 'NQ $50 / MNQ $5', 'Both $10'], a: 0, e: 'NQ = $20/pt ($5/tick); MNQ = $2/pt ($0.50/tick).' },
-    { q: 'Why do rising yields hurt high-P/E tech stocks (NQ)?', o: ['Higher discount rate shrinks present value of future profits', 'Tech closes on Fridays', 'Zero link'], a: 0, e: '$100 future profit is worth less today at 6% than at 2%.' },
-    { q: 'When investors dump bonds due to hot inflation, bond yields:', o: ['Go UP', 'Go DOWN', 'Stay fixed'], a: 0, e: 'Fixed coupon ÷ lower price = higher yield!' },
-    { q: 'Which bond is backed by the US Gov & tracks inflation directly?', o: ['TIPS (gives Real Yield)', 'Junk Bond', 'FRN'], a: 0, e: 'TIPS adjust principal with CPI and isolate the real yield.' },
-    { q: 'What is the Fed Funds Rate (EFFR)?', o: ['Overnight rate banks charge each other for reserves', 'Credit card APR', 'Stock dividend'], a: 0, e: 'Anchor rate of the entire US economy (Dec 28: 4.14%).' },
-    { q: 'What is SOFR / Repo?', o: ['Overnight loan backed by Treasury bond collateral', 'Tech stock index', 'Option Greek'], a: 0, e: 'If SOFR spikes above Fed upper bound, funding stress is flashing!' },
-    { q: 'What happens if a 10Y Treasury auction clears +3.5 bp ABOVE 12:55 WI?', o: ['Weak Tail (yields jump, NQ hit)', 'Strong Stop-Through', 'Neutral'], a: 0, e: 'Weak demand forces dealers to hold bonds unless faded by 1:20 PM.' },
-    { q: 'What does the MOVE Index measure?', o: ['Option-implied volatility of US Treasury bonds', 'Gold mining stocks', 'Oil supply'], a: 0, e: 'MOVE climbing while VIX sleeps warns equity traders early!' },
-    { q: 'Which central bank controls the Euro (>57% of DXY)?', o: ['ECB', 'BOJ', 'PBOC'], a: 0, e: 'EUR/USD is 57.6% of the US Dollar Index.' },
-    { q: 'Why does a sharp USD/JPY drop (−2% 1D) threaten NQ?', o: ['Yen carry unwind forces funds to dump NQ longs', 'Nothing', 'Guaranteed rally'], a: 0, e: 'Surging Yen creates instant FX losses & margin calls!' },
-    { q: 'Formula for Fed Net Liquidity (H.4.1)?', o: ['WALCL − TGA − ON RRP', 'WALCL + TGA + ON RRP', 'VIX ÷ 16'], a: 0, e: 'Subtract cash locked inside TGA & ON RRP.' },
-    { q: 'What is a HY Credit Spread (OAS 355 bp)?', o: ['Extra yield risky firms pay above safe Treasuries', 'Bid-ask spread of NQ', 'Fed target rate'], a: 0, e: '<380 bp = calm; 500+ bp = credit crisis warning!' },
-    { q: 'Which inflation measure is the Fed’s official longer-run 2% target?', o: ['Headline PCE', 'Big Mac Index', 'Retail Sales'], a: 0, e: 'Headline PCE is the target; core PCE excludes food and energy to help assess trends.' },
-    { q: 'What triggers a Sahm Rule recession warning?', o: ['+0.50 jump in 3m avg unemployment vs 12m low', '−1.00', '10.0'], a: 0, e: 'Dec 28 sits at −0.03 (no trigger yet).' },
-    { q: 'What is VXN?', o: ['Volatility index specifically for Nasdaq-100 (NDX/NQ)', 'Oil ETF', 'Euro futures'], a: 0, e: 'Usually several points above VIX.' },
-    { q: 'What does a negative ex-post volatility-point proxy mean (IV today vs matching subsequent RV)?', o: ['Subsequent realized volatility exceeded the implied volatility', 'Ultra calm', 'Market closed'], a: 0, e: 'The matched realized difference is historical evidence, not a prediction of the next regime.' },
-    { q: 'VIX Term Structure in BACKWARDATION means:', o: ['Immediate panic/stress — cut to ~0.4× MNQ', 'Calm — double risk', 'No volume'], a: 0, e: 'Near-term fear exceeds future months.' },
-    { q: 'Rule of 16: VIX = 20 implies ~daily ES 1σ move of:', o: ['±1.25%', '±0.25%', '±5.00%'], a: 0, e: '20 ÷ 16 = 1.25% (NQ moves ~1.25× ES).' },
-    { q: 'Which Greek describes Delta shifting when VIX/IV moves?', o: ['Vanna', 'Rho', 'Theta'], a: 0, e: 'Vanna measures delta sensitivity to IV. A hedge adjustment depends on option moneyness and signed dealer position.' },
-    { q: 'Which 2nd-order Greek drives steady calm afternoon 0DTE drift?', o: ['Charm (Delta decay)', 'Vomma', 'Rho'], a: 0, e: 'Time decay of 0DTE puts into 4:00 PM ET!' },
-    { q: 'When a dealer is net long gamma and dynamically delta-hedges, they tend to:', o: ['Buying dips & selling rips (pinning)', 'Selling dips & buying rips', 'Doing nothing'], a: 0, e: 'These hedge flows can damp price moves; actual net positioning is unknown.' },
-    { q: 'On a $100k prop account with $3,000 Max DD, size risk off:', o: ['$3,000 Max Drawdown buffer', '$100,000 face value', 'Dream payout'], a: 0, e: 'Your real risk capital IS the trailing drawdown buffer!' }
+    { q: 'A 12.5-point move changes one NQ and one MNQ by how much before costs?', o: ['$250 and $25', '$62.50 and $6.25', '$125 and $12.50'], a: 0, e: 'Multiply points by $20 for NQ and $2 for MNQ. Tick values would require 50 ticks.' },
+    { q: 'Which firm is more sensitive to a higher discount rate if total undiscounted cash flows are equal?', o: ['The one whose cash flows arrive later', 'The one with earlier cash flows', 'Both are equally sensitive'], a: 0, e: 'Later cash flows are discounted across more periods. Earnings revisions can offset this effect.' },
+    { q: 'A fixed coupon bond pays $50 a year. Its clean price falls from $1,000 to $900. What is its new current yield?', o: ['5.56%', '4.50%', '5.00%'], a: 0, e: '50 divided by 900. Yield to maturity also reflects redemption value and timing.' },
+    { q: 'Which security links principal to a US consumer price index?', o: ['TIPS', 'A Treasury floating rate note', 'A nominal Treasury STRIP'], a: 0, e: 'TIPS adjust principal with CPI. A floating rate note resets its rate against a bill index.' },
+    { q: 'Which observation describes EFFR?', o: ['Volume-weighted median of overnight federal funds trades', 'Midpoint of the policy target range', 'Administered rate on reserve balances'], a: 0, e: 'EFFR measures unsecured trades. A target range and an administered rate are policy settings.' },
+    { q: 'SOFR temporarily rises at quarter end. What would help distinguish a seasonal move from broader stress?', o: ['Compare repo volumes and persistence after quarter end', 'Compare the CPI weight of shelter alone', 'Treat the policy target midpoint as the exact SOFR fixing'], a: 0, e: 'SOFR measures Treasury-secured overnight financing. Balance sheet constraints can be temporary.' },
+    { q: 'A Treasury note auction clears 3.5 bp above the when-issued yield immediately before the deadline. What is observed?', o: ['A 3.5 bp tail', 'A 3.5 bp stop-through', 'A 3.5% auction concession'], a: 0, e: 'The stop is above the reference yield. The NQ response still needs to be observed.' },
+    { q: 'MOVE rises with VIX flat. Which market is repricing implied volatility more directly?', o: ['US Treasuries', 'Nasdaq-100 options', 'US high-yield credit spreads'], a: 0, e: 'MOVE tracks Treasury option volatility. An equity volatility response is possible but uncertain.' },
+    { q: 'EUR/USD falls while other DXY components hold steady. What is the direct effect?', o: ['DXY rises', 'DXY falls', 'DXY is unchanged until the ECB moves rates'], a: 0, e: 'The euro has a large negative exponent in the dollar index formula.' },
+    { q: 'USD/JPY falls from 150 to 140. A fund owes ¥15 million without a hedge. How does its dollar liability change?', o: ['Rises to about $107,143', 'Falls to about $93,333', 'Stays at $100,000'], a: 0, e: 'Divide the yen liability by yen per dollar. An unwind is possible, but exposure and margin matter.' },
+    { q: 'Fed assets stay flat, TGA rises $80bn and ON RRP falls $60bn. How does the net liquidity proxy change?', o: ['−$20bn', '+$20bn', '−$140bn'], a: 0, e: 'Subtract both changes from assets. Actual reserves also depend on other liabilities.' },
+    { q: 'High-yield OAS widens 60 bp, while benchmark yields fall 80 bp. With other factors fixed, what happens to the approximate all-in yield?', o: ['Falls 20 bp', 'Rises 60 bp', 'Falls 140 bp'], a: 0, e: 'A lower all-in yield can coexist with a higher credit premium.' },
+    { q: 'Which price index defines the Fed’s longer-run 2% inflation objective?', o: ['Headline PCE', 'Core PCE', 'Headline CPI'], a: 0, e: 'Core PCE helps assess trends but the objective covers all PCE categories.' },
+    { q: 'The unemployment rate’s three-month average is 4.1%. Its low over the prior 12 months was 3.6%. What does the Sahm rule indicate?', o: ['Threshold reached at 0.50 percentage points', 'Threshold missed because 4.1% is below 5%', 'Recession dates are officially determined'], a: 0, e: 'The difference reaches the signal threshold. It is an indicator, not official dating.' },
+    { q: 'Which option market underlies VXN?', o: ['Nasdaq-100 index options', 'S&P 500 index options', 'Treasury futures options'], a: 0, e: 'VXN is Nasdaq-specific. VIX uses SPX options.' },
+    { q: 'Matched implied volatility was 18%, then annualized realized volatility was 22%. What was the ex-post volatility-point proxy?', o: ['−4 volatility points', '+4 volatility points', '−4% return on a short option'], a: 0, e: '18 minus 22. A volatility spread is not a trade return.' },
+    { q: 'Front VIX futures are 23 and second-month futures are 20. Which description applies?', o: ['Backwardation in the first pair', 'Contango in the first pair', 'The curve is flat after annualization'], a: 0, e: 'The nearer contract trades higher. This snapshot does not predict the direction of stocks.' },
+    { q: 'VXN is 20 and NQ is 20,000. Using the rule of 16, what is the rough daily scale?', o: ['250 points', '312.5 points', '125 points'], a: 0, e: '20 divided by 16 is 1.25%. Apply directly to 20,000.' },
+    { q: 'Which sensitivity measures how delta changes with implied volatility at fixed spot and time?', o: ['Vanna', 'Vega', 'Gamma'], a: 0, e: 'Vega measures price sensitivity to IV. Gamma measures delta sensitivity to spot.' },
+    { q: 'Which Greek measures delta changing with the passage of time?', o: ['Charm', 'Theta', 'Vomma'], a: 0, e: 'Charm may affect hedge needs. Direction depends on inventory and moneyness.' },
+    { q: 'A dealer starts delta neutral and is net long gamma. Spot rises slightly with other inputs fixed. Which trade restores neutrality?', o: ['Sell some underlying', 'Buy more underlying', 'No adjustment because initial delta was zero'], a: 0, e: 'Positive gamma increases position delta on a rise. The hedge offsets this change.' },
+    { q: 'A trailing loss threshold is $98,500 and equity is $99,100. How much room remains before fees and further threshold changes?', o: ['$600', '$1,500', '$900'], a: 0, e: 'Use current equity minus the binding threshold. Verify how the provider treats open positions.' }
   ];
+  let mixed = Learning.shuffle(quiz).map(Learning.shuffled);
   let qAns = {}, best = 0; try { best = +localStorage.getItem(K_BEST) || 0; } catch (e) {}
   function renderQuiz() {
     const box = document.getElementById('quizBox'); box.innerHTML = ''; let s = 0;
-    quiz.forEach((it, qi) => {
+    mixed.forEach((it, qi) => {
       const p = qAns[qi]; if (p === it.a) s++;
       const card = document.createElement('div'); card.className = 'subcard small';
       card.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">${qi + 1}. ${it.q}</div>`;
@@ -605,7 +592,7 @@
     document.getElementById('quizScore').textContent = `Score: ${s} / ${quiz.length}`;
     document.getElementById('quizBest').textContent = `Best: ${best} / ${quiz.length}`;
   }
-  document.getElementById('quizReset').onclick = () => { qAns = {}; renderQuiz(); }; renderQuiz();
+  document.getElementById('quizReset').onclick = () => { qAns = {}; mixed = Learning.shuffle(quiz).map(Learning.shuffled); renderQuiz(); }; renderQuiz();
 
   function redrawAll() { drawCurve(); drawVix(); drawGex(); drawVp(); }
 

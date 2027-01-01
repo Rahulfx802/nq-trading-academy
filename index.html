@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="chapters.css?v=1" />
   <link rel="stylesheet" href="daily.css?v=steps2" />
   <meta name="theme-color" content="#050a14" />
+  <link rel="stylesheet" href="desk.css" />
 </head>
 <body data-theme="institutional">
 <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +47,9 @@
 
     <nav class="sidebar-nav" aria-label="Main">
       <button class="nav-item" type="button" data-go="home" title="Home"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌂</span><span class="nav-label">Home</span></span></button>
+      <button class="nav-item" type="button" data-go="studio" title="Study Studio"><span class="nav-left"><span class="nav-num" aria-hidden="true">✎</span><span class="nav-label">Study Studio</span></span></button>
+      <button class="nav-item" type="button" data-go="replay" title="Historical Replay"><span class="nav-left"><span class="nav-num" aria-hidden="true">◷</span><span class="nav-label">Historical Replay</span></span></button>
+      <button class="nav-item" type="button" data-go="markets" title="Intermarket Relationships"><span class="nav-left"><span class="nav-num" aria-hidden="true">⇄</span><span class="nav-label">Intermarket Relationships</span></span></button>
       <button class="nav-item" type="button" data-go="daily" title="Daily Macro + NQ Dashboard"><span class="nav-left"><span class="nav-num" aria-hidden="true">◫</span><span class="nav-label">Daily Macro + NQ Dashboard</span></span></button>
       <button class="nav-item" type="button" data-go="lessons" title="Lessons"><span class="nav-left"><span class="nav-num" aria-hidden="true">▤</span><span class="nav-label">Lessons</span></span></button>
       <button class="nav-item" type="button" data-go="concepts" title="Market Concepts"><span class="nav-left"><span class="nav-num" aria-hidden="true">◈</span><span class="nav-label">Market Concepts</span></span></button>
@@ -103,7 +107,11 @@
     <main class="content" id="main">
 
       <!-- ==================== HOME / ROADMAP ==================== -->
+      <section id="page-studio" class="page desk"></section>
+      <section id="page-markets" class="page desk"></section>
+      <section id="page-replay" class="page desk"></section>
       <section id="page-home" class="page active">
+        <div id="learning-desk" class="desk"></div>
         <section class="macro-monitor" aria-labelledby="macroMonitorTitle">
           <header class="macro-header">
             <div>
@@ -595,10 +603,10 @@
 
         <div class="card">
           <div class="between">
-            <h3 data-guide="m8">Interactive Auction Lab (1:00 PM ET / 11:30 PM IST)</h3>
+            <h3 data-guide="m8">Interactive Auction Lab (1:00 PM ET / 11:30 PM winter or 10:30 PM summer IST)</h3>
             <span class="badge warn">Dec 10 30Y Worked Example</span>
           </div>
-          <p class="small muted">Compare the <strong>12:55 PM ET “When-Issued” (WI) yield</strong> to the final <strong>1:00 PM ET Cleared High Yield</strong>:</p>
+          <p class="small muted">Compare the <strong>when-issued (WI) yield immediately before the bid deadline</strong> to the final <strong>auction high yield</strong>:</p>
           <div class="pills" id="aucBtns">
             <button class="btn" data-auc="stop" aria-pressed="true">Stop-Through (−1.5 bp)</button>
             <button class="btn" data-auc="screws" aria-pressed="false">On Screws (0.0 bp)</button>
@@ -991,12 +999,12 @@
               <tbody>
                 <tr><td><strong>CPI 3.7% / Core 2.9%</strong></td><td>Shopper basket inflation (Core strips food/energy).</td><td>Monthly 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>#1 volatility bomb! Check 3-month pace vs YoY.</td></tr>
                 <tr><td><strong>Core PCE 3.4% / PCE 3.8%</strong></td><td><strong>Headline PCE is the Fed’s official 2% target; core is a trend gauge</strong> (3m pace 3.7% rising!).</td><td>Monthly 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>Sets next FOMC tone; watch <code>US02Y</code> immediately.</td></tr>
-                <tr><td><strong>Unemployment (4.0%)</strong></td><td>% actively looking for work without a job.</td><td>1st Fri 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td><strong>Sahm Rule (−0.03):</strong> recession signal at <strong>+0.50!</strong></td></tr>
-                <tr><td><strong>NFP Payrolls (+47k 3m)</strong></td><td>Net jobs added/lost each month.</td><td>1st Fri 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>Wild spreads — respect prop ±2 min news rules!</td></tr>
+                <tr><td><strong>Unemployment (4.0%)</strong></td><td>% actively looking for work without a job.</td><td>Usually first Fri 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td><strong>Sahm Rule (−0.03):</strong> recession signal at <strong>+0.50!</strong></td></tr>
+                <tr><td><strong>NFP Payrolls (+47k 3m)</strong></td><td>Net jobs added/lost each month.</td><td>Usually first Fri 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>Wild spreads — respect prop ±2 min news rules!</td></tr>
                 <tr><td><strong>Jobless Claims (184k)</strong></td><td>Weekly newly unemployed workers filing benefits.</td><td>Thu 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>Fast weekly early warning of layoffs.</td></tr>
                 <tr><td><strong>PPI</strong></td><td>Factory/wholesale inflation paid before stores.</td><td>Monthly 8:30 ET · <strong>7:00 / 6:00 PM</strong></td><td>Feeds into PCE — preview of sticky inflation.</td></tr>
                 <tr><td><strong>ISM & JOLTS</strong></td><td>Business expansion (&gt;50) & open job postings.</td><td><strong>10:00 ET · 8:30 / 7:30 PM</strong></td><td><strong>Hits 30 min AFTER NY open!</strong> Manage open stops!</td></tr>
-                <tr><td><strong>FOMC & Dot Plot</strong></td><td>Rate decision + members’ future rate projections.</td><td>Wed 2:00 ET · <strong>12:30 AM / 11:30 PM</strong></td><td>2:00 PM often fakes out; watch Powell 2:30 PM!</td></tr>
+                <tr><td><strong>FOMC & Dot Plot</strong></td><td>Rate decision + members’ future rate projections.</td><td>Scheduled decision 2:00 PM ET · <strong>12:30 AM next day / 11:30 PM</strong></td><td>Check the Fed calendar for the press conference and projection dates.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1032,7 +1040,7 @@
             <h3 data-guide="vix">What is VIX & How to Use It Daily/Weekly?</h3>
             <p class="small"><strong>VIX (17.0 on the 28 Dec dashboard; official close 14.82 on 24 Dec)</strong> measures the <strong>expected 30-day volatility of S&P 500 options</strong> — think of it like <em>car insurance pricing</em>. When funds fear crashes, they bid up put insurance and VIX spikes!</p>
             <ul class="clean small">
-              <li><strong>Daily use:</strong> Check <code>VIX ÷ 16</code> for expected daily % move! And watch if VIX diverges from ES/NQ at 9:30–10:30 AM ET (e.g., NQ makes a new high while VIX climbs = <em>danger / weak rally!</em>).</li>
+              <li><strong>Daily use:</strong> Check <code>VIX ÷ 16</code> for a rough one-day S&amp;P 500 standard deviation. And watch if VIX diverges from ES/NQ at 9:30–10:30 AM ET (e.g., NQ makes a new high while VIX climbs = <em>danger / weak rally!</em>).</li>
               <li><strong>Weekly use:</strong> Check <strong>Term Structure</strong> (Contango = normal/buy dips · Backwardation = panic/cut size to 0.4×!).</li>
               <li><strong>Zones:</strong> <code>&lt;15</code> Low · <code>15–20</code> Normal sweet spot · <code>20–26</code> Elevated · <code>&gt;26</code> Crisis.</li>
             </ul>
@@ -1083,13 +1091,13 @@
           </div>
           <div class="card">
             <h3 data-guide="m18">Rule-of-16 Daily Expected Move</h3>
-            <p class="xs muted">Use <strong>VIX</strong> (×1.25 for NQ) or plug in <strong>VXN</strong> directly (×1.0)!</p>
+            <p class="xs muted">Use <strong>VXN</strong> as a Nasdaq-100 proxy. VIX tracks SPX. There is no fixed conversion between them.</p>
             <div class="grid" style="margin-top:8px;">
-              <label class="field"><div class="between"><span>VIX / VXN Level</span><strong id="vixCalcOut" class="mono">17.0</strong></div><input id="vixCalcSlider" type="range" min="11" max="45" step="0.5" value="17"/></label>
+              <label class="field"><div class="between"><span>VXN Level</span><strong id="vixCalcOut" class="mono">17.0</strong></div><input id="vixCalcSlider" type="range" min="11" max="45" step="0.5" value="17"/></label>
               <label class="field"><span>NQ Price Today</span><input id="nqPriceIn" type="number" value="21500" step="50"/></label>
               <div class="grid g-2 num">
                 <div class="subcard"><div class="xs dim">1σ Daily %</div><div id="esDailyPct" class="kpi-val">±1.06%</div></div>
-                <div class="subcard"><div class="xs dim">Est. NQ (±pts)</div><div id="nqDailyPts" class="kpi-val pri">±285 pts</div></div>
+                <div class="subcard"><div class="xs dim">Est. NQ (±pts)</div><div id="nqDailyPts" class="kpi-val pri">±228 pts</div></div>
               </div>
               <div id="vixTip" class="subcard xs muted"></div>
             </div>
@@ -1306,11 +1314,11 @@
         <div class="card">
           <div class="between">
             <h3 data-guide="m21">Interactive GEX Price-Ladder Simulator</h3>
-            <span id="gexBadge" class="badge ok">+GEX · Mean-Revert</span>
+            <span id="gexBadge" class="badge">Simulation</span>
           </div>
           <label class="field" style="margin-top:8px;">
             <div class="between"><span>Put Wall (21,200)</span><strong>Spot: <span id="gexSpotOut" class="mono pri">21,550</span></strong><span>Call Wall (21,800)</span></div>
-            <input id="gexSpotSlider" type="range" min="21050" max="21900" step="25" value="21550"/>
+            <input id="gexSpotSlider" type="range" min="21100" max="21900" step="25" value="21550"/>
           </label>
           <div class="grid g-asym" style="margin-top:10px;">
             <div class="subcard"><canvas id="gexCanvas" height="230"></canvas></div>
@@ -1818,6 +1826,7 @@
 
 <!-- Lightbox Zoom -->
 <div id="lightbox" class="lightbox" role="dialog" aria-label="Zoomed diagram"><img id="lightboxImg" src="" alt="Trading diagram" /></div>
+<script src="learning-core.js"></script>
 <script src="content.js?v=audit8"></script>
 <script src="lessons/_kit.js"></script>
   <script src="lessons/level1.js?v=audit8"></script>
@@ -1843,5 +1852,7 @@
   <script src="guide-content.js"></script>
   <script src="usage-guides.js?v=sync3"></script>
   <script src="lessons/_pictures.js?v=1"></script>
+  <script src="desk-data.js"></script>
+  <script src="desk.js"></script>
 </body>
 </html>

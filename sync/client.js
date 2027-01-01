@@ -1,6 +1,6 @@
 (() => {
   const state = JSON.parse(document.getElementById('academy-state').textContent)
-  const keys = ('nq_cockpit_done_v2 nq_cockpit_done_v3 nq_cockpit_chk_v2 nq_cockpit_best_v2 nq_lab_bookmarks nq_lab_recent nq_lab_quiz nq_lab_days nq_p3_notes nq_p3_quiz_history nq_p3_flashcards nq_p3_fc_history nq_p3_goals nq_p3_flash_reset_backup').split(' ')
+  const keys = ('nq_cockpit_done_v2 nq_cockpit_done_v3 nq_cockpit_chk_v2 nq_cockpit_best_v2 nq_lab_bookmarks nq_lab_recent nq_lab_quiz nq_lab_days nq_p3_notes nq_p3_quiz_history nq_p3_flashcards nq_p3_fc_history nq_p3_goals nq_p3_flash_reset_backup nq_desk_v1').split(' ')
   const status = document.getElementById('sync-status')
   const cache = 'academy.pending.' + (state.storageKey||state.email)
   let {data,rev} = state

@@ -22,6 +22,7 @@
   let goals = load(K_GOALS, { lessonsPerDay: 2, cardsPerDay: 15 });
 
   const todayISO = () => new Date().toLocaleDateString('en-CA');
+  window.NQ.streak = () => computeStreak().current;
 
   // Compute learning streak from existing nq_lab_days
   function computeStreak() {
@@ -104,11 +105,11 @@
     const bookmarks = load('nq_lab_bookmarks', []);
     const noteCount = Object.keys(notes).length;
 
-    // Identify weak topics from both lesson quizzes and Phase 3 quiz history
+    // Identify weak topics from the latest completed chapter results
     const weak = [];
     Object.entries(quizScores).forEach(([id, s]) => {
       if (s && s.total > 0) {
-        const pct = Math.round((s.best / s.total) * 100);
+        const pct = Math.round((s.last / s.total) * 100);
         if (pct < 75) {
           const mod = MODS.find(x => x.id === id);
           if (mod) weak.push({ id, title: `${mod.label} · ${mod.title}`, pct });
@@ -133,8 +134,8 @@
 
         <div class="card">
           <h3>Weak-Topic Identification</h3>
-          <p class="xs muted" style="margin-bottom:8px;">Automatically flags lessons where your best quiz score is below 75%.</p>
-          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take lesson quizzes or the phase quizzes to track mastery.</p>'}
+          <p class="xs muted" style="margin-bottom:8px;">Automatically flags lessons where your latest chapter score is below 75%.</p>
+          ${weak.length ? weak.slice(0, 6).map(w => `<div class="p3-weak-item"><span>${esc(w.title)}</span><div style="display:flex;gap:8px;align-items:center;"><span class="p3-badge bad">${w.pct}%</span><button type="button" class="btn" data-open="${w.id}">Revise</button></div></div>`).join('') : '<p class="small muted">No weak topics flagged yet — take chapter quizzes to track mastery.</p>'}
         </div>
       </div>
 
@@ -197,7 +198,7 @@
           nq_p3_quiz_history: qHist,
           nq_p3_flashcards: fcState,
           nq_p3_fc_history: fcHist,
-          nq_p3_goals: goals
+          nq_p3_goals: goals, nq_desk_v1: load('nq_desk_v1', {})
         }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -237,14 +238,17 @@
     let resetBackup = load(resetBackupKey, {});
     const clearFilters = () => { activeCat = 'All'; activeDiff = 'all'; onlyDue = false; currentIdx = 0; flipped = false; };
 
+    document.addEventListener('desk:due', () => { clearFilters(); onlyDue=true; render(); });
     const getPool = () => {
       const now = Date.now();
-      return FLASHCARDS.filter(c => {
+      const pool = FLASHCARDS.filter(c => {
         if (activeCat !== 'All' && c.cat !== activeCat) return false;
         if (activeDiff !== 'all' && c.diff !== activeDiff) return false;
         if (onlyDue && fcState[c.id] && fcState[c.id].due > now) return false;
         return true;
       });
+      // Review overdue material before introducing untouched cards.
+      return onlyDue ? pool.sort((a,b)=>(fcState[a.id]?.due??Infinity)-(fcState[b.id]?.due??Infinity)) : pool;
     };
 
     function render() {
@@ -269,7 +273,7 @@
           <div class="between" style="gap:8px;flex-wrap:wrap;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${['all', 'easy', 'medium', 'hard'].map(d => `<button type="button" class="btn" data-fdiff="${d}" aria-pressed="${d === activeDiff}">${d.toUpperCase()}</button>`).join('')}
-              <label class="done-label" style="padding:5px 10px;font-size:12px;"><input type="checkbox" id="fcOnlyDue" ${onlyDue ? 'checked' : ''}> Due only</label>
+              <label class="done-label" style="padding:5px 10px;font-size:12px;"><input type="checkbox" id="fcOnlyDue" ${onlyDue ? 'checked' : ''}> Due only · oldest first</label>
             </div>
             <span class="xs muted mono">${pool.length ? `${currentIdx + 1} / ${pool.length}` : '0 cards'}</span>
           </div>
@@ -371,7 +375,7 @@
         if (!flipped || !card) return;
         const r = +b.dataset.rate;
         const st = fcState[card.id] || { ease: 2.5, interval: 0, reps: 0, due: 0, known: false };
-        if (r === 0) { st.reps = 0; st.interval = 0.01; st.known = false; }
+        if (r === 0) { st.reps = 0; st.interval = 10 / 1440; st.ease = Math.max(1.3, st.ease - 0.2); st.known = false; }
         else {
           st.reps++;
           const mult = r === 1 ? 1.2 : r === 2 ? st.ease : st.ease * 1.3;
@@ -382,6 +386,7 @@
         st.due = Date.now() + st.interval * 86400000;
         fcState[card.id] = st;
         save(K_FC, fcState);
+        document.dispatchEvent(new Event('desk:studied'));
         fcHist.unshift({ id: card.id, rating: r, ts: todayISO() + 'T' + new Date().toTimeString().slice(0, 5) });
         fcHist = fcHist.slice(0, 200);
         save(K_FCHIST, fcHist);
@@ -465,8 +470,9 @@
     const tiers = ['All', ...window.CURRICULUM.map(c=>'Phase '+c.n)];
     let tier = 'All', answers = {}, savedThisRun = false;
 
+    let pool;
     function render() {
-      const pool = QUIZ_BANK.filter(q => tier === 'All' || coursePart(q) === tier);
+      pool ||= Learning.shuffle(QUIZ_BANK.filter(q => tier === 'All' || coursePart(q) === tier)).map(Learning.shuffled);
       let answered = 0, right = 0;
       pool.forEach(q => { if (answers[q.id] !== undefined) { answered++; if (answers[q.id] === q.a) right++; } });
       if (answered === pool.length && pool.length > 0 && !savedThisRun) {
@@ -508,9 +514,12 @@
           }).join('')}
         </div>`;
 
-      hub.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { tier = b.dataset.qt; answers = {}; savedThisRun = false; render(); });
-      document.getElementById('p3qReset').onclick = () => { answers = {}; savedThisRun = false; render(); };
-      hub.querySelectorAll('[data-qid]').forEach(b => b.onclick = () => { answers[b.dataset.qid] = +b.dataset.oi; render(); });
+      hub.querySelectorAll('[data-qt]').forEach(b => b.onclick = () => { tier = b.dataset.qt; answers = {}; pool = null; savedThisRun = false; render(); });
+      document.getElementById('p3qReset').onclick = () => { answers = {}; pool = null; savedThisRun = false; render(); };
+      hub.querySelectorAll('[data-qid]').forEach(b => b.onclick = () => { answers[b.dataset.qid] = +b.dataset.oi;
+        const q = pool.find(item=>item.id===b.dataset.qid);
+        document.dispatchEvent(new CustomEvent('desk:practice',{detail:{id:q.lesson,correct:q.a===+b.dataset.oi}}));
+        render(); });
     }
     render();
   }

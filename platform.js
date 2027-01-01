@@ -21,6 +21,11 @@
   let recent = load('nq_lab_recent', []);
   const scores = load('nq_lab_quiz', {});
   const days = load('nq_lab_days', []);
+  function studyDay() {
+    const today = new Date().toLocaleDateString('en-CA');
+    if (!days.includes(today)) { days.push(today); save('nq_lab_days', days); }
+  }
+  document.addEventListener('desk:studied', studyDay);
   const idx = id => MODS.findIndex(m => m.id === id);
   const link = (id, text, cls = 'link-row') => `<button type="button" class="${cls}" data-open="${id}">${text}</button>`;
   const lessonRow = m => link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${isDone(m.id) ? '✓' : '→'}</span>`);
@@ -78,10 +83,6 @@
       const [t, u] = sources[k];
       return u ? `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>` : `<li>${esc(t)}</li>`;
     }).join('');
-    const quiz = l.quiz.map((x, n) => `<fieldset class="mq" data-a="${x.a}">
-      <legend>${n + 1}. ${esc(x.t)}</legend>
-      ${x.o.map((o, j) => `<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
-      <p class="why" hidden>${esc(x.e)}</p></fieldset>`).join('');
     $('.step-footer', page).insertAdjacentHTML('beforebegin', `<div class="study-grid">
       ${block('The maths', list(l.math))}
       ${block('Practical example', `<p>${esc(l.eg)}</p>`)}
@@ -93,39 +94,55 @@
       ${block('Practical exercise', `<p>${esc(l.ex)}</p><details><summary>Show answer</summary><p>${esc(l.ans)}</p></details>`)}
       ${block('Further reading', `<ul>${src}</ul><details><summary>Phase ${m.lv.n} reading list</summary><ul>${m.lv.reading.map(([title,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${esc(title)}</a></li>`).join('')}</ul></details>`)}
     </div>
-    <div class="card quiz" data-quiz="${m.id}"><h3>Chapter quiz</h3>${quiz}<div class="between"><strong class="mq-score" aria-live="polite"></strong><button type="button" class="btn mq-reset">Try again</button></div></div>
+    <div class="card quiz" data-quiz="${m.id}"><h3>Chapter quiz</h3><label class="small muted">Predicted score <select class="forecast"><option value="">Choose before starting</option><option>25</option><option>50</option><option>75</option><option>90</option><option>100</option></select> %</label><div class="question-set"></div><div class="between"><strong class="mq-score" aria-live="polite"></strong><button type="button" class="btn mq-reset">Try again</button></div></div>
     ${m.id===m.lv.ids.at(-1) ? `<section class="card chapter-project"><span class="eyebrow">Phase ${m.lv.n} · Case study</span><h3>${esc(m.lv.title)}</h3><p>${esc(m.lv.project)}</p><details><summary>Check your reasoning</summary><p>${esc(m.lv.solution)}</p></details><p class="muted"><strong>Fact-check note</strong> · ${esc(m.lv.check)}</p></section>` : ''}`);
   });
 
   $$('[data-quiz]').forEach(box => {
-    const id = box.dataset.quiz, sets = $$('.mq', box), out = $('.mq-score', box);
-    const show = () => { out.textContent = scores[id] ? `Best: ${scores[id].best} / ${sets.length}` : ''; };
+    const id = box.dataset.quiz, out = $('.mq-score', box);
+    const prediction = $('.forecast',box);
+    const sets = byId[id].quiz;
+    function show() {
+      prediction.disabled = false;
+      prediction.value = '';
+      out.textContent = scores[id]?.total ? `Latest ${scores[id].last} / ${sets.length} · Best ${scores[id].best}` : '';
+      $('.question-set',box).innerHTML = Learning.shuffle(sets).map(Learning.shuffled).map((x,n)=>`<fieldset class="mq" data-a="${x.a}">
+        <legend>${n+1}. ${esc(x.t)}</legend>
+        ${x.o.map((o,j)=>`<button type="button" class="opt" data-j="${j}">${esc(o)}</button>`).join('')}
+        <p class="why" hidden>${esc(x.e)}</p></fieldset>`).join('');
+    }
     let right = 0, done = 0;
     box.addEventListener('click', e => {
       const b = e.target.closest('.opt');
       if (b) {
         const fs = b.closest('.mq'); if (fs.dataset.answered) return;
-        fs.dataset.answered = '1'; done++;
+        fs.dataset.answered = '1'; done++; prediction.disabled = true;
         const a = +fs.dataset.a, ok = +b.dataset.j === a;
         if (ok) right++;
         b.classList.add(ok ? 'right' : 'wrong'); $$('.opt', fs)[a].classList.add('right');
         $('.why', fs).hidden = false;
         if (done === sets.length) {
-          scores[id] = { last: right, best: Math.max(right, scores[id]?.best || 0), total: sets.length };
+          scores[id] = Learning.assess(scores[id], right, sets.length, Number(prediction.value)||null);
           save('nq_lab_quiz', scores);
           out.textContent = `Score: ${right} / ${sets.length} · Best: ${scores[id].best}`;
-          renderDynamic();
+          document.dispatchEvent(new CustomEvent('nq:progress'));
         }
       }
       if (e.target.closest('.mq-reset')) {
         right = done = 0;
-        sets.forEach(fs => { delete fs.dataset.answered; $$('.opt', fs).forEach(o => o.classList.remove('right', 'wrong')); $('.why', fs).hidden = true; });
         show();
       }
     });
     show();
   });
 
+  window.NQ.recordCase = (id,passed) => {
+    if (!byId[id]) return;
+    const score = scores[id] ||= {};
+    score.practical = passed ? Date.now() : null;
+    save('nq_lab_quiz',scores);
+    document.dispatchEvent(new CustomEvent('nq:progress'));
+  };
   const paintMarks = () => $$('[data-bm]').forEach(b => {
     const on = marks.includes(b.dataset.bm);
     b.setAttribute('aria-pressed', on);
@@ -143,13 +160,13 @@
     const doneN = MODS.filter(m => isDone(m.id)).length;
     const pct = Math.round(doneN / MODS.length * 100);
     const taken = MODS.map(m=>scores[m.id]).filter(s=>s?.total>0);
-    const avg = taken.length ? Math.round(taken.reduce((s, x) => s + x.best / x.total, 0) / taken.length * 100) + '%' : '–';
+    const avg = taken.length ? Math.round(taken.reduce((s, x) => s + x.last / x.total, 0) / taken.length * 100) + '%' : '–';
     const next = MODS.find(m => m.id === recent[0] && !isDone(m.id)) || MODS.find(m => !isDone(m.id)) || MODS[0];
     const day = Math.floor((Date.now() + 19800000) / 86400000); // IST day
     const todo = MODS.filter(m => !isDone(m.id));
     const obj = todo[0] || MODS[day % MODS.length];
     const stat = (v, k) => `<div class="stat"><strong>${v}</strong><span>${k}</span></div>`;
-    const stats = `<div class="stats">${stat(doneN + '/' + MODS.length, 'Lessons done')}${stat(pct + '%', 'Progress')}${stat(taken.length, 'Quizzes taken')}${stat(avg, 'Average best score')}${stat(days.length, 'Days studied')}${stat(marks.length, 'Bookmarks')}</div>`;
+    const stats = `<div class="stats">${stat(doneN + '/' + MODS.length, 'Lessons done')}${stat(pct + '%', 'Progress')}${stat(taken.length, 'Quizzes taken')}${stat(avg, 'Average latest score')}${stat(days.length, 'Days studied')}${stat(marks.length, 'Bookmarks')}</div>`;
     const rows = (ids, none) => [...new Set(ids)].map(id => MODS[idx(id)]).filter(Boolean).map(lessonRow).join('') || empty(none);
 
     $('#dash').innerHTML = `
@@ -171,7 +188,7 @@
 
     $('#quizList').innerHTML = MODS.map((m, i) => {
       const s = scores[m.id];
-      return link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${s ? s.best + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
+      return link(m.id, `<span><small class="muted">${m.label}</small> · ${esc(m.title)}</span><span class="row-end">${s?.total ? s.last + '/' + s.total : lessons[i].quiz.length + ' Q'}</span>`);
     }).join('');
 
     $('#learnBody').innerHTML = card('Your statistics', stats) +
@@ -354,8 +371,10 @@
     }
     const c = e.target.closest('[data-calc]');
     if (c) { goTo('calculators'); setTimeout(() => $('#' + c.dataset.calc).scrollIntoView({ behavior: 'smooth' }), 350); }
-    if (e.target.id === 'resetAll' && confirm('Clear written chapter answers, progress, bookmarks and quiz scores on this device?')) {
-      ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+    if (e.target.id === 'resetAll' && confirm('Clear written answers, exam and replay history, progress, bookmarks and quiz scores on this device? Study notes, journal mistakes and flashcards stay saved.')) {
+      ['nq_lab_bookmarks', 'nq_lab_recent', 'nq_lab_quiz', 'nq_lab_days', 'nq_cockpit_done_v2', 'nq_cockpit_chk_v2', 'nq_cockpit_best_v2', 'nq_p3_quiz_history'].forEach(k => { try { localStorage.removeItem(k); } catch (er) {} });
+      const desk = load('nq_desk_v1', {});
+      save('nq_desk_v1', {notes:desk.notes || [],mistakes:desk.mistakes || []});
       save('nq_cockpit_done_v3', {});
       MODS.forEach(m => { try { localStorage.removeItem('nq_explain_v1_'+m.id); } catch {} });
       location.reload();
@@ -384,8 +403,7 @@
     document.title = id === 'home' || !pageTitle ? homeTitle : `Skew — ${pageTitle}`;
     if (i >= 0) {
       recent = [id, ...recent.filter(x => x !== id)].slice(0, 6); save('nq_lab_recent', recent);
-      const today = new Date().toLocaleDateString('en-CA');
-      if (!days.includes(today)) { days.push(today); save('nq_lab_days', days); }
+      studyDay();
       const d = $(`.nav-item[data-go="${id}"]`)?.closest('details'); if (d) d.open = true;
     }
     $$('[data-nav-to]').forEach(b => b.toggleAttribute('data-on', b.dataset.navTo === id || (b.dataset.navTo === 'lessons' && i >= 0)));

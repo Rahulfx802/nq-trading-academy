@@ -305,7 +305,7 @@
     {
       id: 'p3c-real', cat: 'Bonds & Macro', title: '12. Fisher real yield from inflation', lesson: 'm4',
       formula: 'Simple: r = i − π   |   Exact Fisher: r = (1 + i)/(1 + π) − 1',
-      explain: 'Splits nominal Treasury yield into real (after-inflation) yield and breakeven inflation.',
+      explain: 'Adjusts a nominal return for inflation over the same period. A TIPS market yield is a distinct observation.',
       example: 'Nominal 5.02%, Inflation 2.17% → Simple Real 2.85%; Exact Fisher 2.79%.',
       limits: 'Market breakeven includes liquidity and inflation risk premia, not just pure CPI expectations.',
       inputs: [
@@ -316,7 +316,7 @@
         if(v.inf<=-100)return invalid;
         const simp = v.nom - v.inf;
         const exact = ((1 + v.nom / 100) / (1 + v.inf / 100) - 1) * 100;
-        return `<div class="kpi-row">${kpi('Simple Real', `${num(simp, 2)}%`)}${kpi('Exact Fisher Real', `${num(exact, 2)}%`, 'pri')}${kpi('Breakeven', `${num(v.inf, 2)}%`)}</div>`;
+        return `<div class="kpi-row">${kpi('Simple Real', `${num(simp, 2)}%`)}${kpi('Exact Fisher Real', `${num(exact, 2)}%`, 'pri')}${kpi('Inflation input', `${num(v.inf, 2)}%`)}</div>`;
       }
     },
     {
@@ -413,7 +413,7 @@
     {
       id: 'p3c-gex', cat: 'Options & Vol', title: '17. GEX Calculator (Strike Gamma Exposure)', lesson: 'm21',
       formula: 'GEX = Sign × assumed size × Mult × Γ × S² × 0.01',
-      explain: 'Computes notional dealer hedging dollars per 1% underlying move at a single strike.',
+      explain: 'Model estimate of the change in position delta in dollar terms for a 1% rise. A neutralizing hedge takes the opposite side. Actual trades are unknown.',
       example: '5,000 assumed long calls, Γ=0.015, S=520 (QQQ), Mult=100 → +$20.28M per 1% move.',
       limits: 'Use the modeled dealer portion of open interest. Neither calls nor puts reveal the dealer sign.',
       inputs: [
@@ -425,7 +425,7 @@
       ],
       run: v => {
         if(v.spot<=0||v.gamma<0||v.oi<0||v.mult<=0)return invalid;
-        const gex = (+v.side) * v.oi * v.mult * v.gamma * v.spot * v.spot * 0.01;
+        const gex = Learning.gex(v.spot, v.gamma, v.oi, v.mult, +v.side);
         return `<div class="kpi-row">${kpi('Strike GEX / 1%', `${gex >= 0 ? '+' : '−'}$${num(Math.abs(gex) / 1e6, 2)}M`, gex >= 0 ? 'ok' : 'bad')}${kpi('Shares / 1% Move', `${num(Math.abs(gex / v.spot), 0)}`)}</div>`;
       }
     },

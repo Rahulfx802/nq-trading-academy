@@ -58,7 +58,7 @@
             <label class="field"><span>IV (%) <b id="lb4iv-v">20</b></span><input id="lb4iv" type="range" min="10" max="60" step="1" value="20"></label>
           </div>
           <div class="p3-canvas-wrap"><canvas id="cvGreeks"></canvas></div>
-          <div id="lb4out" class="xs muted">Strike K = 100, Rate r = 4%. Slide DTE down to 1–3 days to see 0DTE Gamma explode!</div>
+          <div id="lb4out" class="xs muted">Strike K = 100, Rate r = 4%. Try 1–3 days to see how gamma concentrates near the strike.</div>
         </div>
 
         <!-- 5. Implied Volatility Surface -->
@@ -211,16 +211,16 @@
       ys.forEach((y, i) => i ? ctx.lineTo(X(y), Y(ps[i])) : ctx.moveTo(X(y), Y(ps[i]))); ctx.stroke();
       const pa = bondPrice(c, yAct, n);
       ctx.fillStyle = css('--warning'); ctx.beginPath(); ctx.arc(X(yAct), Y(pa), 5.5, 0, Math.PI * 2); ctx.fill();
-      document.getElementById('lb1out').innerHTML = `At <b>${yAct.toFixed(2)}%</b> yield, a ${n}Y ${c.toFixed(1)}% bond prices at <b>$${pa.toFixed(2)}</b> (${pa < 1000 ? 'Discount' : pa > 1000 ? 'Premium' : 'Par'}). Notice the upward curve (positive convexity)!`;
+      document.getElementById('lb1out').innerHTML = `At <b>${yAct.toFixed(2)}%</b> yield, a ${n}Y ${c.toFixed(1)}% bond prices at <b>$${pa.toFixed(2)}</b> (${Math.abs(pa-1000)<.005 ? 'Par' : pa < 1000 ? 'Discount' : 'Premium'}). Price falls with yield. Positive convexity means the slope becomes less negative.`;
     }
 
     // 2 & 3. Yield Curve & Inversion Demo
     const YCS = {
-      normal:    { y: [4.0, 4.15, 4.35, 4.55, 4.75, 5.05], msg: 'Normal upward slope (2s10s +40 bp). Healthy credit expansion.' },
-      flat:      { y: [4.80, 4.82, 4.80, 4.79, 4.82, 4.88], msg: 'Flat curve (2s10s ~0 bp). Tightening policy reaching late-cycle pause.' },
-      inverted:  { y: [5.40, 5.05, 4.65, 4.45, 4.35, 4.50], msg: 'INVERTED (2s10s −70 bp; 10Y−3M −105 bp). Short rates choke lending; warning signal!' },
-      bearsteep: { y: [4.30, 4.55, 4.85, 5.10, 5.30, 5.65], msg: 'Bear Steepener: long-end supply/inflation drives 10Y/30Y up faster — NQ headwind!' },
-      bullsteep: { y: [3.95, 3.60, 3.75, 3.92, 4.10, 4.48], msg: 'Bull Steepener: 2Y collapses fast pricing urgent cuts on growth/labour weakness.' }
+      normal:    { y: [4.0, 4.15, 4.35, 4.55, 4.75, 5.05], msg: 'Normal upward slope (2s10s +60 bp). Growth, inflation and term premium can all affect the slope.' },
+      flat:      { y: [4.80, 4.82, 4.80, 4.79, 4.82, 4.88], msg: 'Flat curve (2s10s 0 bp). A pause is one possible explanation.' },
+      inverted:  { y: [5.40, 5.05, 4.65, 4.45, 4.35, 4.50], msg: 'INVERTED (2s10s −70 bp; 10Y−3M −105 bp). Check lending conditions and policy expectations.' },
+      bearsteep: { y: [4.30, 4.55, 4.85, 5.10, 5.30, 5.65], msg: 'Versus the normal example, 10Y rises 55 bp and 2Y rises 40 bp. Supply pressure is one possible explanation.' },
+      bullsteep: { y: [3.95, 3.60, 3.75, 3.92, 4.10, 4.48], msg: 'Versus the inverted example, 2Y falls 145 bp and 10Y falls 25 bp. Markets may anticipate rate cuts.' }
     };
     function drawYC() {
       const cv = document.getElementById('cvYC'); if (!cv || cv.offsetParent === null) return;
@@ -292,9 +292,9 @@
         ctx.fillRect(d.g >= 0 ? zx : zx - bw, y + 3, bw, rh - 6);
         ctx.fillStyle = css('--muted'); ctx.textAlign = 'right'; ctx.fillText(d.s, pad.l - 5, y + rh / 2 + 4);
       });
-      const sy = pad.t + ph * (1 - (spot - 21100) / 800);
+      const sy = pad.t + ph * (1 - (spot - 21050) / 900);
       ctx.strokeStyle = css('--primary'); ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(pad.l, sy); ctx.lineTo(w - pad.r, sy); ctx.stroke();
-      document.getElementById('lb6out').innerHTML = spot >= 21400 ? `<b>+GEX Zone:</b> Above Zero Gamma (21,400) — assumed long gamma may dampen moves. Actual positions are unknown.` : `<b>−GEX Zone:</b> Below Zero Gamma (21,400) — assumed short gamma may reinforce moves. Actual positions are unknown.`;
+      document.getElementById('lb6out').textContent = Learning.strikeNote(gexData, spot);
     }
 
     // 7. Vol Smile & Skew
@@ -472,7 +472,7 @@
       ctx.globalAlpha = 1; ctx.fillStyle = css('--muted'); ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(hi.toFixed(0) + 'R', pad.l - 5, pad.t + 8); ctx.fillText(lo.toFixed(0) + 'R', pad.l - 5, h - pad.b);
       const q = (a, f) => a[Math.floor(f * (a.length - 1))];
-      document.getElementById('lb14out').innerHTML = `500 simulated paths · Median: <b>${q(ends, 0.5).toFixed(1)}R</b> · 5th %ile: <b>${q(ends, 0.05).toFixed(1)}R</b> · 95th %ile: <b>${q(ends, 0.95).toFixed(1)}R</b> · 95th %ile Max DD: <b>${q(dds, 0.95).toFixed(1)}R</b>. Showing 25 sample equity paths.`;
+      document.getElementById('lb14out').innerHTML = `500 simulated paths · Median: <b>${q(ends, 0.5).toFixed(1)}R</b> · 5th %ile: <b>${q(ends, 0.05).toFixed(1)}R</b> · 95th %ile: <b>${q(ends, 0.95).toFixed(1)}R</b> · 95th %ile Max DD: <b>${q(dds, 0.95).toFixed(1)}R</b>. Showing 25 sample equity paths. Independent trades, constant win probability and fixed outcomes. No fees or changing regimes.`;
     }
 
     // Wire events

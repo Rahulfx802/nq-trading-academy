@@ -1,4 +1,4 @@
-const keys = /^(nq_cockpit_(done_v[23]|chk_v2|best_v2)|nq_lab_(bookmarks|recent|quiz|days)|nq_p3_(notes|quiz_history|flashcards|fc_history|goals|flash_reset_backup))$/
+const keys = /^(nq_desk_v1|nq_cockpit_(done_v[23]|chk_v2|best_v2)|nq_lab_(bookmarks|recent|quiz|days)|nq_p3_(notes|quiz_history|flashcards|fc_history|goals|flash_reset_backup))$/
 export async function profile(db,email,change,key=email) {
   if (change === undefined) {
     const row = await db.prepare('SELECT rev,data FROM learning WHERE email=?').bind(key).first()
