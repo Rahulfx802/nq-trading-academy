@@ -9,13 +9,13 @@ const sections=[
  ['Dollar & risk','21 23 25 46 54','dxy DXY|vix VIX spot|vxn VXN spot|vx1 VIX futures · front|vx2 VIX futures · second|term VXN term / expiries|hy HY spread bp|ig IG spread bp|global Global indices / FX','curve VX curve'],
  ['NQ futures mechanics','4 7 8 6 69','nq NQ price|cash NDX cash|rate Funding %|div Dividend %|days Days to expiry|symbol Contract / roll|oh Overnight high|ol Overnight low|cashopen Cash open / prior close|globex Globex notes','basis Actual basis|fair Fair NQ · ACT/365|gap NQ vs fair'],
  ['Options & dealer estimates','47 48 50 51 52 53 55 56 57 58 59 60','wall GEX walls / levels|flip Flip / source & time|dex DEX / sign & units|charm Charm / vanna / expiry|rank IV rank %|pct IV percentile %|iv NQ proxy IV %|rv Matched realized %|skew Skew / RR|pin Pin risk / invalidation','move Expected move · NQ pts|vrp IV − RV · vol pts'],
- ['Volume Profile, VWAP & CVD','42 43 62 63 64 67 68 69 70 71 72','poc POC|vah VAH|val VAL|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
+ ['Volume Profile, VWAP & CVD','42 43 62 63 64 67 68 69 70 71 72','poc VPOC|vah VAH|val VAL|pdh Prior high|pdl Prior low|vpShape Profile shape and session|tpoc TPOC|ibhi IB high|iblo IB low|single Single prints or excess|av Anchored VWAP / time|cvd CVD reset / divergence|inv Overnight inventory|opening Opening type|accept Acceptance / rejection|absorb Absorption / exhaustion|ta Chart level / invalidation',''],
  ['Red-folder playbook & risk','36 37 63 74 75 84','budget Planned risk $|max Daily loss cap $|loss Loss used incl. open risk $|floor Floor room after open risk $|stop Stop points|slip Total slip ticks|fees Fees per round trip $|pnl Result net $','per Per contract|size Paper ceiling|r Net R'],
  ['Five-minute routine & journal','73 86 87 88','plan Base case / opposite case|invalid What disproves it?|reaction +5 / +15 min notes|after Post-market · What changed?|review Rule followed / next test|week Weekly event vs normal review','']
 ];
 
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const numKeys=new Set('u3 us2y us10y u30 real10y sofr dxy vix vxn vx1 vx2 hy ig nq cash rate div days oh ol rank pct iv rv poc vah val budget max loss floor stop slip fees pnl'.split(' '));
+const numKeys=new Set('u3 us2y us10y u30 real10y sofr dxy vix vxn vx1 vx2 hy ig nq cash rate div days oh ol rank pct iv rv poc vah val pdh pdl tpoc ibhi iblo budget max loss floor stop slip fees pnl'.split(' '));
 const input=(id,label,type='text')=>`<input aria-label="${esc(label)}" data-key="${id}" type="${type}" ${type==='number'?'step="any"':'maxlength="160"'} autocomplete="off">`;
 // The same guide serves all inputs that teach a single idea. Each chapter appears once per strip.
 const fieldLinks = {
@@ -24,7 +24,7 @@ const fieldLinks = {
   '3':{25:'dxy',46:'vix vxn',54:'vx1 vx2 curve',47:'term',23:'hy ig',22:'global'},
   '4':{4:'nq',6:'cash rate div days basis fair gap',7:'cashopen globex',8:'symbol',69:'oh ol'},
   '5':{56:'wall flip',55:'dex',59:'charm',52:'rank pct rv',50:'iv',51:'skew',60:'pin',47:'move',53:'vrp'},
-  '6':{62:'poc vah val',67:'av',68:'cvd',69:'inv',64:'opening',63:'accept',71:'absorb',70:'ta'},
+  '6':{62:'poc vah val pdh pdl vpShape',67:'av',68:'cvd',69:'inv',64:'opening tpoc ibhi iblo single',63:'accept',71:'absorb',70:'ta'},
   '7':{74:'budget max loss floor stop per size',84:'slip fees',75:'pnl r'},
   '8':{73:'plan',88:'invalid',37:'reaction',86:'after',87:'review week'}
 };

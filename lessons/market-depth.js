@@ -158,7 +158,8 @@ window.DepthReplay=(()=>{
     const marks=ar.map((v,i)=>{
       const center=x(i)+(s.cvd?30:0),col=v.c>v.o?up:v.o>v.c?down:gold;
       const vol=48*v.vol/(s.cvd?300:220);
-      return rect(center-.8,y(v.h),1.6,y(v.l)-y(v.h),col)+
+      const target=(type,start,height)=>'<rect class="read-ring" data-mark="'+type+'" x="'+(center-width/2-3)+'" width="'+(width+6)+'" y="'+start+'" height="'+height+'" rx="2"/>';
+      return (i===ar.length-1?target('wick',y(v.h)-5,10+y(v.l)-y(v.h))+target('amount',226-vol,vol+6):'')+rect(center-.8,y(v.h),1.6,y(v.l)-y(v.h),col)+
         rect(center-width/2,y(Math.max(v.o,v.c))-1,width,Math.max(2,Math.abs(y(v.c)-y(v.o))+1),col)+
         rect(center-width/2,229-vol,width,vol,col,.76)+
         (s.cvd||v.time==='Start'||i===ar.length-1&&i>9?txt(center,245,v.time,muted,'middle'):'');

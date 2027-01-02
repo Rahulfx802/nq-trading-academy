@@ -229,17 +229,28 @@
   }
   const tapePrice = (p) => p.toFixed(2);
   const signed = (n) => (n == null ? '—' : n > 0 ? '+' + n : String(n));
-  let tapeObserver;
+  let tapeObserver, guidedTape = false;
   function chart(bars) {
     const ticks = !!bars.at(-1).levels;
     return `<div class="rt-screen">
       <div class="rt-header"><b>${clip.historical ? 'NQ · historical' : clip.kind === 'Simulated' ? 'NQ · simulated' : 'Imported CSV'}</b><span>${clip.historical ? archive.interval + ' min · OHLCV' : ticks ? '1 min · trades' : 'OHLCV · file interval'} · ET</span><span id="rt-poc"></span></div>
+      <div class="rt-tutor">
+        <div class="rt-tour"><button type="button" id="rt-guide-toggle" aria-expanded="${guidedTape}" aria-controls="rt-guide">Guide me</button>
+        <span id="rt-tip">Follow the numbered highlights on a completed bar.</span></div>
+        <div id="rt-guide" ${guidedTape?'':'hidden'}>
+          <div id="rt-stops" class="rt-tour" role="group" aria-label="Read this bar step by step"></div>
+          <div id="rt-explain" aria-live="polite" aria-atomic="true"></div>
+          <div class="rt-tour"><button type="button" id="rt-back">← Back</button>
+          <button type="button" id="rt-fwd">Next step →</button>
+          <button type="button" id="rt-latest">Latest bar</button></div>
+        </div>
+      </div>
       <div class="rt-stats" id="rt-stats" aria-live="polite"></div>
       <div class="rt-layout">
         <canvas tabindex="0" id="rt-canvas" role="img" aria-label="Candlesticks and volume. Focus and use left and right arrows to inspect each visible bar."></canvas>
         ${ticks ? '<div class="rt-foot"><div class="rt-head" id="rt-head"></div><div class="rt-row"><span>Price</span><span>Bid</span><span>Ask</span><span>Delta</span></div><div class="rt-rows" tabindex="0" id="rt-rows" aria-label="Footprint rows, highest price first"></div></div>' : ''}
       </div>
-      <div class="rt-legend">Hover, tap or use ← → to inspect a candle. Color follows the close vs. open. Volume counts contracts.${ticks ? ' Blue shows volume by price so far. Gold marks its busiest price (POC), with ties going to the higher price.' : ''}</div>
+      <div class="rt-legend">Tap or use ← → to inspect a candle. With the guide off, hover also works. Color follows the close vs. open. Volume counts contracts.${ticks ? ' Blue shows volume by price so far. Gold marks its busiest price (POC), with ties going to the higher price.' : ''}</div>
     </div>
     ${clip.historical ? '' : ticks ? '<p>Each footprint row shows contracts sold at the bid on the left and bought at the ask on the right. Delta is ask minus bid. The outlined row had the most volume in that minute.</p>' : '<p>For a footprint and a profile, import trade prices with sizes and sides. Completed bars alone cannot recover them.</p>'}
     ${clip.historical ? '' : `<div class="desk-tabs">${btn('read:a-footprint', 'Read a footprint')}${btn('read:a-dom', 'Explore waiting orders in the DOM')}</div>`}`;
@@ -257,6 +268,101 @@
       stride,
       start,
       previous;
+    // Build the tour only from revealed observations. Never infer execution sides from OHLC.
+    const steps = ['Candle','Volume'];
+    if (bars[0].levels) steps.push('Footprint');
+    if (bars[0].d != null) steps.push('Delta');
+    if (profile.length) steps.push('Profile');
+    steps.push('Check');
+    let stage = 0;
+    const active = () => guidedTape ? steps[stage] : '';
+    const stops = $('rt-stops');
+    stops.innerHTML = steps.map((s,i)=>`<button type="button" data-focus-step="${i}">${i+1} · ${s}</button>`).join('');
+    function refreshGuide(n) {
+      stage = n;
+      previous = undefined;
+      paint();
+    }
+    $('rt-guide-toggle').onclick = () => {
+      guidedTape = !guidedTape;
+      refreshGuide(0);
+    };
+    stops.onclick = e => {
+      const b = e.target.closest('[data-focus-step]');
+      if (b) refreshGuide(+b.dataset.focusStep);
+    };
+    $('rt-back').onclick = () => refreshGuide(Math.max(0,stage-1));
+    $('rt-fwd').onclick = () => refreshGuide((stage+1)%steps.length);
+    $('rt-latest').onclick = () => select(bars.length-1);
+    function explain(b, lo, hi) {
+      const key = active(), ix = selected, current = b.time.slice(11);
+      const tag = $('rt-guide-toggle');
+      tag.setAttribute('aria-expanded',String(guidedTape));
+      tag.textContent = guidedTape ? 'Hide guide' : 'Guide me';
+      $('rt-tip').textContent = guidedTape ? 'Tap a candle to move the guide. The number marks where to look.' : 'Follow the numbered highlights on a completed bar.';
+      $('rt-guide').hidden = !guidedTape;
+      $('rt-poc').classList.toggle('rt-target',key==='Profile');
+      if (!guidedTape) return;
+      [...stops.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(stage===i)));
+      $('rt-fwd').textContent = stage+1===steps.length ? 'Read again ↻' : 'Next step →';
+      $('rt-back').disabled = !stage;
+      $('rt-latest').disabled = ix===bars.length-1;
+      const P = tapePrice, ticks = v=>Math.round(v*4);
+      const spanText = v=>ticks(v)+' tick'+(Math.abs(ticks(v))===1?'':'s');
+      let heading,detail;
+      const watch = [];
+      if (key==='Candle') {
+        heading = 'Find the body and its closing edge';
+        const close = b.c>b.o ? 'upper edge' : b.c<b.o ? 'lower edge' : 'flat body';
+        detail = `The body runs from ${P(b.o)} to ${P(b.c)}. Its ${close} marks the close. `+
+          (b.h===b.l ? 'The entire range is one price. The bar gives no evidence of a move away from it.' :
+          `The extremes are ${P(b.l)} and ${P(b.h)}. The bar spans ${spanText(b.h-b.l)}. `+
+          (b.c===b.l ? 'It finished at the low.' : b.c===b.h ? 'It finished at the high.' : 'Neither extreme held through the close.')+' The candle alone cannot tell you which extreme came first.');
+        watch.push('O','H','L','C');
+      } else if (key==='Volume') {
+        const prior = bars.slice(Math.max(0,ix-5),ix);
+        const avg = prior.reduce((n,x)=>n+x.v,0)/(prior.length||1);
+        heading = 'Drop straight down to the volume bar';
+        detail = `Volume was ${b.v}. The change from open to close was ${spanText(b.c-b.o)}. `+
+          (avg ? `That is ${fmt(b.v/avg,2)}× the average of the previous ${prior.length} bar${prior.length>1?'s':''} (${fmt(avg)}). `: 'There is no nonzero prior average to compare yet. ')+
+          'High activity with little net movement can reflect two-way trade. Bar color alone cannot identify the aggressor.';
+        watch.push('Vol');
+      } else if (key==='Footprint') {
+        const p = edge(b), [s,a] = b.levels[p];
+        heading = 'Read the cyan row at '+P(p);
+        detail = `The bid column counts ${s} sold into bids. The ask column counts ${a} bought at offers. That gives ${a} − ${s} = ${signed(a-s)} delta here. `+
+          (b.c===p ? 'The bar closed right on this row.' : `It closed ${spanText(Math.abs(b.c-p))} ${b.c>p?'above':'below'} the row.`)+
+          (p===b.l && s>a && b.c>p ? ' Buyers met those sales at the low. Check for repeat tests before calling this absorption.' :
+            p===b.h && a>s && b.c<p ? ' Sellers met those buys at the high. Look for another test before calling this absorption.' : '')+
+          ' Only separate depth updates could show resting orders refilling.';
+      } else if (key==='Delta') {
+        heading = 'Trace the purple cumulative delta line';
+        detail = `Start at ${signed(cvd[ix-1]??0)}, then add this bar’s delta (${signed(b.d)}). The running total is ${signed(cvd[ix])} since this tape began. `+
+          (b.d===0 ? 'Equal initiated volume gives zero net delta.' :
+            `${b.d>0?'Buyers':'Sellers'} initiated more volume. `+
+            (Math.sign(b.d)===Math.sign(b.c-b.o) ? 'The bar moved the same way from open to close.' : 'The close did not move that way from the open. Check whether opposite orders kept meeting the pressure.'))+
+          ' This reading describes past trades.';
+        watch.push('Δ','CVD');
+      } else if (key==='Profile') {
+        const [p,v] = poc;
+        heading = 'Find the POC across the revealed tape';
+        detail = (p<lo||p>hi ? 'This price is outside the visible range. Read the highlighted POC in the header. ' : 'The horizontal gold bar on the right is the longest. ')+
+          `${P(p)} has ${v} contracts across all ${bars.length} revealed bars through ${bars.at(-1).time.slice(11)} ET. `+
+          'The footprint’s busiest row counts only the inspected minute. A high total shows activity, without promising support or resistance.';
+      } else {
+        heading = 'Describe the evidence before looking ahead';
+        detail = `Mark this bar’s high ${P(b.h)} and low ${P(b.l)}. Would repeated trades outside that range support your explanation? What would an immediate return inside mean? `+
+          (ix<bars.length-1 ? 'Use → on the chart to check the next revealed bar.' : cursor<clip.bars.length ? 'Write a forecast below or observe the next bar without scoring.' : 'This was the last bar. Pick an earlier candle to review.');
+        watch.push('H','L');
+      }
+      [...$('rt-stats').children].forEach(el=>el.classList.toggle('rt-target',watch.includes(el.firstChild.textContent.trim())));
+      $('rt-explain').innerHTML = `<b>${stage+1} / ${steps.length} · ${esc(current)} ET · ${esc(heading)}</b><div>${esc(detail)}</div>`;
+    }
+    function edge(b) {
+      if (clip.kind==='Simulated' && b.levels[21600]) return 21600;
+      return b.d>0 ? b.h : b.l;
+    }
+
     function inspect(i) {
       if (previous === i) return;
       previous = i;
@@ -287,7 +393,9 @@
             `<div class="rt-row${p === peak[0] ? ' rt-max' : ''}"><span>${tapePrice(+p)}</span>${cell(s, false)}${cell(a, true)}<span style="color:${a === s ? '#cfd9e6' : a > s ? '#42ddc5' : '#ff8592'}">${signed(a - s)}</span></div>`,
         )
         .join('');
-      const max = list.querySelector('.rt-max');
+      const target = active()==='Footprint' ? list.children[levels.findIndex(([p])=>+p===edge(b))] : null;
+      if (target) target.classList.add('rt-target');
+      const max = target || list.querySelector('.rt-max');
       if (max) list.scrollTop = max.offsetTop - list.clientHeight / 2 + max.offsetHeight / 2;
     }
     function paint() {
@@ -393,7 +501,51 @@
       c.fillStyle = last.c >= last.o ? up : down;
       c.fillRect(right, closeY - 9, 68, 18);
       txt(tapePrice(last.c), right + 5, closeY, '#07131c');
+      const focus = active();
+      const bar = bars[selected];
+      if (focus) {
+        const accent='#68deff';
+        c.save();
+        c.setLineDash([]);
+        c.lineWidth=1.6;
+        function point(x,y,w,h) {
+          const cy = Math.max(13,y);
+          const dx = x+w/2>right-35 ? -1 : 1;
+          const cx = x+dx*(w/2+16);
+          c.fillStyle='rgba(104,222,255,.11)';
+          c.fillRect(x-w/2,y-h/2,w,h);
+          c.strokeStyle=accent;
+          c.strokeRect(x-w/2,y-h/2,w,h);
+          line(cx,cy,x+dx*w/2,y,accent);
+          c.beginPath();c.arc(cx,cy,9,0,Math.PI*2);c.fillStyle=accent;c.fill();
+          txt(String(stage+1),cx,cy,'#091726','center');
+        }
+        if(focus==='Candle') point(at,(y(bar.h)+y(bar.l))/2,width+6,y(bar.l)-y(bar.h)+7);
+        if(focus==='Volume'){
+          const v=53*bar.v/maxV;
+          point(at,volBase-v/2,width+6,v+6);
+        }
+        if(focus==='Footprint'){
+          const rowY=y(edge(bar));
+          line(at,rowY,right,rowY,accent,[3,3]);
+          c.setLineDash([]);
+          point(at,rowY,12,8);
+        }
+        if(focus==='Delta') point(at,cy(cvd[selected]),10,10);
+        if(focus==='Profile' && poc[0]>=lo && poc[0]<=hi) {
+          const span = right-end;
+          point(right-span/2,y(poc[0]),span,10);
+        }
+        if(focus==='Check'){
+          line(4,y(bar.h),right,y(bar.h),accent,[6,3]);
+          line(4,y(bar.l),right,y(bar.l),accent,[6,3]);
+          c.setLineDash([]);
+          point(at,(y(bar.h)+y(bar.l))/2,width+6,y(bar.l)-y(bar.h)+7);
+        }
+        c.restore();
+      }
       inspect(selected);
+      explain(bar,lo,hi);
     }
     function select(i) {
       const next = Math.max(first, Math.min(bars.length - 1, i));
@@ -405,7 +557,7 @@
       select(first + Math.round((e.clientX - canvas.getBoundingClientRect().left - start) / stride));
     canvas.onpointerdown = point;
     canvas.onpointermove = (e) => {
-      if (e.pointerType === 'mouse' || e.buttons) point(e);
+      if (!guidedTape && (e.pointerType === 'mouse' || e.buttons)) point(e);
     };
     canvas.onkeydown = (e) => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;

@@ -35,7 +35,7 @@ window.Replay=(()=>{
       ${paths.map(i=>{
         const nums=d[4+i][1].slice(0,step+1);
         return `<g class="rp-k${i}">${nums.slice(1).map((v,j)=>`<path class="rp-seg ${j===step-1?'rp-new':''}" pathLength="100" d="M${x(j)} ${y(nums[j])}L${x(j+1)} ${y(v)}" fill="none" stroke="currentColor" stroke-width="${i?2.5:3}" ${i?'stroke-dasharray="5 3"':''}/>`).join('')}
-         ${nums.map((v,j)=>`<g transform="translate(${x(j)},${y(v)})"><title>${esc(d[4+i][0])} · ${fmt(v)}</title>${i?'<path d="M0 -5L5 0L0 5L-5 0Z" fill="currentColor" stroke="var(--card)" />':'<circle r="6.5" fill="currentColor" />'}</g>`).join('')}</g>`;
+         ${nums.map((v,j)=>`<g transform="translate(${x(j)},${y(v)})"><circle r="10" class="read-ring" data-mark="point-${i}-${j}"/><title>${esc(d[4+i][0])} · ${fmt(v)}</title>${i?'<path d="M0 -5L5 0L0 5L-5 0Z" fill="currentColor" stroke="var(--card)" />':'<circle r="6.5" fill="currentColor" />'}</g>`).join('')}</g>`;
       }).join('')}</svg>`;
   }
   function readout(d,step,mode){
@@ -70,10 +70,12 @@ window.Replay=(()=>{
   function draw(id){
     const d=REPLAYS[id];
     if(!d)return '';
+    Guide.schedule();
     const mode=MarketReplay.views(id).length?0:2;
     return `<section class="rp" data-replay="${id}" data-step="0" data-mode="${mode}" aria-label="Interactive replay">
       <div class="teach-tag">Interactive replay · Simulated example</div>
       <h4>${esc(d[0])}</h4><p>${esc(d[2])}</p>
+      <div class="read-tools"><button type="button" data-read-toggle aria-pressed="true">Guided reading · On</button><small>Select a numbered cue to highlight its evidence. Use Next for a new checkpoint.</small></div>
       <div class="rp-body">${controls(d,0,mode,id)}</div>
       <div class="rp-deeper"><h4>${esc(d[6][0])}</h4><p>${esc(d[6][1])}</p>${courseSources({refs:TUTORS[id].refs})}</div>
     </section>`;
@@ -95,6 +97,7 @@ window.Replay=(()=>{
     el.dataset.mode=mode;
     el.querySelector('.rp-body').innerHTML=controls(REPLAYS[el.dataset.replay],step,mode,el.dataset.replay,el.dataset.view);
     el.querySelector('[data-rp-speed]').value=speed;
+    Guide.refresh(el);
     const play=el.querySelector('[data-rp="play"]');
     if(playing===el)play.textContent='Ⅱ Pause';
     if(focus){
@@ -110,7 +113,7 @@ window.Replay=(()=>{
       const sub=+(el.dataset.sub||0)+1;
       if(sub<parts){
         el.dataset.sub=sub;
-        MarketReplay.advance(el,sub);
+        MarketReplay.advance(el,sub);Guide.refresh(el,true);
         return tick(el);
       }
       const step=+el.dataset.step+1;
@@ -120,6 +123,7 @@ window.Replay=(()=>{
     },Number(el.querySelector('[data-rp-speed]').value)*1000/parts);
   }
   document.addEventListener('click',e=>{
+    if(e.target.closest('[data-read-toggle],[data-cue]'))stop();
     const b=e.target.closest('[data-rp]');
     if(!b)return;
     const el=b.closest('[data-replay]'),action=b.dataset.rp,step=+el.dataset.step,mode=+el.dataset.mode,was=playing===el;
@@ -148,6 +152,7 @@ window.Replay=(()=>{
     }
     else if(action.startsWith('step'))update(el,+action.at(-1),mode);
     else update(el,action==='start'?0:step+(action==='next'?1:-1),mode);
+    if(+el.dataset.sub)Guide.refresh(el,true);
   });
   document.addEventListener('change',e=>{
     if(e.target.matches('[data-rp-speed]')&&playing?.contains(e.target))tick(playing);

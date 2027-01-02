@@ -675,6 +675,10 @@
   const vocabulary = new Set(corpus.flat());
   function classify(s) {
     const needle=Study.normalize(s).replace(/\babsor(?:b|bs|p)tion\b/g,'absorption');
+    const keyWords=' '+needle.replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ';
+    const match=Mastery.terms.flatMap(t=>[t.q,...(t.q.match(/\b[A-Z]{2,}\b/g)||[])].map(alias=>[Study.normalize(alias).replace(/[^a-z0-9 ]/g,' ').trim(),t]))
+      .filter(([key])=>key.length>=3&&keyWords.includes(' '+key+' ')).sort((a,b)=>b[0].length-a[0].length)[0]?.[1];
+    if(match)return {type:'Profile workshop',ids:[match.id],terms:match.q,answer:match.q+' · '+match.a,links:match.links};
     const exact=facts.filter(f=>f.lesson).flatMap(f=>[names.get(f.lesson), ...TUTORS[f.lesson].terms.map(x=>x[0])].map(key=>[Study.normalize(key),f]))
       .filter(([key])=>key.length>2&&(' '+needle.replace(/[^a-z0-9 ]/g,' ')+' ').includes(' '+key+' ')).sort((a,b)=>b[0].length-a[0].length);
     if(exact.length) return exact[0][1];

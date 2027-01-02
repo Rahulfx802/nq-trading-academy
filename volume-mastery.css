@@ -1,0 +1,36 @@
+.vm-school,.vm-lab{container-type:inline-size;scroll-margin-top:90px;min-width:0;color:var(--fg);overflow-wrap:anywhere}
+.vm-school h4,.vm-lab h4{font-size:1.09rem;color:var(--sea,var(--primary));margin:1.4em 0 .55em}
+.vm-school p,.vm-school li,.vm-lab p,.vm-lab li,.vm-windows dd{font-size:15px;line-height:1.68}
+.vm-school ol,.vm-lab ol{margin:10px 0;padding-left:22px}
+.vm-school li,.vm-lab li{margin:8px 0}
+.vm-school details,.vm-lab details{margin:14px 0;padding:10px 12px;border:1px solid var(--border);border-radius:8px}
+.vm-school summary,.vm-lab summary{cursor:pointer;color:var(--ink,var(--primary));font-weight:600}
+.vm-lab{padding:14px 0;border-block:1px solid var(--border);margin:18px 0}
+.vm-lab .vm-controls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.vm-lab .vm-controls .btn{height:auto;max-width:100%;font-size:13px;padding:9px 11px;line-height:1.35;white-space:normal}
+.vm-lab .vm-controls .btn[aria-pressed=true]{background:#214660;color:white;box-shadow:inset 0 0 0 1px #5dbceb}
+.vm-lab .vm-clock .btn{flex:1;padding:9px 4px}
+.vm-layout,.vm-windows{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.vm-lab .vm-panel{background:#0c1522;color:#e3eef9;min-width:0;align-self:start;border-radius:11px;padding:clamp(8px,2cqw,15px);font:500 13px/1.45 Consolas,monospace}
+.vm-panel svg{display:block;width:100%;height:auto;max-width:450px;margin:0 auto}
+.vm-panel svg text{font:500 11.6px Consolas,monospace;letter-spacing:0}
+.vm-panel svg [data-vm-row]{cursor:pointer}
+.vm-panel svg [data-vm-row]:hover rect:first-child{fill:#34506d}
+.vm-panel label{display:block;color:#d0e3f5;font-size:13px;margin-top:12px}
+.vm-panel select{display:block;max-width:100%;width:100%;color:#f4f8ff;background:#152a42;border:1px solid #43617e;padding:9px 4px;margin:5px 0;border-radius:6px;font-size:13px}
+.vm-panel .vm-picked{color:#c7dfef;font:400 13px/1.5 system-ui;margin-top:10px}
+.vm-notes .vm-caption{font-weight:650;font-size:14px;margin:6px 0;color:var(--sea,var(--primary))}
+.vm-lab .vm-list{margin:6px 0 18px}
+.vm-lab .vm-list div{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums;padding:5px 0;border-bottom:1px solid var(--border)}
+.vm-windows>div{border-left:2px solid var(--sea,var(--primary));padding-left:12px}
+.vm-windows dt{font-weight:700;margin-bottom:4px}
+.vm-windows dd{margin:0}
+@container (min-width:680px){
+ .vm-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+ .vm-windows{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:490px){
+ .vm-lab .vm-controls:not(.vm-clock){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vm-lab .vm-controls .btn{font-size:12px}
+ .vm-lab .vm-panel select{font-size:12px}
+}

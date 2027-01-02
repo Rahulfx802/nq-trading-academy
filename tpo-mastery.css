@@ -1,0 +1,46 @@
+.tpm{container-type:inline-size;scroll-margin-top:88px}
+.tpm h4:not(:first-of-type){margin-top:28px}
+.tpm .tm-small,.tpm .tm-read p{font-size:14px;line-height:1.55}
+.tpm .tm-lab{margin:18px 0}
+.tpm details{padding:13px 0;border-top:1px solid var(--border)}
+.tpm summary{cursor:pointer;font-size:15px;line-height:1.5;font-weight:650;color:var(--ink)}
+.tpm .tm-picks,.tpm .tm-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.tpm .tm-steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-bottom:9px}
+.tpm .tm-lab .btn{padding:7px 10px;white-space:normal;min-height:36px;height:auto;font-size:14px;line-height:1.25}
+.tpm .tm-lab .tm-steps .btn{padding:6px 0;min-width:0}
+.tpm .tm-lab .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:transparent}
+.tpm .tm-lab .btn:disabled{opacity:.5;cursor:default}
+.tpm .tm-controls{justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums}
+.tpm .tm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:14px 0;align-items:start}
+.tpm .tm-read{display:grid;min-width:0;gap:12px}
+.tpm .tm-chart{container-type:inline-size;background:#0c1522;border:1px solid #293d52;min-width:0;border-radius:12px;padding:8px;color:#d7e4f4}
+.tpm .tm-row,.tpm .tm-header{display:grid;width:100%;grid-template-columns:54px minmax(0,1fr) 17px 55px;align-items:center;min-height:30px;font:500 clamp(11px,3.4cqw,14px)/1.2 Consolas,monospace;text-align:center;gap:3px;letter-spacing:0}
+.tpm .tm-header{color:#a4bed6;font-size:11px}
+.tpm .tm-row{cursor:pointer;appearance:none;border:0;border-top:1px solid #25364a;background:transparent;color:inherit;padding:2px 0;border-radius:0;font-variant-numeric:tabular-nums}
+.tpm .tm-va{background:#182e45}
+.tpm .tm-row:hover{background:#233e55}
+.tpm .tm-row[aria-pressed=true]{outline:2px solid #ffd279;outline-offset:-2px;color:#ffe2a7}
+.tpm .tm-row:focus-visible{outline:2px dashed white;outline-offset:-2px}
+.tpm .tm-poc>span:first-child{font-weight:700;color:#70e8c4}
+.tpm .tm-cells{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));min-width:0;gap:1px}
+.tpm .tm-cells i{font-style:normal;font-weight:700;padding:3px 0;border-radius:3px;background:#335574;color:#edf6ff}
+.tpm .tm-cells .tm-new{background:#50dcbc;color:#0c1522}
+.tpm .tm-hist{padding:3px 5px;text-align:right;background:linear-gradient(to right,#275e8e var(--tm-fill),transparent 0);color:white}
+.tpm .tm-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 3px}
+.tpm .tm-tags b{font-size:10px;font-weight:550;color:#acdafe}
+.tpm .tm-key{font-size:12px;line-height:1.5;color:#c2d3e8;margin:10px 3px 3px}
+.tpm .tm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.tpm .tm-stats span{background:var(--card);color:var(--muted);padding:7px;font-size:12px}
+.tpm .tm-stats strong{color:var(--fg);display:block;font:600 clamp(14px,3.6cqw,18px)/1.5 Consolas,monospace}
+.tpm .tm-guide,.tpm .tm-probe{padding:13px;background:var(--wash);border-left:3px solid var(--sea);border-radius:3px 9px 9px 3px}
+.tpm .tm-guide b{color:var(--sea)}
+.tpm .tm-probe{border-color:var(--ink)}
+.tpm .tm-guide p,.tpm .tm-probe p{margin:6px 0}
+.tpm .tm-pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:12px 24px;margin:18px 0}
+.tpm .tm-pairs div{border-top:1px solid var(--border);padding-top:10px}
+.tpm .tm-pairs dt{color:var(--sea);font-weight:650}
+.tpm .tm-pairs dd{margin:4px 0;font-size:15px;line-height:1.6}
+.tpm ol{padding-left:22px;line-height:1.65;font-variant-numeric:tabular-nums}
+@container (min-width:715px){.tpm .tm-grid{grid-template-columns:1.32fr 1fr;gap:20px}.tpm .tm-picks .btn:nth-child(3){margin-left:auto}}
+@container (max-width:360px){.tpm .tm-controls,.tpm .tm-lab .btn{font-size:12px}.tpm .tm-lab .btn{padding:7px 6px}.tpm .tm-stats span{font-size:11px}.tpm .tm-row,.tpm .tm-header{grid-template-columns:44px minmax(0,1fr) 14px 45px;gap:2px}.tpm .tm-row{font-size:11px}.tpm .tm-header{font-size:10px}.tpm .tm-tags b{font-size:9px}}
+

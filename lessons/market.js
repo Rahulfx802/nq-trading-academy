@@ -146,12 +146,16 @@ function plot(id,p,t,step,chosen,detail,until){
      svg+=line(xx,17,xx,260,'#465974','3 4');
      if(b.mark===step||end-i>18/pitch)svg+=tags(xx,13,b.mark+1,amber,'middle');
    }
-   if(i===chosen)svg+=rect(xx-pitch*.43,18,pitch*.86,242,'#a0caff15');
+   if(i===chosen){
+     svg+=rect(xx-pitch*.43,18,pitch*.86,242,'#a0caff15');
+     const focus=(name,y,h)=>'<rect class="read-ring" data-mark="'+name+'" x="'+(xx-w/2-3)+'" y="'+y+'" width="'+(w+6)+'" height="'+h+'" rx="2"/>';
+     svg+=focus('wick',y(b.h)-5,y(b.l)-y(b.h)+10)+focus('amount',255-45*b.v/maxvol,9+45*b.v/maxvol);
+   }
    svg+=line(xx,y(b.h),xx,y(b.l),col)+rect(xx-w/2,y(Math.max(b.o,b.c))-.65,w,Math.max(1.6,Math.abs(y(b.o)-y(b.c))+1),col);
    if(vol)svg+=rect(xx-w/2,259-45*b.v/maxvol,w,45*b.v/maxvol,col+'bb');
  });
  if(vol)svg+=line(0,208,363,208,'#36485d')+tags(436,222,'VOL',muted,'end')+tags(436,242,num(last.v),'#d4e6f6','end');
- refs.forEach(([n])=>{svg+=line(0,y(n),363,y(n),amber,'6 4')});
+ refs.forEach(([n],i)=>{svg+=line(0,y(n),363,y(n),amber,'6 4')+'<rect class="read-ring" data-mark="ref'+i+'" x="1" y="'+(y(n)-4)+'" width="361" height="8" rx="3"/>'});
  svg+=line(0,y(last.c),365,y(last.c),hue(last),'2 3')+rect(365,y(last.c)-10,75,20,hue(last))+tags(436,y(last.c)+4,price(last.c),'#091420','end');
  const title=symbol+' · '+(sec?((sec>=60?sec/60+'m':sec+'s')+' · ET · bar end'):'per bar');
  const stats=[['',bar.label],['O',bar.o],['H',bar.h],['L',bar.l],['C',bar.c],...(vol?[[future?'Vol':'Shares',num(bar.v)]]:[])];
@@ -186,10 +190,11 @@ function inspect(el,index){
  const tmp=document.createElement('div');tmp.innerHTML=plot(id,path,data,step,idx,rp.dataset.view==='flow',end);
  for(const sel of ['.mk-plot','.mk-ohlc','.mk-detail','.mk-select span'])chart.querySelector(sel).innerHTML=tmp.querySelector(sel).innerHTML;
  chart.querySelector('input').value=idx;
+ Guide.refresh(chart.closest('.rp'),true);
 }
 document.addEventListener('input',e=>{if(e.target.matches('.mk-select input'))inspect(e.target,+e.target.value)});
 function pointer(e){
- const svg=e.target.closest?.('.mk-plot');if(!svg)return;
+ const svg=e.target.closest?.('.mk-plot');if(!svg||svg.closest('.rp').querySelector('[data-rp="play"]').textContent.includes('Pause'))return;
  const box=svg.getBoundingClientRect();
  const i=Math.floor(((e.clientX-box.left)*440/box.width-7)*Math.max(5,+svg.dataset.n)/355);
  if(i>=0&&i<+svg.dataset.n&&i!==+svg.closest('.mk-chart').querySelector('input').value)inspect(svg,i);

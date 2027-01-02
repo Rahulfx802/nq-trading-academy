@@ -94,11 +94,12 @@ function mount(id){
   el.querySelector('.modules').insertAdjacentHTML('beforebegin',`<div class="teach-reader">
     <article class="card teach-intro">
       <div class="teach-tag">Start here</div>${text(t.plain)}
-      <div class="teach-actions">${jump('.rp','▶ Replay')}${jump('.teach-steps','Step by step')}${jump('.teach-pictures','Pictures')}${jump('.teach-examples','Examples')}${jump('.modules','Go deeper')}${jump('.quiz','Quiz')}</div>
+      <div class="teach-actions">${Mastery.jump(id)}${jump('.rp','▶ Replay')}${jump('.teach-steps','Step by step')}${jump('.teach-pictures','Pictures')}${jump('.teach-examples','Examples')}${jump('.modules','Go deeper')}${jump('.quiz','Quiz')}</div>
       <div class="teach-story"><h4>Picture this</h4>${text(t.story)}</div>
-      <dl class="teach-terms">${t.terms.map(([term,d])=>`<div><dt>${esc(term)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
+      <dl class="teach-terms">${t.terms.slice(0,Mastery.modules[id]?3:Infinity).map(([term,d])=>`<div><dt>${esc(term)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>
     </article>
     <article class="card teach-live">${Replay.draw(id)}</article>
+    ${Mastery.chapter(id)}
     <article class="card teach-steps"><div class="teach-tag">How it works</div>
     ${t.steps.map(([heading,p],i)=>`<div class="teach-step"><span>${i+1}</span><div><h4>${esc(heading)}</h4>${text(p)}</div></div>`).join('')}</article>
     <article class="card teach-pictures"><div class="teach-tag">See it happen</div>${pictures(id)}</article>
@@ -113,7 +114,7 @@ function mount(id){
 }
 function gallery(id){
   const g=document.getElementById('teach-gallery');
-  g.innerHTML=`<div class="teach-tag">Lesson replays &amp; diagrams</div>${pick(id)}<div class="teach-reader">${Replay.draw(id)}${pictures(id)}</div><div class="teach-actions">${Study.related(id)}${drill(id)}</div>`;
+  g.innerHTML=`<div class="teach-tag">Lesson replays &amp; diagrams</div>${pick(id)}<div class="teach-reader">${Replay.draw(id)}${Mastery.lab(id)}${pictures(id)}</div><div class="teach-actions">${Study.related(id)}${drill(id)}</div>`;
   g.querySelector('select').onchange=e=>gallery(e.target.value);
 }
 function install(){

@@ -312,7 +312,7 @@
   $$('.mini-chart').forEach(svg => $$('rect', svg).forEach(r => r.classList.add('bar')));
 
   // ---------- search ----------
-  const index = [];
+  const index = [...Mastery.index];
   MODS.forEach((m, i) => {
     const l = lessons[i];
     index.push({ id: m.id, title: `${m.label} · ${m.title}`, kind: 'Chapter', text: `${m.label} Chapter ${m.num} ${l.chapter.question} ${m.title} ${m.desc} ${l.what}`.toLowerCase(), w: 3 });
