@@ -57,7 +57,13 @@ h2 { letter-spacing: -0.022em; line-height: 1.25; }
 .sidebar { transition: width .22s, transform .22s; }
 .main-area { transition: margin .22s; min-width: 0; }
 .nav-item[aria-current="page"] { background: var(--primary-soft); border-color: color-mix(in srgb, var(--primary) 45%, transparent); color: var(--fg); }
-.nav-sec summary { cursor: pointer; padding: 7px 12px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.sidebar-nav .nav-num { width: 20px; text-align: center; }
+.sidebar-nav .nav-group { margin-top: 10px; padding: 10px 11px 4px; border-top: 1px solid var(--border); }
+#navLevels { margin: 0 0 2px 20px; padding-left: 6px; border-left: 1px solid var(--border); }
+#navLevels .nav-sec { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+#navLevels .nav-sec > summary { margin: 0; min-height: 0; line-height: 1.4; }
+#navLevels .nav-sec > summary:hover { color: var(--fg); }
+.nav-sec summary { cursor: pointer; padding: 7px 10px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
 .theme-btn.wide { grid-column: 1 / -1; }
 @media (min-width: 961px) {
   .side-collapsed .sidebar { width: 68px; }

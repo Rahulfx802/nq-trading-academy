@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20role%3D%22img%22%20aria-label%3D%22Skew%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22skewbg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%232748a8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230a1433%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23skewbg%29%22%2F%3E%3Cpath%20d%3D%22M13%2015C17%2034%2026%2046%2038%2046C45%2046%2049%2042%2052%2035%22%20fill%3D%22none%22%20stroke%3D%22%23e4ecff%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M13%2054H51%22%20stroke%3D%22%238fb0f5%22%20stroke-opacity%3D%22.45%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2246%22%20r%3D%226%22%20fill%3D%22%238fb0f5%22%20stroke%3D%22%230f1f4d%22%20stroke-width%3D%222.5%22%2F%3E%3C%2Fsvg%3E" />
   <link rel="apple-touch-icon" href="assets/skew180.png" />
   <link rel="stylesheet" href="style.css?v=brand1" />
-  <link rel="stylesheet" href="redesign.css?v=brand1" />
+  <link rel="stylesheet" href="redesign.css?v=nav1" />
   <link rel="stylesheet" href="phase3.css?v=sync3" />
   <link rel="stylesheet" href="chapters.css?v=1" />
   <link rel="stylesheet" href="daily.css?v=steps2" />
@@ -57,25 +57,26 @@
 
     <nav class="sidebar-nav" aria-label="Main">
       <button class="nav-item" type="button" data-go="home" title="Home"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌂</span><span class="nav-label">Home</span></span></button>
-      <button class="nav-item" type="button" data-go="studio" title="Study Studio"><span class="nav-left"><span class="nav-num" aria-hidden="true">✎</span><span class="nav-label">Study Studio</span></span></button>
-      <button class="nav-item" type="button" data-go="research" title="Books &amp; Research"><span class="nav-left"><span class="nav-num" aria-hidden="true">◧</span><span class="nav-label">Books & Research</span></span></button>
-      <button class="nav-item" type="button" data-go="monitor" title="Market Monitor"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌁</span><span class="nav-label">Market Monitor</span></span></button>
-      <button class="nav-item" type="button" data-go="replay" title="Historical Replay"><span class="nav-left"><span class="nav-num" aria-hidden="true">◷</span><span class="nav-label">Historical Replay</span></span></button>
-      <button class="nav-item" type="button" data-go="markets" title="Intermarket Relationships"><span class="nav-left"><span class="nav-num" aria-hidden="true">⇄</span><span class="nav-label">Intermarket Relationships</span></span></button>
-      <button class="nav-item" type="button" data-go="daily" title="Daily Macro + NQ Dashboard"><span class="nav-left"><span class="nav-num" aria-hidden="true">◫</span><span class="nav-label">Daily Macro + NQ Dashboard</span></span></button>
       <button class="nav-item" type="button" data-go="lessons" title="Lessons"><span class="nav-left"><span class="nav-num" aria-hidden="true">▤</span><span class="nav-label">Lessons</span></span></button>
-      <button class="nav-item" type="button" data-go="concepts" title="Market Concepts"><span class="nav-left"><span class="nav-num" aria-hidden="true">◈</span><span class="nav-label">Market Concepts</span></span></button>
-      <button class="nav-item" type="button" data-go="calculators" title="Calculators"><span class="nav-left"><span class="nav-num" aria-hidden="true">∑</span><span class="nav-label">Calculators</span></span></button>
-      <button class="nav-item" type="button" data-go="quizzes" title="Quizzes"><span class="nav-left"><span class="nav-num" aria-hidden="true">✓</span><span class="nav-label">Quizzes</span></span></button>
-      <button class="nav-item" type="button" data-go="glossary" title="Glossary"><span class="nav-left"><span class="nav-num" aria-hidden="true">Aa</span><span class="nav-label">Glossary</span></span></button>
-      <button class="nav-item" type="button" data-go="resources" title="Resources"><span class="nav-left"><span class="nav-num" aria-hidden="true">↗</span><span class="nav-label">Resources</span></span></button>
+      <div id="navLevels" aria-label="All chapters"></div>
       <button class="nav-item" type="button" data-go="mylearning" title="My Learning"><span class="nav-left"><span class="nav-num" aria-hidden="true">★</span><span class="nav-label">My Learning</span></span></button>
-      <div class="nav-group">Interactive Lab</div>
+      <div class="nav-group">Practice</div>
+      <button class="nav-item" type="button" data-go="studio" title="Study Studio"><span class="nav-left"><span class="nav-num" aria-hidden="true">✎</span><span class="nav-label">Study Studio</span></span></button>
       <button class="nav-item" type="button" data-go="flashcards" title="Flashcards"><span class="nav-left"><span class="nav-num" aria-hidden="true">▭</span><span class="nav-label">Flashcards</span></span></button>
+      <button class="nav-item" type="button" data-go="quizzes" title="Quizzes"><span class="nav-left"><span class="nav-num" aria-hidden="true">✓</span><span class="nav-label">Quizzes</span></span></button>
+      <button class="nav-item" type="button" data-go="replay" title="Historical Replay"><span class="nav-left"><span class="nav-num" aria-hidden="true">◷</span><span class="nav-label">Historical Replay</span></span></button>
+      <div class="nav-group">Markets</div>
+      <button class="nav-item" type="button" data-go="daily" title="Daily Macro + NQ Dashboard"><span class="nav-left"><span class="nav-num" aria-hidden="true">◫</span><span class="nav-label">Daily Macro + NQ Dashboard</span></span></button>
+      <button class="nav-item" type="button" data-go="monitor" title="Market Monitor"><span class="nav-left"><span class="nav-num" aria-hidden="true">⌁</span><span class="nav-label">Market Monitor</span></span></button>
+      <button class="nav-item" type="button" data-go="markets" title="Intermarket Relationships"><span class="nav-left"><span class="nav-num" aria-hidden="true">⇄</span><span class="nav-label">Intermarket Relationships</span></span></button>
       <button class="nav-item" type="button" data-go="visuallab" title="Visual Lab"><span class="nav-left"><span class="nav-num" aria-hidden="true">∿</span><span class="nav-label">Visual Lab</span></span></button>
+      <div class="nav-group">Reference</div>
+      <button class="nav-item" type="button" data-go="concepts" title="Market Concepts"><span class="nav-left"><span class="nav-num" aria-hidden="true">◈</span><span class="nav-label">Market Concepts</span></span></button>
+      <button class="nav-item" type="button" data-go="glossary" title="Glossary"><span class="nav-left"><span class="nav-num" aria-hidden="true">Aa</span><span class="nav-label">Glossary</span></span></button>
       <button class="nav-item" type="button" data-go="formulas" title="Formula Library"><span class="nav-left"><span class="nav-num" aria-hidden="true">ƒ</span><span class="nav-label">Formula Library</span></span></button>
-      <div class="nav-group">All chapters</div>
-      <div id="navLevels"></div>
+      <button class="nav-item" type="button" data-go="calculators" title="Calculators"><span class="nav-left"><span class="nav-num" aria-hidden="true">∑</span><span class="nav-label">Calculators</span></span></button>
+      <button class="nav-item" type="button" data-go="research" title="Books &amp; Research"><span class="nav-left"><span class="nav-num" aria-hidden="true">◧</span><span class="nav-label">Books & Research</span></span></button>
+      <button class="nav-item" type="button" data-go="resources" title="Resources"><span class="nav-left"><span class="nav-num" aria-hidden="true">↗</span><span class="nav-label">Resources</span></span></button>
     </nav>
 
     <div class="sidebar-footer">
