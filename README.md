@@ -6,7 +6,8 @@ Skew is a personal learning application with 88 lessons, 88 two-path teaching re
 
 - Find 28 books and a research paper, including a ten-month reading path. Search by author or title, track reading status, record chapter notes and jump to related lessons. The catalog links to libraries and authorized free sources.
 - Forecast 120 historical sessions without seeing the date or outcome. The original ten guided events are also available. Compare forecasts with outcomes in the calibration view. Scores for historical, imported and simulated series are kept separate.
-- Import local NQ/MNQ CSV data in Eastern time. Use a single session, one contract and chronological rows with a header. Bar format is `time,open,high,low,close,volume` with optional `,delta`. Trade format is `time,price,volume,side` with B or S for the aggressor. Use ISO dates and 24-hour times. Tick files produce a developing profile and minute footprints. Raw files stay in browser memory. Reloading clears them.
+- Open Intraday for a random full NQ session or choose a date. Replay 1-, 5- or 15-minute bars from the [private archive](docs/nq-history.md). The historical feed requires the authenticated Worker. Calibration tracks each timeframe separately.
+- Optionally import local NQ/MNQ CSV data in Eastern time. Use a single session, one contract and chronological rows with a header. Bar format is `time,open,high,low,close,volume` with optional `,delta`. Trade format is `time,price,volume,side` with B or S for the aggressor. Use ISO dates and 24-hour times. Tick files produce a developing profile and minute footprints. Raw files stay in browser memory. Reloading clears them.
 - Work through 18 written cases and record hypotheses, changes to rules, baselines, sample sizes and results. Export research separately or use the full account backup.
 
 ## Run and verify

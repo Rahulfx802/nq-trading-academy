@@ -32,7 +32,7 @@
   };
   const data = window.skewWork.read();
   const db = { library: {}, sessions: {}, research: [], tape: [], challenges: {}, ...data };
-  let tab = 'shelf',
+  let tab = new URLSearchParams(location.search).get('study') === 'intraday' ? 'tape' : 'shelf',
     category = 'All topics',
     query = '',
     selection = 0,
@@ -64,13 +64,16 @@
       })
       .join('');
   function draw() {
+    if (tab === 'tape' && !clip && !archive.loading && !archive.error) return loadHistory();
     $('study-tabs').innerHTML = Object.entries(titles)
       .map(([k, v]) => btn('tab:' + k, v, k === tab))
       .join('');
     $('study-notice').textContent = notice;
     notice = '';
+    tapeObserver?.disconnect();
     host.innerHTML = { shelf, cases, tape, journal, score, projects }[tab]();
     if (tab === 'shelf') list();
+    if (tab === 'tape' && clip) mountTape();
   }
   function open(k) {
     tab = k;
@@ -110,8 +113,7 @@
       ],
     ]
       .map(
-        ([title, url]) =>
-          `<p><a target="_blank" rel="noopener noreferrer" href="${url}">${title} ↗</a></p>`,
+        ([title, url]) => `<p><a target="_blank" rel="noopener noreferrer" href="${url}">${title} ↗</a></p>`,
       )
       .join('');
   }
@@ -194,65 +196,343 @@
    }</div></article>`
     );
   }
+  // Synthetic, quarter-point NQ trades. Use the same aggregation as imported prints.
   function sample() {
-    let s = 'time,price,volume,side\n',
-      tick = 80000;
+    let s = 'time,price,volume,side\n';
+    const floor = 21600 * 4,
+      hold = Math.random() < 0.5;
+    let bid = floor + 67;
     for (let i = 0; i < 36; i++) {
-      for (let j = 0; j < 35; j++) {
-        const buy = Math.random() < (i % 12 < 5 ? 0.63 : 0.43);
-        if (Math.random() < 0.62) tick += buy ? 1 : -1;
+      const testing = i === 8 || i === 9;
+      const n = Math.floor((testing ? 635 : i < 14 ? 375 : 245) + Math.random() * 220);
+      const bias =
+        [0, 0.04, -0.1, -0.04, 0.045, -0.09, -0.03, -0.09, -0.16, -0.09][i] ??
+        (i < 13 ? (hold ? 0.09 : -0.09) : Math.random() * 0.1 - 0.05);
+      for (let j = 0; j < n; j++) {
+        const buy = Math.random() < 0.5 + bias;
+        const size = Math.min(25, 1 + Math.floor(-1.85 * Math.log(1 - Math.random())));
+        const ms = Math.floor((60000 * j) / n);
+        const time = '10:' + String(i).padStart(2, '0') + ':' + (ms / 1000).toFixed(3).padStart(6, '0');
         s +=
-          '2024-01-02 ' +
-          (i < 30 ? '09:' + String(i + 30) : '10:0' + (i - 30)) +
-          ':' +
-          String(j).padStart(2, '0') +
-          ',' +
-          tick / 4 +
-          ',' +
-          (Math.floor(Math.random() * 12) + 1) +
-          ',' +
-          (buy ? 'B' : 'S') +
-          '\n';
+          '2025-06-10 ' + time + ',' + (bid + Number(buy)) / 4 + ',' + size + ',' + (buy ? 'B' : 'S') + '\n';
+        if (Math.random() < 0.35 + size * 0.026) bid += buy ? 1 : -1;
+        if (i < 8) {
+          // Pull back in waves towards the area under study.
+          const target = floor + [66, 80, 53, 42, 55, 31, 25, 8][i];
+          if (Math.random() < 0.07) bid += Math.sign(target - bid);
+          bid = Math.max(floor + 2, bid);
+        }
+        if (testing || (hold && i <= 12)) bid = Math.max(bid, floor);
       }
     }
     return R.parseTape(s);
   }
+  const tapePrice = (p) => p.toFixed(2);
+  const signed = (n) => (n == null ? '—' : n > 0 ? '+' + n : String(n));
+  let tapeObserver;
   function chart(bars) {
-    const range = bars.slice(-36),
-      hi = Math.max(...range.map((b) => b.h)),
-      lo = Math.min(...range.map((b) => b.l)),
-      y = (p) => 15 + (180 * (hi - p)) / (hi - lo || 1);
-    const profile = R.profile(bars),
-      peak = profile.reduce((max, row) => Math.max(max, row[1]), 1);
-    const footprints = Object.entries(bars.at(-1).levels || {}).sort((a, b) => b[0] - a[0]);
-    return `<svg role="img" aria-label="Visible candles from ${lo} to ${hi}. Developing volume by price on the right for tick files." viewBox="0 0 640 220"><g font-size="12" fill="currentColor"><text x="1" y="14">${hi}</text><text x="1" y="202">${lo}</text></g>
-   ${range.map(({ o, h, l, c }, i) => `<g transform="translate(${76 + i * 12},0)" fill="${o <= c ? '#16ad97' : '#e95d66'}"><rect x="-1" y="${y(h)}" width="2" height="${Math.max(1, y(l) - y(h))}"/><rect x="-4" y="${y(Math.max(o, c))}" width="8" height="${Math.max(2, Math.abs(y(c) - y(o)))}"/></g>`).join('')}
-   ${profile
-     .filter(([p]) => p >= lo && p <= hi)
-     .map(
-       ([p, v]) =>
-         `<rect x="522" y="${y(p)}" width="${(110 * v) / peak}" height="${Math.max(0.6, Math.min(6, 42 / (hi - lo || 1)))}" fill="${v === peak ? '#16ad97' : '#789add'}"/>`,
-     )
-     .join('')}</svg>
-   ${footprints.length ? `<p>Developing volume POC · ${profile.find((r) => r[1] === peak)[0]} · ties favor the higher price. Profile clipped to visible range.</p><details><summary>Current minute footprint · bid × ask</summary>${footprints.map(([p, [s, a]]) => `<div class="between"><b>${p}</b> ${s} × ${a}</div>`).join('')}</details>` : ''}`;
+    const ticks = !!bars.at(-1).levels;
+    return `<div class="rt-screen">
+      <div class="rt-header"><b>${clip.historical ? 'NQ · historical' : clip.kind === 'Simulated' ? 'NQ · simulated' : 'Imported CSV'}</b><span>${clip.historical ? archive.interval + ' min · OHLCV' : ticks ? '1 min · trades' : 'OHLCV · file interval'} · ET</span><span id="rt-poc"></span></div>
+      <div class="rt-stats" id="rt-stats" aria-live="polite"></div>
+      <div class="rt-layout">
+        <canvas tabindex="0" id="rt-canvas" role="img" aria-label="Candlesticks and volume. Focus and use left and right arrows to inspect each visible bar."></canvas>
+        ${ticks ? '<div class="rt-foot"><div class="rt-head" id="rt-head"></div><div class="rt-row"><span>Price</span><span>Bid</span><span>Ask</span><span>Delta</span></div><div class="rt-rows" tabindex="0" id="rt-rows" aria-label="Footprint rows, highest price first"></div></div>' : ''}
+      </div>
+      <div class="rt-legend">Hover, tap or use ← → to inspect a candle. Color follows the close vs. open. Volume counts contracts.${ticks ? ' Blue shows volume by price so far. Gold marks its busiest price (POC), with ties going to the higher price.' : ''}</div>
+    </div>
+    ${clip.historical ? '' : ticks ? '<p>Each footprint row shows contracts sold at the bid on the left and bought at the ask on the right. Delta is ask minus bid. The outlined row had the most volume in that minute.</p>' : '<p>For a footprint and a profile, import trade prices with sizes and sides. Completed bars alone cannot recover them.</p>'}
+    ${clip.historical ? '' : `<div class="desk-tabs">${btn('read:a-footprint', 'Read a footprint')}${btn('read:a-dom', 'Explore waiting orders in the DOM')}</div>`}`;
   }
+  function mountTape() {
+    const canvas = $('rt-canvas');
+    const bars = clip.bars.slice(0, cursor);
+    const profile = R.profile(bars);
+    const poc = profile.reduce((best, r) => (r[1] > best[1] ? r : best), [0, 0]);
+    if (poc[1]) $('rt-poc').textContent = 'POC ' + tapePrice(poc[0]) + ' · ' + poc[1] + ' lots';
+    const cvd = [];
+    for (const b of bars) cvd.push((cvd.at(-1) || 0) + (b.d || 0));
+    let selected = bars.length - 1,
+      first,
+      stride,
+      start,
+      previous;
+    function inspect(i) {
+      if (previous === i) return;
+      previous = i;
+      const b = bars[i];
+      $('rt-stats').innerHTML = [
+        ['ET', b.time.slice(11)],
+        ['O', tapePrice(b.o)],
+        ['H', tapePrice(b.h)],
+        ['L', tapePrice(b.l)],
+        ['C', tapePrice(b.c)],
+        ['Vol', b.v],
+        ['Δ', signed(b.d)],
+        ['CVD', b.d == null ? '—' : signed(cvd[i])],
+      ]
+        .filter(([k]) => !clip.historical || !['Δ', 'CVD'].includes(k))
+        .map(([k, v]) => `<span>${k} <b>${esc(v)}</b></span>`)
+        .join('');
+      if (!b.levels) return;
+      const levels = Object.entries(b.levels).sort((a, b) => b[0] - a[0]);
+      const peak = levels.reduce((best, [p, [s, a]]) => (s + a > best[1] ? [p, s + a] : best), [0, 0]);
+      $('rt-head').textContent = 'Footprint · ' + b.time.slice(11) + ' ET';
+      const list = $('rt-rows');
+      const cell = (n, up) =>
+        `<span style="background:rgba(${up ? '20,184,166' : '244,87,112'},${0.04 + (0.7 * n) / peak[1]})">${n}</span>`;
+      list.innerHTML = levels
+        .map(
+          ([p, [s, a]]) =>
+            `<div class="rt-row${p === peak[0] ? ' rt-max' : ''}"><span>${tapePrice(+p)}</span>${cell(s, false)}${cell(a, true)}<span style="color:${a === s ? '#cfd9e6' : a > s ? '#42ddc5' : '#ff8592'}">${signed(a - s)}</span></div>`,
+        )
+        .join('');
+      const max = list.querySelector('.rt-max');
+      if (max) list.scrollTop = max.offsetTop - list.clientHeight / 2 + max.offsetHeight / 2;
+    }
+    function paint() {
+      const w = canvas.clientWidth,
+        h = canvas.clientHeight;
+      if (!w || !h) return;
+      const ratio = devicePixelRatio || 1;
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+      const c = canvas.getContext('2d');
+      c.scale(ratio, ratio);
+      c.font = '11px ui-monospace, Consolas, monospace';
+      c.textBaseline = 'middle';
+      const right = w - 70,
+        end = right - (poc[1] ? Math.min(76, w * 0.13) : 0);
+      first = Math.max(0, bars.length - Math.min(48, Math.max(6, Math.floor((end - 8) / 9))));
+      const visible = bars.slice(first);
+      const hi = Math.max(...visible.map((b) => b.h)),
+        lo = Math.min(...visible.map((b) => b.l));
+      const top = 15,
+        bottom = h - (visible[0].d == null ? 106 : 172);
+      const span = Math.max(1, hi - lo);
+      const y = (p) => (top + bottom) / 2 + (((hi + lo) / 2 - p) * (bottom - top)) / span;
+      stride = (end - 8) / Math.max(visible.length, 9);
+      start = 8 + stride / 2;
+      const x = (i) => start + stride * i;
+      selected = Math.max(first, selected);
+      const muted = '#a3b5cd',
+        grid = '#243449',
+        gold = '#f7c86b',
+        up = '#2cd3b6',
+        down = '#ff7382';
+      function line(x1, y1, x2, y2, color, dash = []) {
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+        c.setLineDash(dash);
+        c.strokeStyle = color;
+        c.stroke();
+      }
+      function txt(s, x, y, color = muted, align = 'left') {
+        c.fillStyle = color;
+        c.textAlign = align;
+        c.fillText(s, x, y);
+      }
+      const last = visible.at(-1),
+        closeY = y(last.c);
+      const step =
+        [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find((n) => n >= span / 6) ||
+        Math.ceil(span / 6);
+      for (
+        let j = Math.ceil(((hi + lo) / 2 - span / 2) / step);
+        j <= Math.floor(((hi + lo) / 2 + span / 2) / step);
+        j++
+      ) {
+        const t = y(j * step);
+        line(4, t, right, t, grid);
+        if (Math.abs(closeY - t) > 17) txt(tapePrice(j * step), right + 5, t);
+      }
+      const hasDelta = last.d != null;
+      const volBase = h - (hasDelta ? 92 : 28),
+        maxV = Math.max(...visible.map((b) => b.v), 1);
+      const minC = Math.min(...cvd.slice(first)),
+        maxC = Math.max(...cvd.slice(first));
+      const cy = (v) => h - 32 - (40 * (v - minC)) / (maxC - minC || 1);
+      line(4, bottom + 15, right, bottom + 15, grid);
+      line(4, volBase, right, volBase, grid);
+      txt('VOL', right + 5, volBase - 50);
+      txt(maxV, right + 5, volBase - 31);
+      if (hasDelta) {
+        txt('CVD', right + 5, h - 68, '#b9a6ff');
+        txt(signed(cvd.at(-1)), right + 5, h - 48);
+      }
+      const every = Math.max(1, Math.ceil(60 / stride));
+      for (let i = 0; i < visible.length; i += every) {
+        line(x(i), 8, x(i), h - 24, grid);
+        txt(visible[i].time.slice(11, 16), Math.max(x(i), 21), h - 11, muted, 'center');
+      }
+      for (const [p, v] of profile) {
+        if (p < lo || p > hi) continue;
+        const width = ((right - end - 2) * v) / poc[1],
+          height = Math.max(1, Math.min(8, ((bottom - top) * 0.25) / span));
+        c.fillStyle = p === poc[0] ? gold : '#436aa2';
+        c.fillRect(right - width, y(p) - height / 2, width, height);
+        if (p === poc[0]) line(4, y(p), right, y(p), gold, [4, 5]);
+      }
+      if (clip.kind === 'Simulated' && lo <= 21600 && hi >= 21600)
+        line(4, y(21600), right, y(21600), '#7fc9ff', [2, 3]);
+      const width = Math.min(23, Math.max(3, Math.floor(stride * 0.65)));
+      visible.forEach((b, i) => {
+        const color = b.o > b.c ? down : b.o === b.c ? '#bdccdc' : up;
+        line(x(i), y(b.h), x(i), y(b.l), color);
+        c.fillStyle = color;
+        c.fillRect(x(i) - width / 2, y(Math.max(b.o, b.c)), width, Math.max(1.6, Math.abs(y(b.o) - y(b.c))));
+        c.globalAlpha = 0.72;
+        c.fillRect(x(i) - width / 2, volBase, width, (-53 * b.v) / maxV);
+        c.globalAlpha = 1;
+        if (i && hasDelta) line(x(i - 1), cy(cvd[first + i - 1]), x(i), cy(cvd[first + i]), '#b9a6ff');
+      });
+      const at = x(selected - first);
+      line(at, 6, at, h - 24, '#d1dfef', [3, 3]);
+      line(4, closeY, right, closeY, last.c >= last.o ? up : down, [3, 4]);
+      c.fillStyle = last.c >= last.o ? up : down;
+      c.fillRect(right, closeY - 9, 68, 18);
+      txt(tapePrice(last.c), right + 5, closeY, '#07131c');
+      inspect(selected);
+    }
+    function select(i) {
+      const next = Math.max(first, Math.min(bars.length - 1, i));
+      if (next === selected) return;
+      selected = next;
+      paint();
+    }
+    const point = (e) =>
+      select(first + Math.round((e.clientX - canvas.getBoundingClientRect().left - start) / stride));
+    canvas.onpointerdown = point;
+    canvas.onpointermove = (e) => {
+      if (e.pointerType === 'mouse' || e.buttons) point(e);
+    };
+    canvas.onkeydown = (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      select(
+        e.key === 'Home'
+          ? first
+          : e.key === 'End'
+            ? bars.length - 1
+            : selected + (e.key === 'ArrowLeft' ? -1 : 1),
+      );
+    };
+    tapeObserver = new ResizeObserver(paint);
+    tapeObserver.observe(canvas);
+    paint();
+  }
+  const archive = { dates: [], loading: false, error: false, day: '', interval: 1, request: 0 };
+  const historicalKind = (minutes) => `Historical NQ · ${minutes}m`;
+
+  async function readHistory(key) {
+    const response = await fetch('/api/nq-history?month=' + encodeURIComponent(key), {
+      signal: AbortSignal.timeout(15000),
+      redirect: 'error',
+    });
+    if (!response.ok) throw Error('History unavailable');
+    return response.json();
+  }
+
+  async function loadHistory(day = '', elapsed = 15) {
+    const id = ++archive.request;
+    clip = null;
+    archive.loading = true;
+    archive.error = false;
+    draw();
+    try {
+      if (!archive.dates.length) {
+        const dates = await readHistory('index');
+        if (id !== archive.request) return;
+        if (
+          !Array.isArray(dates) ||
+          !dates.length ||
+          !dates.every((d) => typeof d === 'string' && /^20\d\d-(0[1-9]|1[0-2])-\d\d$/.test(d))
+        )
+          throw Error('Invalid index');
+        archive.dates = dates;
+      }
+      if (!day) {
+        const pool = archive.dates.filter((d) => d !== archive.day);
+        day = pool[Math.floor(Math.random() * pool.length)] || archive.dates[0];
+      }
+      if (!archive.dates.includes(day)) throw Error('Invalid session');
+      archive.day = day;
+      const month = day.slice(0, 7);
+      const data = archive.month === month ? archive.data : await readHistory(month);
+      if (id !== archive.request) return;
+      const bars = R.historicalBars(day, data[day], archive.interval);
+      archive.month = month;
+      archive.data = data;
+      cursor = Math.max(1, Math.floor(elapsed / archive.interval));
+      clip = { kind: historicalKind(archive.interval), bars, historical: true };
+    } catch {
+      if (id !== archive.request) return;
+      archive.error = true;
+      archive.month = '';
+    }
+    archive.loading = false;
+    if (tab === 'tape') draw();
+  }
+  function historyControls() {
+    const { dates, day, interval, loading, error } = archive;
+    const months = [...new Set(dates.map((d) => d.slice(0, 7)))].reverse();
+    return `<article class="card">
+      <div class="between"><h3>Intraday replay · NQ</h3><small>${dates.length ? dates.length + ' full sessions · ' : ''}09:30–16:00 ET</small></div>
+      ${loading ? '<p role="status">Loading historical NQ candles…</p>' : ''}
+      ${error ? `<p role="alert">Couldn't load this session. Check your connection or sign back in.</p>${btn('retry-nq', 'Retry', true)}` : ''}
+      ${
+        clip?.historical
+          ? `<div class="nq-select">
+      <label>Month<select id="nq-month">${opt(months, day.slice(0, 7))}</select></label>
+      <label>Trading day<select id="nq-day">${opt(
+        dates.filter((d) => d.slice(0, 7) === day.slice(0, 7)),
+        day,
+      )}</select></label>
+      <label>Candle<select id="nq-interval">${opt(['1m', '5m', '15m'], interval + 'm')}</select></label>
+      <label>Jump to (ET)<select id="nq-jump"><option value="">Choose time</option><option value="1">First bar</option>${[15, 30, 60, 90, 150, 210, 270, 330].map((m) => `<option value="${m}">${clock(570 + m)}</option>`).join('')}</select></label>
+      </div>`
+          : ''
+      }
+      <div class="desk-tabs">${btn('random-nq', clip?.historical ? 'Random session' : 'Load historical NQ', true)}
+      ${clip?.historical ? btn('restart-nq', 'Restart at open') : ''}
+      ${clip?.historical ? '<small>Continuous NQ · historical prices may be roll-adjusted</small>' : ''}
+      </div>
+    </article>`;
+  }
+
+  function clock(t) {
+    return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  }
+
   function tape() {
     const b = clip?.bars.slice(0, cursor),
       bar = b?.at(-1),
       finished = cursor === clip?.bars.length;
-    return `<article class="card"><h3>Intraday replay · NQ or MNQ</h3><p>Use a single contract and session in ET. Your file stays in memory on this device. Only a saved forecast and its outcome sync.</p>
+    const hist = clip?.historical;
+    return `${historyControls()}
+   ${
+     bar
+       ? `<article class="card"><span class="eyebrow">${clip.kind} · ${esc(clip.kind === 'Simulated' ? bar.time.slice(11) : bar.time)}${hist ? '–' + clock(570 + cursor * archive.interval) : ''} ET · ${cursor} / ${clip.bars.length}</span>   ${clip.kind === 'Simulated' ? '<p><b>Watch 21,600.</b> Sellers press into this price around 10:08 ET. Compare the footprint at the low with the candle’s close. Does price hold or break as more selling arrives? The example uses simulated one-minute NQ trades. Each new tape varies.</p>' : ''}
+    ${chart(b)}
+    <b>Latest completed bar</b>
+   ${hist ? `<div class="nq-values">${metric('Open', bar.o) + metric('High', bar.h) + metric('Low', bar.l) + metric('Close', bar.c) + metric('Volume', bar.v.toLocaleString('en-US'))}</div>` : `<div class="study-metrics">${metric('Close', bar.c) + metric('Volume', bar.v) + metric('Delta', bar.d ?? '—') + metric('CVD', bar.d == null ? '—' : b.reduce((s, x) => s + x.d, 0))}</div>`}
+   ${clip.last ? `<aside>${esc(clip.last)}</aside>` : ''}
+   ${finished ? '<strong>Session finished</strong>' : `<div class="desk-tabs">${btn('skip', 'Next bar')}${btn('skip5', 'Skip 5 bars')}<small>Observe without scoring</small></div><form id="next-bar"><h3>Will the next bar close above ${bar.c}?</h3>${text('Location, effort, alternative explanation and invalidation', 'thesis', '', 300)}${probability}${submit('Record and reveal one bar')}</form>`}</article>`
+       : ''
+   }
+   ${
+     hist
+       ? `<details class="card"><summary>About this data · ${archive.day.startsWith('2026') ? 'GetData' : 'TGT Analytics'}</summary><p>Free community archives of E-mini Nasdaq-100 futures. Monthly coverage varies. Prices may be adjusted across contract rolls, so compare moves within a session. Each candle is labeled by its opening time. Volume counts contracts. These bars have no trade direction or bid/ask breakdown.</p>
+   <p><a href="https://www.kaggle.com/datasets/tgtanalytics/nq-futures-1min-bar-2022-2025" target="_blank" rel="noopener noreferrer">TGT Analytics</a> · Dec 2022 – Dec 2025<br><a href="https://github.com/getdata-finance/nq-1m-ohlcv-stocks-historical-data" target="_blank" rel="noopener noreferrer">GetData</a> · Apr – Sep 2026 · <a href="https://github.com/Rahulfx802/nq-trading-academy/blob/main/docs/GetData-LICENSE.txt" target="_blank" rel="noopener noreferrer">MIT license</a></p></details>`
+       : ''
+   }
+   <details class="card"><summary>Other modes · Import CSV or simulate trades</summary>
+   <p>Use a single NQ or MNQ contract and session in ET. Your file stays on this device. Only saved forecasts and outcomes sync.</p>
    <div class="desk-tabs">${btn('sample', 'New simulated tape')}<label>Import CSV<input id="tape-file" type="file" accept=".csv,text/csv"></label></div>
    <details><summary>CSV formats · 10 MB limit</summary><p>One row per completed bar in Eastern time, ordered earliest first. Optional signed delta column. For a developing volume profile, supply actual trades in time order with B for buyer-initiated and S for seller-initiated. Ticks form one-minute bars. CVD starts at zero at file start.</p><pre>time,open,high,low,close,volume,delta
 2024-05-02 09:30,17500,17503,17499,17502,300,46</pre><pre>time,price,volume,side
-2024-05-02 09:30:01,17500.25,5,B</pre><p>Include at least six bars. No fill or queue assumptions. OHLC data alone cannot reconstruct an intrabar footprint.</p></details></article>
-   ${
-     bar
-       ? `<article class="card"><span class="eyebrow">${clip.kind} · ${esc(bar.time)} · ${cursor} / ${clip.bars.length}</span>${chart(b)}
-   <div class="study-metrics">${metric('Close', bar.c) + metric('Volume', bar.v) + metric('Delta', bar.d ?? '—') + metric('CVD', bar.d == null ? '—' : b.reduce((s, x) => s + x.d, 0))}</div>
-   ${clip.last ? `<aside>${esc(clip.last)}</aside>` : ''}
-   ${finished ? '<strong>Session finished</strong>' : `<form id="next-bar"><h3>Will the next bar close above ${bar.c}?</h3>${text('Location, effort, alternative explanation and invalidation', 'thesis', '', 300)}${probability}${submit('Record and reveal one bar')}</form><div class="desk-tabs">${btn('skip', 'Observe one bar without scoring')}${btn('skip5', 'Observe up to five bars')}</div>`}</article>`
-       : ''
-   }`;
+2024-05-02 09:30:01,17500.25,5,B</pre><p>Include at least six bars. No fill or queue assumptions. OHLC data alone cannot reconstruct an intrabar footprint.</p></details></details>`;
   }
   function journal() {
     const a = draft || db.research[edit] || {};
@@ -278,11 +558,15 @@
   function score() {
     const sets = [
       ['Historical · next day', Object.values(db.sessions)],
+      ...[1, 5, 15].map((minutes) => [
+        historicalKind(minutes) + ' · next bar',
+        db.tape.filter((v) => v.kind === historicalKind(minutes)),
+      ]),
       ['Imported · next bar', db.tape.filter((v) => v.kind === 'Imported')],
       ['Simulated · next bar', db.tape.filter((v) => v.kind === 'Simulated')],
     ];
     return (
-      `<article class="card"><h3>Probability calibration</h3><p>For a 70% forecast, an up close scores 0.09, a flat or lower close scores 0.49. The Brier score averages those squared errors. Lower is better. A constant 50% forecast scores 0.25. Reimported tape can repeat observations. Use fresh sessions for evaluation. Small samples are noisy. Blue shows mean forecast in each band and green shows observed frequency.</p></article>` +
+      `<article class="card"><h3>Probability calibration</h3><p>For a 70% forecast, an up close scores 0.09, a flat or lower close scores 0.49. The Brier score averages those squared errors. Lower is better. A constant 50% forecast scores 0.25. Replaying a date can repeat observations. Use fresh sessions for evaluation. Small samples are noisy. Blue shows mean forecast in each band and green shows observed frequency.</p></article>` +
       sets
         .map(([title, rows]) => {
           const s = R.scores(rows);
@@ -296,9 +580,7 @@
     <details><summary>Forecast history</summary>${rows
       .slice()
       .reverse()
-      .map(
-        (v) => `<p>${esc(v.time)} · ${v.prob}% · ${v.hit ? 'Up' : 'Flat or down'}<br>${esc(v.thesis)}</p>`,
-      )
+      .map((v) => `<p>${esc(v.time)} · ${v.prob}% · ${v.hit ? 'Up' : 'Flat or down'}<br>${esc(v.thesis)}</p>`)
       .join('')}</details></article>`;
         })
         .join('') +
@@ -349,8 +631,7 @@
       )
         return;
     } else if (f.id === 'debrief') {
-      if (!persist('sessions', { ...db.sessions, [chosen[0]]: { ...db.sessions[chosen[0]], ...v } }))
-        return;
+      if (!persist('sessions', { ...db.sessions, [chosen[0]]: { ...db.sessions[chosen[0]], ...v } })) return;
     } else if (f.id === 'research-note') {
       if (
         v.values &&
@@ -407,13 +688,28 @@
       chosen = null;
       draw();
     }
+    if (el.id === 'nq-month') return loadHistory(archive.dates.find((d) => d.startsWith(el.value)));
+    if (el.id === 'nq-day') return loadHistory(el.value);
+    if (el.id === 'nq-interval') {
+      const elapsed = cursor * archive.interval;
+      archive.interval = parseInt(el.value, 10);
+      return loadHistory(archive.day, elapsed);
+    }
+    if (el.id === 'nq-jump' && el.value) return loadHistory(archive.day, +el.value);
     if (el.id === 'tape-file' && el.files[0]) {
+      const id = ++archive.request;
+      archive.loading = false;
       try {
         if (el.files[0].size > 10000000) throw Error('Use a file under 10 MB.');
-        clip = { bars: R.parseTape(await el.files[0].text()), kind: 'Imported' };
+        const data = await el.files[0].text();
+        if (id !== archive.request) return;
+        clip = { bars: R.parseTape(data), kind: 'Imported' };
+        archive.error = false;
         cursor = 4;
-        draw();
+        if (tab === 'tape') draw();
       } catch (err) {
+        if (id !== archive.request || tab !== 'tape') return;
+        if (!clip) draw();
         $('study-notice').textContent = err.message;
         el.value = '';
       }
@@ -475,8 +771,14 @@
       draft = null;
       edit = a === 'new' ? -1 : +k;
     }
+    if (a === 'random-nq') return loadHistory();
+    if (a === 'restart-nq') return loadHistory(archive.day, 1);
+    if (a === 'retry-nq') return loadHistory(archive.day);
     if (a === 'sample') {
-      cursor = 4;
+      archive.request++;
+      archive.loading = false;
+      archive.error = false;
+      cursor = 9;
       clip = { kind: 'Simulated', bars: sample() };
     }
     if (a === 'skip' || a === 'skip5') {
@@ -485,9 +787,7 @@
     }
     if (a === 'export') {
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(
-        new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }),
-      );
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
       link.download = 'skew-research-' + when() + '.json';
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 2000);
@@ -573,6 +873,7 @@
     else lesson(e.detail);
   });
   document.addEventListener('DOMContentLoaded', () => {
+    if (!location.hash && tab === 'tape') return open('tape');
     const id = document.querySelector('.page.active')?.id.slice(5);
     if (id === 'research') draw();
     else lesson(id);

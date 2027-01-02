@@ -33,9 +33,7 @@
     const tick = names.join(',') === 'time,price,volume,side';
     if (
       !tick &&
-      !['time,open,high,low,close,volume', 'time,open,high,low,close,volume,delta'].includes(
-        names.join(','),
-      )
+      !['time,open,high,low,close,volume', 'time,open,high,low,close,volume,delta'].includes(names.join(','))
     )
       throw Error('Use one of the column orders shown below.');
     const bars = [];
@@ -67,13 +65,7 @@
       const [o, h, l, c, v, d] = vals;
       if (tick) {
         const side = parts[3].toUpperCase();
-        if (!(
-          o > 0 &&
-          Number.isInteger(o * 4) &&
-          Number.isInteger(h) &&
-          h > 0 &&
-          ['B', 'S'].includes(side)
-        ))
+        if (!(o > 0 && Number.isInteger(o * 4) && Number.isInteger(h) && h > 0 && ['B', 'S'].includes(side)))
           fail();
         const minute = time.slice(0, 16);
         if (bars.at(-1)?.time !== minute)
@@ -105,8 +97,7 @@
   function profile(bars) {
     const levels = new Map();
     for (const b of bars)
-      for (const [p, [s, a]] of Object.entries(b.levels || {}))
-        levels.set(+p, (levels.get(+p) || 0) + a + s);
+      for (const [p, [s, a]] of Object.entries(b.levels || {})) levels.set(+p, (levels.get(+p) || 0) + a + s);
     return Array.from(levels).sort((a, b) => b[0] - a[0]);
   }
   function regime(row) {
@@ -124,5 +115,45 @@
         : null;
     return { n: rows.length, avg, se };
   }
-  globalThis.ResearchMath = { size, scores, parseTape, profile, regime, experiment };
+  // Each row is one validated minute from the 09:30 ET cash open.
+  function historicalBars(day, rows, interval) {
+    const invalid = () => {
+      throw Error('Incomplete NQ session');
+    };
+    if (
+      !/^\d{4}-\d\d-\d\d$/.test(day) ||
+      ![1, 5, 15].includes(interval) ||
+      !Array.isArray(rows) ||
+      rows.length !== 390
+    )
+      invalid();
+    const bars = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      if (!Array.isArray(row) || row.length !== 5) invalid();
+      const [o, h, l, c, v] = row;
+      if (
+        ![o, h, l, c].every((p) => Number.isFinite(p) && p > 0 && Number.isSafeInteger(p * 4)) ||
+        l > Math.min(o, c) ||
+        h < Math.max(o, c) ||
+        !Number.isSafeInteger(v) ||
+        v <= 0
+      )
+        invalid();
+      if (i % interval === 0) {
+        const t = 570 + i;
+        const time =
+          day + ' ' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+        bars.push({ time, o, h, l, c, v });
+      } else {
+        const bar = bars.at(-1);
+        bar.h = Math.max(bar.h, h);
+        bar.l = Math.min(bar.l, l);
+        bar.c = c;
+        bar.v += v;
+      }
+    }
+    return bars;
+  }
+  globalThis.ResearchMath = { historicalBars, size, scores, parseTape, profile, regime, experiment };
 })();

@@ -25,7 +25,7 @@ test('OTP alone never grants academy, student or admin data',async()=>{
   const read=async()=> (await owner('/admin/read')).json()
   const blocked=async()=>{
     assert.doesNotMatch(await (await call('a','/')).text(),/PRIVATE/)
-    for(const path of ['/admin','/admin/read','/api/progress','/api/futures','/app.js','/lessons/_data.js','/macro-bootstrap.json','/account.js'])
+    for(const path of ['/admin','/admin/read','/api/progress','/api/futures','/api/nq-history?month=index','/app.js','/lessons/_data.js','/macro-bootstrap.json','/account.js'])
       assert.equal((await call('a',path)).status,403,path)
   }
   await blocked()

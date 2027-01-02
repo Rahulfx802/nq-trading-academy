@@ -44,17 +44,20 @@ window.Replay=(()=>{
       return `<div class="rp-path">${legend(i,name)}<strong>${fmt(current)}</strong><p>${esc(explanations[step])}</p></div>`;
     }).join('');
   }
-  function controls(d,step,mode){
+  function controls(d,step,mode,id,view){
+    const market=MarketReplay.render(id,d,step,mode,view);
+    const useChart=market&&view!=='metric';
     const button=(action,label,off=false)=>`<button type="button" class="btn" data-rp="${action}" ${off?'disabled':''}>${esc(label)}</button>`;
     return `<div class="rp-options" role="group" aria-label="Compare replay paths">${[d[4][0],d[5][0],'Compare both'].map((s,i)=>`<button type="button" class="btn" data-rp="mode${i}" aria-pressed="${mode===i}">${i<2?legend(i,s):s}</button>`).join('')}</div>
+      ${market}
       <div class="rp-stage">
         <div class="rp-viz">
           <div class="rp-unit">${esc(d[1])}</div>
-          ${graph(d,step,mode)}
+          ${useChart?'':graph(d,step,mode)}
           <div class="rp-stops" role="group" aria-label="Choose a replay step">${d[3].map((s,i)=>`<button type="button" data-rp="step${i}" aria-pressed="${i===step}"><small>0${i+1}</small>${esc(s)}</button>`).join('')}</div>
         </div>
         <div class="rp-describe" aria-live="polite" aria-atomic="true">
-          <div class="rp-stage-name">${step+1} / 4 &nbsp; ${esc(d[3][step])}</div>
+          <div class="rp-stage-name" data-unit="${esc(d[1])}">${step+1} / 4 &nbsp; ${esc(d[3][step])}</div>
           ${readout(d,step,mode)}
         </div>
       </div>
@@ -67,10 +70,11 @@ window.Replay=(()=>{
   function draw(id){
     const d=REPLAYS[id];
     if(!d)return '';
-    return `<section class="rp" data-replay="${id}" data-step="0" data-mode="2" aria-label="Interactive replay">
+    const mode=MarketReplay.views(id).length?0:2;
+    return `<section class="rp" data-replay="${id}" data-step="0" data-mode="${mode}" aria-label="Interactive replay">
       <div class="teach-tag">Interactive replay · Simulated example</div>
       <h4>${esc(d[0])}</h4><p>${esc(d[2])}</p>
-      <div class="rp-body">${controls(d,0,2)}</div>
+      <div class="rp-body">${controls(d,0,mode,id)}</div>
       <div class="rp-deeper"><h4>${esc(d[6][0])}</h4><p>${esc(d[6][1])}</p>${courseSources({refs:TUTORS[id].refs})}</div>
     </section>`;
   }
@@ -87,8 +91,9 @@ window.Replay=(()=>{
     const speed=el.querySelector('[data-rp-speed]').value;
     const focus=el.contains(document.activeElement)?document.activeElement.dataset.rp:null;
     el.dataset.step=step;
+    el.dataset.sub=0;
     el.dataset.mode=mode;
-    el.querySelector('.rp-body').innerHTML=controls(REPLAYS[el.dataset.replay],step,mode);
+    el.querySelector('.rp-body').innerHTML=controls(REPLAYS[el.dataset.replay],step,mode,el.dataset.replay,el.dataset.view);
     el.querySelector('[data-rp-speed]').value=speed;
     const play=el.querySelector('[data-rp="play"]');
     if(playing===el)play.textContent='Ⅱ Pause';
@@ -99,13 +104,20 @@ window.Replay=(()=>{
   }
   function tick(el){
     clearTimeout(timer);
+    const parts=MarketReplay.substeps(el);
     timer=setTimeout(()=>{
       if(!el.isConnected||playing!==el||document.hidden)return stop();
+      const sub=+(el.dataset.sub||0)+1;
+      if(sub<parts){
+        el.dataset.sub=sub;
+        MarketReplay.advance(el,sub);
+        return tick(el);
+      }
       const step=+el.dataset.step+1;
       if(step===3)stop();
       update(el,step,+el.dataset.mode);
       if(playing===el)tick(el);
-    },Number(el.querySelector('[data-rp-speed]').value)*1000);
+    },Number(el.querySelector('[data-rp-speed]').value)*1000/parts);
   }
   document.addEventListener('click',e=>{
     const b=e.target.closest('[data-rp]');
@@ -117,7 +129,23 @@ window.Replay=(()=>{
       if(step===3)update(el,0,mode);
       playing=el;el.querySelector('[data-rp="play"]').textContent='Ⅱ Pause';
       tick(el);
-    }else if(action.startsWith('mode'))update(el,step,+action.at(-1));
+    }else if(action.startsWith('view-')){
+      const sub=+(el.dataset.sub||0),target=action.slice(5);
+      const inspected=Array.from(el.querySelectorAll('.mk-select input'),e=>e.value);
+      el.dataset.view=target;
+      update(el,step,mode);
+      if(sub&&target!=='metric'){
+        el.dataset.sub=sub;
+        MarketReplay.advance(el,sub);
+      }
+      el.querySelectorAll('.mk-select input').forEach((input,i)=>{
+        if(inspected[i]!==undefined){input.value=inspected[i];input.dispatchEvent(new Event('input',{bubbles:true}))}
+      });
+    }else if(action.startsWith('mode')){
+      const sub=+el.dataset.sub||0;
+      update(el,step,+action.at(-1));
+      if(sub){el.dataset.sub=sub;MarketReplay.advance(el,sub)}
+    }
     else if(action.startsWith('step'))update(el,+action.at(-1),mode);
     else update(el,action==='start'?0:step+(action==='next'?1:-1),mode);
   });

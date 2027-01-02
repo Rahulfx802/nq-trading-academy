@@ -61,5 +61,28 @@
         "period": 60
       }
     }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "NQ_HISTORY",
+      "id": "3537701a1d4f4ad89076f33a75270c35"
+    }
+  ],
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": [
+        "nq-history.mjs"
+      ],
+      "fallthrough": false
+    },
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.txt"
+      ],
+      "fallthrough": false
+    }
   ]
 }

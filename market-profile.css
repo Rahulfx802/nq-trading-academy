@@ -1,0 +1,46 @@
+.mk-chart .mp-panel {
+  --mp-gold:#ffcb70;
+  --mp-blue:#66beff;
+  --mp-teal:#44d9be;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  padding:clamp(7px,2.3cqw,16px);
+  color:#dfecfd;
+  font:500 12px/1.4 ui-monospace,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  background:#0c1522;
+}
+.mp-panel .mp-top {display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;}
+.mp-panel .mp-top span {color:#a7bcd1;white-space:nowrap;}
+.mp-panel .mp-top b {color:#eff6ff;font-weight:600;}
+.mp-panel .mp-top span:first-child b {color:var(--mp-gold);}
+.mp-panel .mp-guide {
+  font:400 13px/1.5 system-ui,sans-serif;
+  border-top:1px solid #253a51;
+  padding-top:8px;
+  color:#c0d4e8;
+}
+.mp-panel .mp-svg {display:block;margin:0 auto;width:100%;height:auto;max-width:478px;}
+.mp-panel .mp-svg text {font:500 12px ui-monospace,Consolas,monospace;letter-spacing:0;}
+.mp-panel .mp-ladder {display:grid;gap:2px;align-content:center;min-height:174px;}
+.mp-panel .mp-line {display:grid;grid-template-columns:49px minmax(0,1fr) 34px 39px;gap:6px;align-items:center;text-align:right;min-height:36px;}
+.mp-panel .mp-head {font-size:11px;min-height:22px;color:#a7bcd1;}
+.mp-panel .mp-line span:nth-child(2) {text-align:left;}
+.mp-panel .mp-bar {display:flex;height:25px;background:repeating-linear-gradient(to right,#24374b 0 1px,transparent 1px 25%);}
+.mp-panel .mp-bar i {display:block;background:#356688;}
+.mp-panel .mp-bar i:last-child {background:var(--mp-blue);}
+.mp-panel .mp-lead {color:var(--mp-gold);background:#ffca7010;box-shadow:inset 2px 0 var(--mp-gold);}
+.mp-panel .mp-lead .mp-bar i {background:#97723f;}
+.mp-panel .mp-lead .mp-bar i:last-child {background:var(--mp-gold);}
+.mp-panel .mp-grid {display:grid;grid-template-columns:1.25fr repeat(4,minmax(0,1fr));align-content:center;min-height:174px;}
+.mp-panel .mp-grid span {text-align:center;padding:8px 0;box-shadow:inset 0 0 0 1px #0c1522;}
+.mp-panel .mp-grid .mp-poc {color:var(--mp-gold);box-shadow:inset 0 0 0 1px #bd9457;}
+.mp-panel .mp-grid .mp-label {color:#a7bcd1;}
+.mp-panel .mp-grid.mp-tape {grid-template-columns:.7fr 1fr .7fr 1fr 1.15fr;}
+.mp-panel .mp-tape .mp-active {background:#172b42;color:var(--mp-teal);}
+@container (max-width:320px) {
+  .mk-chart .mp-panel {font-size:11px;}
+  .mp-panel .mp-line {gap:4px;grid-template-columns:44px minmax(0,1fr) 30px 33px;}
+  .mp-panel .mp-svg text {font-size:13px;}
+}

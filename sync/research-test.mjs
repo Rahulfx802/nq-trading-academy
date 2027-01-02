@@ -51,3 +51,50 @@ test('old completed quizzes and practical credit survive a passing retest', () =
   assert.equal(Learning.progress(next).stage, 4);
   assert.equal(next.history[0][1], 100);
 });
+
+test('NQ candles start at the cash open and aggregate only their own minutes', () => {
+  const rows = Array.from({ length: 390 }, (_, i) => [100 + i, 102 + i, 99 + i, 101 + i, i + 1]);
+  const bars = (step) => ResearchMath.historicalBars('2025-10-06', rows, step);
+  assert.equal(bars(1).at(-1).time, '2025-10-06 15:59');
+  assert.deepEqual(bars(5)[0], { time: '2025-10-06 09:30', o: 100, h: 106, l: 99, c: 105, v: 15 });
+  assert.equal(bars(5).length, 78);
+  assert.equal(bars(15).length, 26);
+  assert.equal(bars(15).at(-1).time, '2025-10-06 15:45');
+  assert.equal(
+    bars(15).reduce((sum, b) => sum + b.v, 0),
+    (390 * 391) / 2,
+  );
+  assert.throws(() => bars(2));
+  rows[1][0] = 101.1;
+  assert.throws(() => bars(1));
+  rows.pop();
+  assert.throws(() => bars(1));
+});
+
+test('NQ history route permits only index and month reads and decodes compressed KV', async () => {
+  const { nqHistory } = await import('./nq-history.mjs');
+  const { gzipSync } = await import('node:zlib');
+  const env = {
+    NQ_HISTORY: {
+      async get(key) {
+        if (key === '2025-01') return null;
+        if (key === '2025-02') throw Error();
+        return new Response(gzipSync(JSON.stringify([key]))).body;
+      },
+    },
+  };
+  const get = (key, method = 'GET') =>
+    nqHistory(new Request('https://example.org/api/nq-history?month=' + key, { method }), env, {
+      'Cache-Control': 'private, no-store',
+    });
+  assert.equal((await get('index', 'POST')).status, 405);
+  assert.equal((await get('2025-13')).status, 400);
+  assert.equal((await get('other')).status, 400);
+  assert.equal((await get('2025-01')).status, 404);
+  assert.equal((await get('2025-02')).status, 503);
+  for (const key of ['index', '2025-10']) {
+    const response = await get(key);
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    assert.deepEqual(await response.json(), [key]);
+  }
+});
