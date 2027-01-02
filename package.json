@@ -1,1 +1,1 @@
-{"private":true,"dependencies":{"jose":"^6.1.0"},"scripts":{"test":"node --test sync/learning-test.mjs sync/test.mjs sync/market-test.mjs sync/membership-test.mjs sync/research-test.mjs"}}
+{"private":true,"dependencies":{"jose":"^6.1.0"},"scripts":{"test":"node --test sync/learning-test.mjs sync/test.mjs sync/market-test.mjs sync/membership-test.mjs sync/research-test.mjs sync/replay-test.mjs"}}

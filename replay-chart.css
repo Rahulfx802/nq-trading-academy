@@ -1,0 +1,343 @@
+/* The replay surface owns its palette independently of the lesson theme. */
+#page-research:has(.nq-active) .page-header p {
+  display: none;
+}
+#page-research:has(.nq-active) .page-header {
+  margin: 0 0 12px;
+}
+#study-work .nqr {
+  --panel: #101a2b;
+  --line: #25344b;
+  --ink: #e4ecf8;
+  --soft: #9aacbf;
+  --active: #183e43;
+  --aqua: #5fe4cb;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 14px;
+  min-width: 0;
+  overflow: hidden;
+  color-scheme: dark;
+  isolation: isolate;
+  font:
+    500 12px/1.4 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#study-work .nqr.light {
+  --panel: #fff;
+  --line: #d9e1e9;
+  --ink: #18243c;
+  --soft: #52667f;
+  --active: #d4f6ed;
+  --aqua: #006955;
+  color-scheme: light;
+}
+.nqr-head,
+.nqr-controls,
+.nqr-panel,
+#nq-quotes,
+#nq-lines,
+.nqr-head > div,
+#nq-quick,
+#nq-zoom {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.nqr-head,
+.nqr-controls,
+.nqr-panel,
+#nq-quotes,
+#nq-lines {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 12px;
+}
+.nqr-head > div {
+  flex: 1 1 auto;
+  gap: 10px;
+}
+.nqr-head strong {
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.nqr-head > div:before {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 8px;
+  background: var(--aqua);
+  border-radius: 50%;
+}
+#study-work .nqr small {
+  color: var(--aqua);
+  font-size: 11px;
+  border: 1px solid var(--active);
+  background: var(--active);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.nqr-fresh,
+.nqr-head span,
+#nq-lines,
+#nq-quotes span {
+  color: var(--soft);
+}
+#study-work .nqr :is(input, select, button) {
+  padding: 5px 8px;
+  min-height: 30px;
+  line-height: 1.35;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+}
+#study-work .nqr button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: transparent;
+  white-space: nowrap;
+}
+#study-work .nqr button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  display: block;
+}
+#study-work .nqr button:is(:hover, [aria-pressed='true']) {
+  background: var(--active);
+  color: var(--aqua);
+}
+#study-work .nqr button:disabled {
+  opacity: 0.38;
+}
+#study-work .nqr button:focus-visible,
+#nq-plot:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: -2px;
+}
+#study-work .nqr input[type='number'] {
+  width: 76px;
+}
+#study-work .nqr input[type='color'] {
+  width: 36px;
+  padding: 2px;
+}
+#study-work .nqr label {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 6px;
+}
+#study-work .nqr input[type='checkbox'] {
+  min-height: 0;
+  accent-color: #17ba9e;
+}
+#study-work .nqr :is([hidden], #nq-feedback:empty) {
+  display: none;
+}
+#study-work #nq-zone {
+  max-width: 175px;
+}
+#study-work #nq-month {
+  max-width: 108px;
+}
+.nqr-panel {
+  gap: 14px;
+  padding-block: 11px;
+}
+.nqr-panel i {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  margin-right: 6px;
+}
+#nq-feedback,
+#nq-coach p,
+#nq-result:not(:empty) {
+  padding: 8px 14px;
+  margin: 0;
+  color: var(--soft);
+}
+#nq-result:not(:empty) {
+  color: var(--primary);
+}
+#nq-quotes {
+  padding: 10px 15px;
+  gap: 4px 14px;
+  min-height: 38px;
+}
+#nq-quotes b {
+  font-weight: 580;
+  color: var(--ink);
+}
+#nq-plot {
+  position: relative;
+  height: clamp(360px, 50vh, 690px);
+  background: var(--chart);
+  min-height: 190px;
+}
+#nq-canvas {
+  position: absolute;
+  inset: 0;
+}
+#study-work #nq-canvas :is(table, td, tr) {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  box-shadow: none;
+  background: none;
+}
+#study-work #nq-canvas canvas {
+  max-width: none;
+  max-height: none;
+  display: block;
+}
+#nq-zoom {
+  position: absolute;
+  z-index: 5;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.8;
+  flex-wrap: nowrap;
+}
+#study-work #nq-zoom button {
+  border-color: var(--line);
+  min-width: 30px;
+}
+#nq-lines {
+  font-size: 11px;
+  min-height: 28px;
+  gap: 3px 15px;
+}
+#nq-coach {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#study-work .nqr-play {
+  padding: 10px 12px;
+  border-bottom: none;
+}
+#study-work .nqr-play button {
+  min-width: 32px;
+  border-color: var(--line);
+}
+#study-work .nqr button[data-act='play'] {
+  color: #051b16;
+  background: #4edbc2;
+  width: 42px;
+}
+#study-work .nqr input[type='range'] {
+  flex: 1 1 90px;
+  accent-color: #4edbc2;
+  padding: 0;
+  margin: 0 8px;
+}
+#nq-position {
+  white-space: nowrap;
+  min-width: 90px;
+  text-align: right;
+}
+#study-work:is(:fullscreen, .nqr-wide) {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 99999;
+  padding: 0;
+  background: #0b1220;
+  overflow: auto;
+}
+#study-work:is(:fullscreen, .nqr-wide):has(.nqr) > :not(.nqr) {
+  display: none;
+}
+#study-work:is(:fullscreen, .nqr-wide) > .nqr {
+  width: 100%;
+  min-height: min-content;
+  overflow: auto;
+  border: none;
+  border-radius: 0;
+}
+#study-work:is(:fullscreen, .nqr-wide) #nq-plot {
+  height: auto;
+  flex: 1 0 220px;
+}
+#study-work .nq-practice:has(form[hidden]):has(#nq-result:empty) {
+  display: none;
+}
+#study-work .nq-practice #next-bar {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+@media (max-width: 720px) {
+  .nqr-head,
+  .nqr-controls,
+  .nqr-panel,
+  #nq-quotes,
+  #nq-lines {
+    padding: 6px;
+    gap: 4px;
+  }
+  .nqr-fresh {
+    order: 4;
+    width: 100%;
+    font-size: 11px;
+  }
+  .nqr-head > div {
+    gap: 6px;
+  }
+  .nqr-head > div span {
+    display: none;
+  }
+  #study-work .nqr :is(button, input, select) {
+    padding: 5px;
+    min-height: 33px;
+  }
+  #study-work .nqr #nq-month {
+    max-width: 96px;
+  }
+  #study-work .nqr #nq-range,
+  #study-work .nqr #nq-zone {
+    flex: 1 1 80px;
+    max-width: 135px;
+  }
+  #study-work .nqr #nq-time {
+    max-width: 104px;
+  }
+  #nq-quick {
+    display: none;
+  }
+  #nq-quotes {
+    gap: 4px 9px;
+    font-size: 11px;
+  }
+  #nq-lines {
+    gap: 3px 8px;
+  }
+  #nq-plot {
+    height: 46dvh;
+  }
+  #study-work .nqr-play {
+    padding: 7px;
+  }
+  #study-work .nqr input[type='range'] {
+    flex-basis: 45%;
+  }
+}
