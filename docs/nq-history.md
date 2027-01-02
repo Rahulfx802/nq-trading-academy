@@ -2,7 +2,17 @@
 
 Open `/?study=intraday` on the signed-in academy for the latest available session. Use the month and date controls or Shuffle for other days. The date identifies the New York trading session. Select a display time zone and use Go to stop at the last candle closed by the chosen time. Overnight times may be on a different local date. Charts use TradingView Lightweight Charts™ 5.4.0, self-hosted from the npm package under the [Apache 2.0 license](Lightweight-Charts-LICENSE.txt). Chart preferences stay in this browser. Only submitted forecasts enter account storage.
 
-## Automatic updates
+## Owner-only one-minute updates
+
+The optional [Massive Futures Basic plan](https://massive.com/futures) supplies [historical minute bars](https://massive.com/docs/rest/futures/aggregates). The free plan lists two years of history, five calls per minute and an eight-hour delay. It is for eligible individual users. Review the provider's [market data terms](https://massive.com/legal/market-data-terms-of-service) and complete any required exchange declarations.
+
+In Cloudflare, open the production nq-trading-academy Worker, choose Settings → Variables and Secrets → Add, choose Secret and name it `MASSIVE_API_KEY`. Paste the [dashboard key](https://massive.com/dashboard/keys) there and deploy. Do not put the value in the repository, client, log or chat. Removing this secret disables both the importer and access to the stored Massive series. If the license ends, remove the private KV entries under `massive/` in accordance with the provider's retention requirements.
+
+The existing cron checks the import queue every five minutes when the secret is present. It starts with the last seven calendar days, then maintains new sessions. Each session is eligible 8 hours and 15 minutes after 17:00 New York time. The queue checks hourly when caught up. One attempt uses at most three API calls. It discovers [active NQ contracts](https://massive.com/docs/rest/futures/contracts) for that date. In the last 14 days before expiry it compares the two nearest quarterlies and selects the valid contract with the most cash-session volume. The displayed ticker identifies the unadjusted contract used.
+
+The Worker validates the session date, nanosecond timestamps, price ticks, volume and all 390 cash minutes before publishing a date. It stores available overnight bars without filling gaps. It retries incomplete and holiday dates up to three times. A failed request backs off without changing the other sources. Only the signed-in owner can retrieve the private daily data or read import status under Archive. The latest data may take another minute to propagate through KV. Choose Latest or refresh to reload the index.
+
+## Five-minute fallback
 
 The scheduled Worker checks the private KV manifest each minute alongside the existing quote task. When six hours have elapsed, it reads the recent tail of the [public continuous NQ series](https://github.com/cjosh4toyotas-stack/silver-bullet-backtest/blob/main/data/NQF-continuous.csv) used in a community backtest. This delayed secondary source may update in batches and can stop or change. It requires no API key. Prices and volumes may differ from a specific contract or an exchange-licensed feed. The Worker never publishes market data to GitHub.
 

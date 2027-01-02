@@ -73,7 +73,7 @@
     {
       "type": "ESModule",
       "globs": [
-        "nq-history.mjs", "nq-feed.mjs"
+        "nq-history.mjs", "nq-feed.mjs", "nq-massive.mjs"
       ],
       "fallthrough": false
     },

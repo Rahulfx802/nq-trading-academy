@@ -27,6 +27,7 @@
   try {
     Object.assign(pref, JSON.parse(localStorage.getItem(prefKey) || '{}'));
   } catch {}
+  let preferredInterval = false;
   const save = () => {
     try {
       localStorage.setItem(prefKey, JSON.stringify(pref));
@@ -78,15 +79,19 @@
     const last = dates.at(-1);
     const stale = Date.now() - Date.parse(last) > 5 * 86400000;
     const state =
-      a.recent?.ok === false
-        ? 'Refresh failed · saved sessions available'
-        : !a.recent
-          ? 'Recent archive unavailable'
-          : stale
-            ? 'Source delayed'
-            : 'Archive through';
+      a.minutes?.state === 'access'
+        ? 'Check Massive access · archive through'
+        : a.minutes?.dates?.[last] && !stale
+          ? 'Archive through'
+          : a.recent?.ok === false
+            ? 'Refresh failed · saved sessions available'
+            : !a.recent
+              ? 'Recent archive unavailable'
+              : stale
+                ? 'Source delayed'
+                : 'Archive through';
     return `<section class="nqr" id="nq-desk">
-   <div class="nqr-head"><div><strong>NQ</strong><span>E-mini Nasdaq-100</span><small id="nq-native">${a.base}m source</small></div>
+   <div class="nqr-head"><div><strong>NQ</strong><span>E-mini Nasdaq-100</span><small id="nq-native">${a.ticker ? text(a.ticker) + ' · Massive 1m' : a.base + 'm source'}</small></div>
    <span class="nqr-fresh">${state} ${last}</span>
    ${button('settings', icon('M4 7h5m5 0h6M4 17h9m5 0h2M9 5h5v4H9zM13 15h5v4h-5z'), 'Chart appearance')}
    ${button('full', arrows, 'Toggle fullscreen')}</div>
@@ -147,7 +152,11 @@
       return build(a, rows, at);
     }
     const interval =
-      pref.interval % a.base || pref.interval < a.base ? a.base : Math.min(pref.interval, end - start);
+      a.ticker && !preferredInterval
+        ? 1
+        : pref.interval % a.base || pref.interval < a.base
+          ? a.base
+          : Math.min(pref.interval, end - start);
     const bars = M.aggregate(source, start, interval);
     const pos = at ?? (start < 0 && end > 0 ? 90 : Math.min(start + 180, end - a.base));
     let cursor = bars.findLastIndex((b) => b.end <= pos) + 1;
@@ -498,12 +507,10 @@
         spare = pref.profile === 'off' ? 0.06 : 0.32;
       const n = all ? shown.length : Math.min(shown.length, Math.max(16, Math.floor(width / 12)));
       const count = Math.max(14, n) / (1 - spare);
-      chart
-        .timeScale()
-        .setVisibleLogicalRange({
-          from: shown.length - count * (1 - spare) - 0.6,
-          to: shown.length + count * spare - 0.6,
-        });
+      chart.timeScale().setVisibleLogicalRange({
+        from: shown.length - count * (1 - spare) - 0.6,
+        to: shown.length + count * spare - 0.6,
+      });
       chart.priceScale('right').applyOptions({ autoScale: true });
     }
     function render(reset = false) {
@@ -648,15 +655,16 @@
       if (!reveal && firstEnd > shown.at(-1).end) {
         pause();
         $('interval').value = a.interval;
-        feedback('No completed '+fmtTime(minutes)+' candle yet. ');
+        feedback('No completed ' + fmtTime(minutes) + ' candle yet. ');
         const forward = document.createElement('button');
         forward.type = 'button';
-        forward.textContent = 'Reveal first close at '+clock(M.epoch(a.day) + firstEnd * 60);
+        forward.textContent = 'Reveal first close at ' + clock(M.epoch(a.day) + firstEnd * 60);
         forward.onclick = () => step(minutes, true);
         $('feedback').append(forward);
         return;
       }
       pause();
+      preferredInterval = true;
       pref.interval = minutes;
       save();
       api.rebuild(shown.at(-1).end);
@@ -691,7 +699,7 @@
       minute: () => {
         pref.interval = 1;
         save();
-        api.load(a.dates.findLast((d) => d <= '2026-09-01'));
+        api.load(a.dates.findLast((d) => a.minutes?.dates?.[d] || d <= '2026-09-01'));
       },
       latest: () => api.load('latest'),
       random: () => api.load('random'),

@@ -668,17 +668,23 @@
     draw();
     try {
       if (!archive.dates.length || day === 'latest' || Date.now() - archive.updated > 3600000) {
-        const [old, recent] = await Promise.all([
+        const [old, recent, minutes] = await Promise.all([
           readHistory('index'),
           readHistory('recent').catch(() => null),
+          window.academyStore?.isOwner
+            ? readHistory('minutes').catch(() => ({ state: 'retry', dates: {} }))
+            : null,
         ]);
         if (id !== archive.request) return;
         if (!Array.isArray(old) || !old.length) throw Error('Missing index');
-        const dates = old.concat(recent?.dates || []);
+        const dates = [
+          ...new Set([...old, ...(recent?.dates || []), ...Object.keys(minutes?.dates || {})]),
+        ].sort();
         if (!dates.every((d) => typeof d === 'string' && /^20\d\d-\d\d-\d\d$/.test(d)))
           throw Error('Invalid index');
         archive.dates = dates;
         archive.recent = recent;
+        archive.minutes = minutes;
         archive.updated = Date.now();
       }
       if (day === 'random') {
@@ -688,10 +694,24 @@
       if (!day || day === 'latest') day = archive.dates.at(-1);
       if (!archive.dates.includes(day)) throw Error('Invalid session');
       archive.day = day;
-      let raw;
-      archive.base = day > '2026-09-01' ? 5 : 1;
+      let raw, bars;
+      archive.ticker = '';
+      const contract = archive.minutes?.dates?.[day];
+      if (contract) {
+        try {
+          const rows = await readHistory('minute-' + day);
+          if (id !== archive.request) return;
+          bars = ReplayMath.normalize(day, rows, 1);
+          archive.ticker = contract;
+        } catch {
+          // Separate KV keys can propagate at different times.
+          if (id !== archive.request) return;
+          if (!archive.recent?.dates.includes(day)) throw Error('Minute history unavailable');
+        }
+      }
+      archive.base = bars || day <= '2026-09-01' ? 1 : 5;
       if (archive.base === 5) raw = await readHistory('day-' + day);
-      else {
+      else if (!bars) {
         const key = day.slice(0, 7);
         if (archive.month !== key) {
           const [data, extra] = await Promise.all([
@@ -705,7 +725,7 @@
         raw = daytime.concat(archive.extra?.[day] || []).sort((x, y) => x[0] - y[0]);
       }
       if (id !== archive.request) return;
-      clip = NQReplay.build(archive, ReplayMath.normalize(day, raw, archive.base));
+      clip = NQReplay.build(archive, bars || ReplayMath.normalize(day, raw, archive.base));
       cursor = clip.cursor;
     } catch {
       if (id !== archive.request) return;
@@ -724,16 +744,33 @@
     return NQReplay.html(archive);
   }
   function archiveNote() {
-    const { base, day, recent, dates } = archive;
-    const source =
-      base === 5
+    const { base, day, recent, dates, minutes, ticker } = archive;
+    const latestMinute = Object.keys(minutes?.dates || {})
+      .sort()
+      .at(-1);
+    const status = {
+      off: 'Waiting for the MASSIVE_API_KEY secret on the Cloudflare Worker.',
+      pending: 'Waiting for the first scheduled check.',
+      access: 'Check the Cloudflare secret and your Futures Basic access in Massive.',
+      limited: 'Request limit reached. The Worker will retry automatically.',
+      retry: 'Source temporarily unavailable. Automatic retries are on.',
+      ready: latestMinute
+        ? 'Latest complete one-minute session · ' + latestMinute
+        : 'No complete session returned yet.',
+    };
+    const source = ticker
+      ? '<a href="https://massive.com/docs/rest/futures/aggregates" target="_blank" rel="noopener noreferrer">Massive</a> · ' +
+        esc(ticker) +
+        ' · one-minute contract bars'
+      : base === 5
         ? '<a href="https://github.com/cjosh4toyotas-stack/silver-bullet-backtest" target="_blank" rel="noopener noreferrer">Silver Bullet public archive</a> · delayed continuous NQ, five-minute bars'
         : day < '2026'
           ? '<a href="https://www.kaggle.com/datasets/tgtanalytics/nq-futures-1min-bar-2022-2025" target="_blank" rel="noopener noreferrer">TGT Analytics</a> · one-minute bars'
           : '<a href="https://github.com/getdata-finance/nq-1m-ohlcv-stocks-historical-data" target="_blank" rel="noopener noreferrer">GetData</a> · one-minute bars · <a href="https://github.com/Rahulfx802/nq-trading-academy/blob/main/docs/GetData-LICENSE.txt">MIT license</a>';
     return `<details class="card"><summary>Archive · ${dates.length} sessions &nbsp; / &nbsp; Chart controls and study methods</summary>
+    ${minutes ? `<p id="massive-status"><b>Massive · 1m</b> · ${esc(status[minutes.state])} ${minutes.checked ? 'Last check ' + new Date(minutes.checked).toLocaleString() + '.' : ''} Futures Basic has an eight-hour delay. Full sessions are imported after the delay, using one contract for the entire day.</p>` : ''}
     <p>${source}. Sessions follow New York trading dates. The time picker, crosshair and axis use your selected zone. Go stops at the last closed candle. Drag to pan, pinch or scroll to zoom, drag an axis to rescale and double-click it to reset. Click a bar to pin it. Focus the chart to use ← → or Space.</p>
-    <p>Cloudflare checks for new completed sessions every six hours. The community source can lag, skip holidays or stop updating. Last check ${recent?.checked ? new Date(recent.checked).toLocaleString() : 'pending'}. Prices can be roll-adjusted. Five-minute days cannot show one-minute candles. Missing periods are never filled. The final candle of a session can be shorter than the selected interval.</p>
+    <p>Cloudflare checks the five-minute feed every six hours. The community source can lag, skip holidays or stop updating. Last check ${recent?.checked ? new Date(recent.checked).toLocaleString() : 'pending'}. Prices can be roll-adjusted. Five-minute days cannot show one-minute candles. Missing periods are never filled. The final candle of a session can be shorter than the selected interval.</p>
     <p>VWAP weights each source bar's typical price by its volume. Estimated volume profile spreads each source bar’s volume evenly over the ticks between low and high. Market profile counts each time bracket once per touched row, starting at A. POC is the busiest row’s lower edge. The 70% value area expands toward the heavier adjacent row, lower first on ties. These profiles use the revealed portion of your chosen session. Candle data cannot recover trade direction.</p>
     <p>Shading follows New York time. Violet marks 18:00–03:00, blue 03:00–09:30, amber the first 30 minutes of US cash trading and green the final hour. These are study windows.</p>
     <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™ © 2026 TradingView, Inc.</a></details>`;

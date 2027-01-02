@@ -116,7 +116,7 @@ export async function serve(request,env,{email,sub}){
       : db.prepare("SELECT count(*) AS unread FROM skew_messages WHERE uid=? AND sender='owner' AND unread=1").bind(uid)).first()
     return json({unread})
   }
-  if(path==='/api/nq-history')return nqHistory(request,env,headers)
+  if(path==='/api/nq-history')return nqHistory(request,env,headers,owner)
   if(path==='/api/futures'){
     if(!post&&method!=='GET')return deny(405)
     try{return json(await futures(db,post))}catch{return json({error:'Quotes unavailable'},503)}
