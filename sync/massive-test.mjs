@@ -40,7 +40,7 @@ function api(calls, day = date) {
     calls.push(u);
     assert.equal(u.origin, 'https://api.massive.com');
     assert.equal(opts.headers.Authorization, 'Bearer ' + key);
-    assert.equal(opts.redirect, 'error');
+    assert.equal(opts.redirect, 'manual');
     assert.equal(uri.includes(key), false);
     if (u.pathname === '/futures/v1/contracts') {
       assert.equal(u.searchParams.get('date'), day);
@@ -109,6 +109,19 @@ test('missing key is a no-op, valid data publishes before index, public fallback
   assert.equal((await (await read('minute-' + date, true)).json()).length, 390);
   assert.equal((await read('minute-' + date, true, {})).status, 404);
   assert.equal((await (await read('minutes', true, {})).json()).state, 'off');
+});
+test('skip fixed closures and never follow a redirect with the API key', async () => {
+  for (const [when, expected] of [['2027-01-02', '2026-12-31'], ['2026-12-26', '2026-12-24']]) {
+    const calls = [];
+    const { env, data } = memory();
+    await refreshMinutes(env, Date.parse(when + 'T10:45Z'), async (url, opts) => {
+      calls.push([new URL(url).searchParams.get('date'), new Request(url, opts).redirect]);
+      return Response.redirect('https://example.org/', 302);
+    });
+    assert.deepEqual(calls, [[expected, 'manual']]);
+    assert.equal(JSON.parse(data.get('massive/index')).state, 'retry');
+    assert.deepEqual([...data.keys()], ['massive/index']);
+  }
 });
 test('eight-hour delay, empty holidays, auth failures and rate limits', async () => {
   const { env, data } = memory();

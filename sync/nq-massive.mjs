@@ -52,7 +52,9 @@ async function api(key, path, params, request) {
   const res = await request(url.href, {
     headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' },
     signal: AbortSignal.timeout(12000),
-    redirect: 'error',
+    // The deployed Workers compatibility date supports manual redirects.
+    // Reject 3xx via res.ok below without forwarding the bearer token.
+    redirect: 'manual',
   });
   if (res.status === 401 || res.status === 403) throw Error('access');
   if (res.status === 429) throw Error('limited');
@@ -118,6 +120,8 @@ export async function refreshMinutes(env, now = Date.now(), request = fetch) {
     const weekday = new Date(ms).getUTCDay();
     if (weekday === 0 || weekday === 6) continue;
     const date = iso(ms);
+    // Neither New Year's Day nor Christmas has a US cash session.
+    if (date.endsWith('-01-01') || date.endsWith('-12-25')) continue;
     if (index.dates[date] || index.misses[date]?.count >= 3 || index.misses[date]?.next > now) continue;
     if (cashOpen(date) + (450 + 480 + 15) * MINUTE > now) continue;
     day = date;
